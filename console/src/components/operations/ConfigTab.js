@@ -22,13 +22,13 @@ export default function ConfigTab({
   return (
     <Grid container spacing={3}>
       <Grid item xs={12} lg={7}>
-        <Paper elevation={0} sx={{ p: 3, borderRadius: 1.5, bgcolor: '#FFFFFF', border: '1px solid rgba(27,67,50,0.1)', boxShadow: '0 2px 8px rgba(27,67,50,0.03)' }}>
+        <Paper elevation={0} sx={{ p: 3, borderRadius: 1.5, bgcolor: 'hsl(var(--card))', border: '1px solid hsl(var(--foreground)/0.1)', boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
             <Box>
-              <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                 Configurable Production Types & Taxonomy
               </Typography>
-              <Typography variant="caption" sx={{ color: '#5A7565' }}>
+              <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                 Users define their own production domains, product names, and measurement units.
               </Typography>
             </Box>
@@ -41,20 +41,20 @@ export default function ConfigTab({
                 sx={{
                   p: 1.8,
                   borderRadius: 1.5,
-                  bgcolor: '#FAF9F5',
-                  border: '1px solid rgba(27,67,50,0.06)',
+                  bgcolor: 'hsl(var(--background))',
+                  border: '1px solid hsl(var(--foreground)/0.06)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                 }}
               >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <Spa sx={{ color: '#10B981', fontSize: 20 }} />
+                  <Spa sx={{ color: 'hsl(var(--primary))', fontSize: 20 }} />
                   <Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                       {t.name}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: '#5A7565' }}>
+                    <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                       Domain: {t.domain}
                     </Typography>
                   </Box>
@@ -62,7 +62,7 @@ export default function ConfigTab({
                 <Chip
                   label={`Unit: ${t.defaultUnit}`}
                   size="small"
-                  sx={{ fontWeight: 700, bgcolor: 'rgba(27,67,50,0.08)', color: '#1B4332', borderRadius: 1 }}
+                  sx={{ fontWeight: 700, bgcolor: 'hsl(var(--foreground)/0.08)', color: 'hsl(var(--foreground))', borderRadius: 1 }}
                 />
               </Box>
             ))}
@@ -72,9 +72,9 @@ export default function ConfigTab({
           <Box
             component="form"
             onSubmit={handleAddCustomType}
-            sx={{ p: 2, borderRadius: 1.5, bgcolor: '#F3F8F4', border: '1px dashed #10B981' }}
+            sx={{ p: 2, borderRadius: 1.5, bgcolor: 'hsl(var(--secondary))', border: '1px dashed hsl(var(--primary))' }}
           >
-            <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332', mb: 1.5 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', mb: 1.5 }}>
               + Add Custom Production Type
             </Typography>
             <Grid container spacing={1.5}>
@@ -110,14 +110,14 @@ export default function ConfigTab({
                   type="submit"
                   variant="contained"
                   sx={{
-                    bgcolor: '#144E36',
-                    color: '#FFFFFF !important',
+                    bgcolor: 'hsl(var(--primary))',
+                    color: 'hsl(var(--primary-foreground)) !important',
                     borderRadius: 1.5,
                     height: 40,
                     fontWeight: 700,
                     textTransform: 'none',
-                    boxShadow: '0 2px 8px rgba(20,78,54,0.2)',
-                    '&:hover': { bgcolor: '#0F291E', color: '#FFFFFF !important' },
+                    boxShadow: '0 2px 8px hsl(var(--primary)/0.2)',
+                    '&:hover': { bgcolor: 'hsl(var(--foreground))', color: 'hsl(var(--primary-foreground)) !important' },
                   }}
                 >
                   Add Type
@@ -129,11 +129,11 @@ export default function ConfigTab({
       </Grid>
 
       <Grid item xs={12} lg={5}>
-        <Paper elevation={0} sx={{ p: 3, borderRadius: 1.5, bgcolor: '#FFFFFF', border: '1px solid rgba(27,67,50,0.1)', boxShadow: '0 2px 8px rgba(27,67,50,0.03)' }}>
-          <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332', mb: 1 }}>
+        <Paper elevation={0} sx={{ p: 3, borderRadius: 1.5, bgcolor: 'hsl(var(--card))', border: '1px solid hsl(var(--foreground)/0.1)', boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)' }}>
+          <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', mb: 1 }}>
             Measurement Units & Custom Fields
           </Typography>
-          <Typography variant="caption" sx={{ color: '#5A7565', display: 'block', mb: 2 }}>
+          <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', display: 'block', mb: 2 }}>
             Configurable units available across all modules
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
@@ -141,12 +141,12 @@ export default function ConfigTab({
               <Chip
                 key={u}
                 label={u}
-                sx={{ fontWeight: 700, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.1)', borderRadius: 1 }}
+                sx={{ fontWeight: 700, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.1)', borderRadius: 1 }}
               />
             ))}
           </Box>
 
-          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332', mb: 1 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', mb: 1 }}>
             Dynamic Custom Fields Schema
           </Typography>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -156,14 +156,14 @@ export default function ConfigTab({
                 sx={{
                   p: 1.2,
                   borderRadius: 1.5,
-                  bgcolor: '#FAF9F5',
-                  border: '1px solid rgba(27,67,50,0.06)',
+                  bgcolor: 'hsl(var(--background))',
+                  border: '1px solid hsl(var(--foreground)/0.06)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                 }}
               >
-                <Typography variant="caption" sx={{ fontWeight: 700, color: '#1B4332' }}>
+                <Typography variant="caption" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>
                   {cf.name}
                 </Typography>
                 <Chip label={cf.appliesTo.join(', ')} size="small" sx={{ height: 18, fontSize: '0.65rem', borderRadius: 1 }} />

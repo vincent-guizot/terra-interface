@@ -76,7 +76,7 @@ export default function RecordWaterTestDrawer({ open, onClose, pond, onWaterTest
       anchor="right"
       open={open}
       onClose={onClose}
-      PaperProps={{ sx: { width: { xs: '100%', sm: 460 }, p: 3, bgcolor: '#FAF9F5' } }}
+      PaperProps={{ sx: { width: { xs: '100%', sm: 460 }, p: 3, bgcolor: 'hsl(var(--background))' } }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -84,10 +84,10 @@ export default function RecordWaterTestDrawer({ open, onClose, pond, onWaterTest
             <Opacity sx={{ color: '#2563EB' }} />
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 700, color: '#1B4332' }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>
               Log Water Quality Test
             </Typography>
-            <Typography variant="caption" sx={{ color: '#6B7280' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
               Zone 2 • Bio-Ponds & Recirculating Aquaponics
             </Typography>
           </Box>
@@ -215,7 +215,7 @@ export default function RecordWaterTestDrawer({ open, onClose, pond, onWaterTest
         </Grid>
 
         <Box sx={{ mt: 2, display: 'flex', gap: 1.5, justifyContent: 'flex-end' }}>
-          <Button onClick={onClose} variant="outlined" sx={{ color: '#5A7565', borderColor: '#CBD5E1', textTransform: 'none', fontWeight: 600 }}>
+          <Button onClick={onClose} variant="outlined" sx={{ color: 'hsl(var(--muted-foreground))', borderColor: 'hsl(var(--border))', textTransform: 'none', fontWeight: 600 }}>
             Cancel
           </Button>
           <Button
@@ -224,11 +224,11 @@ export default function RecordWaterTestDrawer({ open, onClose, pond, onWaterTest
             disabled={submitting}
             startIcon={<CheckCircle />}
             sx={{
-              bgcolor: '#1B4332',
-              color: '#FFFFFF',
+              bgcolor: 'hsl(var(--foreground))',
+              color: 'hsl(var(--primary-foreground))',
               fontWeight: 700,
               textTransform: 'none',
-              '&:hover': { bgcolor: '#2D6A4F' },
+              '&:hover': { bgcolor: 'hsl(var(--primary))' },
             }}
           >
             {submitting ? 'Recording...' : 'Commit Water Test'}
