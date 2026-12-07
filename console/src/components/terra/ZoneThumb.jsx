@@ -19,7 +19,7 @@ export default function ZoneThumb({ zone, ratio = 1.3, zoom = 1, className }) {
     <div
       role="img"
       aria-label={zone.name}
-      className={cn('overflow-hidden bg-[#EAF6E3] bg-no-repeat', className)}
+      className={cn('overflow-hidden bg-secondary bg-no-repeat', className)}
       style={{
         aspectRatio: String(ratio),
         backgroundImage: `url(${src})`,
