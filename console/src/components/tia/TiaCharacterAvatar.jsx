@@ -50,10 +50,10 @@ export default function TiaCharacterAvatar({
   // Mood color schemes
   const moodColors = {
     idle: {
-      primary: '#144E36',
-      accent: '#10B981',
-      glow: 'rgba(16, 185, 129, 0.35)',
-      leaf: '#34D399',
+      primary: 'hsl(var(--primary))',
+      accent: 'hsl(var(--primary))',
+      glow: 'hsl(var(--primary)/0.35)',
+      leaf: 'hsl(var(--primary))',
     },
     thinking: {
       primary: '#1E3A8A',
@@ -62,10 +62,10 @@ export default function TiaCharacterAvatar({
       leaf: '#60A5FA',
     },
     happy: {
-      primary: '#144E36',
+      primary: 'hsl(var(--primary))',
       accent: '#F59E0B',
       glow: 'rgba(245, 158, 11, 0.4)',
-      leaf: '#10B981',
+      leaf: 'hsl(var(--primary))',
     },
     alert: {
       primary: '#7C2D12',
@@ -92,7 +92,7 @@ export default function TiaCharacterAvatar({
         />
         {/* Mood indicator dot */}
         <span
-          className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white"
+          className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-background"
           style={{ backgroundColor: currentTheme.accent }}
         />
       </div>
@@ -121,8 +121,8 @@ export default function TiaCharacterAvatar({
       >
         <defs>
           <linearGradient id="tiaHeadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="70%" stopColor="#F0FDF4" />
+            <stop offset="0%" stopColor="hsl(var(--card))" />
+            <stop offset="70%" stopColor="hsl(var(--secondary))" />
             <stop offset="100%" stopColor="#DCFCE7" />
           </linearGradient>
 
@@ -155,7 +155,7 @@ export default function TiaCharacterAvatar({
         <path
           d="M 46,12 C 40,6 34,14 46,12 C 54,10 56,4 46,12"
           fill="url(#tiaLeafGrad)"
-          stroke="#065F46"
+          stroke="hsl(var(--foreground))"
           strokeWidth="1"
         />
         {/* Antenna Signal Tip Glow */}
@@ -217,8 +217,8 @@ export default function TiaCharacterAvatar({
             <ellipse cx="40" cy="48" rx="4.5" ry="5.5" />
             <ellipse cx="60" cy="48" rx="4.5" ry="5.5" />
             {/* Eye Highlight */}
-            <circle cx="42" cy="46" r="1.5" fill="#FFFFFF" />
-            <circle cx="62" cy="46" r="1.5" fill="#FFFFFF" />
+            <circle cx="42" cy="46" r="1.5" fill="hsl(var(--card))" />
+            <circle cx="62" cy="46" r="1.5" fill="hsl(var(--card))" />
             {/* Soft digital smile curve */}
             <path
               d="M 47,56 Q 50,58 53,56"
@@ -260,8 +260,8 @@ export default function TiaCharacterAvatar({
             {/* Alert / Attention Eyes */}
             <circle cx="40" cy="48" r="4.5" fill={currentTheme.accent} stroke="none" />
             <circle cx="60" cy="48" r="4.5" fill={currentTheme.accent} stroke="none" />
-            <circle cx="40" cy="48" r="1.8" fill="#FFFFFF" stroke="none" />
-            <circle cx="60" cy="48" r="1.8" fill="#FFFFFF" stroke="none" />
+            <circle cx="40" cy="48" r="1.8" fill="hsl(var(--card))" stroke="none" />
+            <circle cx="60" cy="48" r="1.8" fill="hsl(var(--card))" stroke="none" />
             {/* Small O Mouth */}
             <circle cx="50" cy="57" r="2" fill="none" stroke={currentTheme.accent} strokeWidth="1.5" />
           </g>
@@ -276,7 +276,7 @@ export default function TiaCharacterAvatar({
             height="10"
             rx="5"
             fill={currentTheme.primary}
-            stroke="#FFFFFF"
+            stroke="hsl(var(--card))"
             strokeWidth="1"
           />
           <circle cx="8" cy="5" r="2.5" fill={currentTheme.accent} filter="url(#softGlow)" />
@@ -290,7 +290,7 @@ export default function TiaCharacterAvatar({
           style={{ backgroundColor: currentTheme.accent }}
         />
         <span
-          className="relative inline-flex rounded-full h-3 w-3 border-2 border-white"
+          className="relative inline-flex rounded-full h-3 w-3 border-2 border-background"
           style={{ backgroundColor: currentTheme.accent }}
         />
       </span>
