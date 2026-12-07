@@ -92,17 +92,17 @@ export default function AddCultivationBatchDrawer({ open, onClose, onBatchCreate
   };
 
   return (
-    <Drawer anchor="right" open={open} onClose={onClose} PaperProps={{ sx: { width: { xs: '100%', sm: 480 }, p: 3, bgcolor: '#FAF9F5' } }}>
+    <Drawer anchor="right" open={open} onClose={onClose} PaperProps={{ sx: { width: { xs: '100%', sm: 480 }, p: 3, bgcolor: 'hsl(var(--background))' } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box sx={{ bgcolor: 'rgba(16, 185, 129, 0.1)', p: 1, borderRadius: 2, display: 'flex' }}>
-            <Spa sx={{ color: '#10B981' }} />
+          <Box sx={{ bgcolor: 'hsl(var(--primary)/0.1)', p: 1, borderRadius: 2, display: 'flex' }}>
+            <Spa sx={{ color: 'hsl(var(--primary))' }} />
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 700, color: '#1B4332' }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>
               Start Cultivation Batch
             </Typography>
-            <Typography variant="caption" sx={{ color: '#6B7280' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
               Universal Living Batch Engine • Vincent's Farm
             </Typography>
           </Box>
@@ -259,8 +259,8 @@ export default function AddCultivationBatchDrawer({ open, onClose, onBatchCreate
             disabled={submitting}
             startIcon={<CheckCircle />}
             sx={{
-              bgcolor: '#10B981',
-              '&:hover': { bgcolor: '#059669' },
+              bgcolor: 'hsl(var(--primary))',
+              '&:hover': { bgcolor: 'hsl(var(--foreground))' },
               borderRadius: 2,
               textTransform: 'none',
               fontWeight: 600,

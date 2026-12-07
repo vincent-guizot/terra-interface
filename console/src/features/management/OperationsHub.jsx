@@ -432,11 +432,12 @@ export default function OperationsHub({
           <Box sx={{
           display: 'flex',
           alignItems: 'center',
+          flexWrap: 'wrap',
           gap: 1.5,
           mb: 0.5
         }}>
             <Typography variant="caption" sx={{
-            color: '#1B4332',
+            color: 'hsl(var(--foreground))',
             fontWeight: 800,
             letterSpacing: '0.08em',
             textTransform: 'uppercase'
@@ -444,21 +445,21 @@ export default function OperationsHub({
               07. HOMESTEAD MANAGEMENT • DOMAIN MODULES
             </Typography>
             <Chip label="Modular Monolith • Embedded Domain CRUD" size="small" sx={{
-            bgcolor: 'rgba(27, 67, 50, 0.08)',
-            color: '#1B4332',
+            bgcolor: 'hsl(var(--foreground)/0.08)',
+            color: 'hsl(var(--foreground))',
             fontWeight: 700,
             fontSize: '0.72rem'
           }} />
           </Box>
           <Typography variant="h4" sx={{
           fontWeight: 800,
-          color: '#0F291E',
+          color: 'hsl(var(--foreground))',
           letterSpacing: '-0.02em'
         }}>
             Homestead Domain Management
           </Typography>
           <Typography variant="body1" sx={{
-          color: '#486253',
+          color: 'hsl(var(--muted-foreground))',
           maxWidth: 760
         }}>
             Management is a navigation entry to management modules. All operational CRUD functionality remains embedded within each respective domain module across Vincent's Farm (300 m²).
@@ -494,14 +495,14 @@ export default function OperationsHub({
             setLivestockFeedDrawerOpen(true);
           }} sx={{
             borderRadius: 3,
-            color: '#10B981',
-            borderColor: '#10B981',
+            color: 'hsl(var(--primary))',
+            borderColor: 'hsl(var(--primary))',
             fontWeight: 700,
             fontSize: '0.85rem',
             textTransform: 'none',
             '&:hover': {
-              bgcolor: 'rgba(16, 185, 129, 0.08)',
-              borderColor: '#059669'
+              bgcolor: 'hsl(var(--primary)/0.08)',
+              borderColor: 'hsl(var(--foreground))'
             }
           }}>
                 Log Feed
@@ -531,14 +532,14 @@ export default function OperationsHub({
             setFishFeedDrawerOpen(true);
           }} sx={{
             borderRadius: 3,
-            color: '#10B981',
-            borderColor: '#10B981',
+            color: 'hsl(var(--primary))',
+            borderColor: 'hsl(var(--primary))',
             fontWeight: 700,
             fontSize: '0.85rem',
             textTransform: 'none',
             '&:hover': {
-              bgcolor: 'rgba(16, 185, 129, 0.08)',
-              borderColor: '#059669'
+              bgcolor: 'hsl(var(--primary)/0.08)',
+              borderColor: 'hsl(var(--foreground))'
             }
           }}>
                 Fish Feed
@@ -548,18 +549,18 @@ export default function OperationsHub({
           <Button
             variant="contained"
             onClick={() => activeModule === 'cultivation' ? setCultivationDrawerOpen(true) : setAddModalOpen(true)}
-            startIcon={<Add sx={{ color: '#FFFFFF' }} />}
+            startIcon={<Add sx={{ color: 'hsl(var(--primary-foreground))' }} />}
             sx={{
               borderRadius: 1.5,
-              bgcolor: '#144E36',
-              color: '#FFFFFF !important',
+              bgcolor: 'hsl(var(--primary))',
+              color: 'hsl(var(--primary-foreground)) !important',
               fontWeight: 700,
               fontSize: '0.85rem',
               textTransform: 'none',
-              boxShadow: '0 4px 14px rgba(20,78,54,0.2)',
+              boxShadow: '0 4px 14px hsl(var(--primary)/0.2)',
               '&:hover': {
-                bgcolor: '#0F291E',
-                color: '#FFFFFF !important'
+                bgcolor: 'hsl(var(--foreground))',
+                color: 'hsl(var(--primary-foreground)) !important'
               }
             }}
           >
@@ -596,20 +597,20 @@ export default function OperationsHub({
               py: 1.2,
               borderRadius: 1.5,
               cursor: 'pointer',
-              bgcolor: activeModule === m.id ? '#144E36' : '#FFFFFF',
-              color: activeModule === m.id ? '#FFFFFF' : '#486253',
-              border: `1px solid ${activeModule === m.id ? '#144E36' : 'rgba(27, 67, 50, 0.12)'}`,
-              boxShadow: activeModule === m.id ? '0 4px 14px rgba(20,78,54,0.2)' : '0 1px 3px rgba(27,67,50,0.03)',
+              bgcolor: activeModule === m.id ? 'hsl(var(--primary))' : 'hsl(var(--card))',
+              color: activeModule === m.id ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+              border: `1px solid ${activeModule === m.id ? 'hsl(var(--primary))' : 'hsl(var(--foreground)/0.12)'}`,
+              boxShadow: activeModule === m.id ? '0 4px 14px hsl(var(--primary)/0.2)' : '0 1px 3px hsl(var(--foreground)/0.03)',
               transition: 'all 0.2s ease',
               minWidth: 'fit-content',
               '&:hover': {
-                bgcolor: activeModule === m.id ? '#0F291E' : '#F0F6F1',
-                borderColor: '#144E36'
+                bgcolor: activeModule === m.id ? 'hsl(var(--foreground))' : 'hsl(var(--secondary))',
+                borderColor: 'hsl(var(--primary))'
               }
             }}
           >
             <Box sx={{
-              color: activeModule === m.id ? '#10B981' : '#5A7565',
+              color: activeModule === m.id ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
               display: 'flex'
             }}>
               {m.icon}
@@ -624,7 +625,7 @@ export default function OperationsHub({
                 {m.label}
               </Typography>
               <Typography variant="caption" sx={{
-                color: activeModule === m.id ? 'rgba(255,255,255,0.8)' : '#748B7D',
+                color: activeModule === m.id ? 'hsl(var(--card)/0.8)' : 'hsl(var(--muted-foreground))',
                 fontSize: '0.68rem',
                 display: 'block'
               }}>
@@ -639,9 +640,9 @@ export default function OperationsHub({
       <Paper elevation={0} sx={{
         p: 2,
         borderRadius: 1.5,
-        bgcolor: '#FFFFFF',
-        border: '1px solid rgba(27, 67, 50, 0.1)',
-        boxShadow: '0 2px 8px rgba(27, 67, 50, 0.03)',
+        bgcolor: 'hsl(var(--card))',
+        border: '1px solid hsl(var(--foreground)/0.1)',
+        boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -665,14 +666,14 @@ export default function OperationsHub({
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <Search sx={{ color: '#1B4332' }} fontSize="small" />
+                  <Search sx={{ color: 'hsl(var(--foreground))' }} fontSize="small" />
                 </InputAdornment>
               ),
               sx: {
                 borderRadius: 1.5,
-                bgcolor: '#FAF9F5',
+                bgcolor: 'hsl(var(--background))',
                 '& fieldset': {
-                  borderColor: 'rgba(27,67,50,0.1)'
+                  borderColor: 'hsl(var(--foreground)/0.1)'
                 }
               }
             }}
@@ -688,8 +689,8 @@ export default function OperationsHub({
             icon={<FilterList fontSize="small" />}
             label="Universal Lifecycle: Draft → Planned → Active → On Hold → Completed"
             sx={{
-              bgcolor: 'rgba(27,67,50,0.06)',
-              color: '#1B4332',
+              bgcolor: 'hsl(var(--foreground)/0.06)',
+              color: 'hsl(var(--foreground))',
               fontWeight: 700,
               fontSize: '0.72rem',
               borderRadius: 1.5
@@ -775,8 +776,8 @@ export default function OperationsHub({
           sm: 460
         },
         p: 3,
-        bgcolor: '#FFFFFF',
-        borderLeft: '1px solid rgba(27,67,50,0.1)'
+        bgcolor: 'hsl(var(--card))',
+        borderLeft: '1px solid hsl(var(--foreground)/0.1)'
       }
     }}>
         {selectedRecord && <Box sx={{
@@ -791,8 +792,8 @@ export default function OperationsHub({
           mb: 1.5
         }}>
               <Chip label={selectedRecord.code || 'RECORD'} size="small" sx={{
-            bgcolor: 'rgba(27,67,50,0.08)',
-            color: '#1B4332',
+            bgcolor: 'hsl(var(--foreground)/0.08)',
+            color: 'hsl(var(--foreground))',
             fontWeight: 800
           }} />
               <IconButton onClick={() => setDetailDrawerOpen(false)} size="small">
@@ -802,13 +803,13 @@ export default function OperationsHub({
 
             <Typography variant="h5" sx={{
           fontWeight: 800,
-          color: '#1B4332',
+          color: 'hsl(var(--foreground))',
           mb: 0.5
         }}>
               {selectedRecord.name || selectedRecord.breed}
             </Typography>
             <Typography variant="caption" sx={{
-          color: '#5A7565',
+          color: 'hsl(var(--muted-foreground))',
           fontWeight: 600,
           display: 'block',
           mb: 2
@@ -824,21 +825,21 @@ export default function OperationsHub({
             {selectedRecord.status && <Box sx={{
           p: 1.5,
           borderRadius: 2.5,
-          bgcolor: '#FAF9F5',
+          bgcolor: 'hsl(var(--background))',
           mb: 2
         }}>
                 <Typography variant="caption" sx={{
-            color: '#748B7D',
+            color: 'hsl(var(--muted-foreground))',
             display: 'block'
           }}>Universal Batch State</Typography>
                 <Typography variant="subtitle1" sx={{
             fontWeight: 800,
-            color: '#1B4332'
+            color: 'hsl(var(--foreground))'
           }}>
                   {selectedRecord.status}
                 </Typography>
                 <Typography variant="caption" sx={{
-            color: '#5A7565'
+            color: 'hsl(var(--muted-foreground))'
           }}>
                   Timeline: {selectedRecord.startDate} &rarr; {selectedRecord.expectedEndDate}
                 </Typography>
@@ -852,11 +853,11 @@ export default function OperationsHub({
           borderRadius: 2.5,
           textTransform: 'none',
           fontWeight: 700,
-          color: '#10B981',
-          borderColor: '#10B981',
+          color: 'hsl(var(--primary))',
+          borderColor: 'hsl(var(--primary))',
           '&:hover': {
-            bgcolor: 'rgba(16, 185, 129, 0.08)',
-            borderColor: '#059669'
+            bgcolor: 'hsl(var(--primary)/0.08)',
+            borderColor: 'hsl(var(--foreground))'
           },
           mb: 2.5
         }}>
@@ -892,11 +893,11 @@ export default function OperationsHub({
             borderRadius: 2.5,
             textTransform: 'none',
             fontWeight: 700,
-            color: '#10B981',
-            borderColor: '#10B981',
+            color: 'hsl(var(--primary))',
+            borderColor: 'hsl(var(--primary))',
             '&:hover': {
-              bgcolor: 'rgba(16, 185, 129, 0.08)',
-              borderColor: '#059669'
+              bgcolor: 'hsl(var(--primary)/0.08)',
+              borderColor: 'hsl(var(--foreground))'
             }
           }}>
                   Log Feed
@@ -932,11 +933,11 @@ export default function OperationsHub({
             borderRadius: 2.5,
             textTransform: 'none',
             fontWeight: 700,
-            color: '#10B981',
-            borderColor: '#10B981',
+            color: 'hsl(var(--primary))',
+            borderColor: 'hsl(var(--primary))',
             '&:hover': {
-              bgcolor: 'rgba(16, 185, 129, 0.08)',
-              borderColor: '#059669'
+              bgcolor: 'hsl(var(--primary)/0.08)',
+              borderColor: 'hsl(var(--foreground))'
             }
           }}>
                   Fish Feed
@@ -949,7 +950,7 @@ export default function OperationsHub({
         }}>
                 <Typography variant="subtitle2" sx={{
             fontWeight: 800,
-            color: '#1B4332',
+            color: 'hsl(var(--foreground))',
             mb: 1
           }}>
                   Recorded Batch Outputs ({selectedRecord.harvests.length})
@@ -962,7 +963,7 @@ export default function OperationsHub({
                   {selectedRecord.harvests.map((h, idx) => <Box key={idx} sx={{
               p: 1.2,
               borderRadius: 2,
-              bgcolor: '#F0F7F1',
+              bgcolor: 'hsl(var(--secondary))',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center'
@@ -970,16 +971,16 @@ export default function OperationsHub({
                       <Box>
                         <Typography variant="caption" sx={{
                   fontWeight: 700,
-                  color: '#1B4332'
+                  color: 'hsl(var(--foreground))'
                 }}>{h.date}</Typography>
                         <Typography variant="caption" sx={{
-                  color: '#5A7565',
+                  color: 'hsl(var(--muted-foreground))',
                   display: 'block'
                 }}>Grade: {h.grade || 'Prime'}</Typography>
                       </Box>
                       <Typography variant="subtitle2" sx={{
                 fontWeight: 800,
-                color: '#10B981'
+                color: 'hsl(var(--primary))'
               }}>
                         {h.quantity} {h.unit}
                       </Typography>
@@ -990,7 +991,7 @@ export default function OperationsHub({
             {/* Audit History Log */}
             <Typography variant="subtitle2" sx={{
           fontWeight: 800,
-          color: '#1B4332',
+          color: 'hsl(var(--foreground))',
           mb: 1
         }}>
               Operational Audit History
@@ -1009,15 +1010,15 @@ export default function OperationsHub({
           }]).map((h, idx) => <Box key={idx} sx={{
             p: 1.2,
             borderRadius: 2,
-            bgcolor: '#FAF9F5',
-            borderLeft: '3px solid #10B981'
+            bgcolor: 'hsl(var(--background))',
+            borderLeft: '3px solid hsl(var(--primary))'
           }}>
                   <Typography variant="caption" sx={{
               fontWeight: 700,
-              color: '#1B4332'
+              color: 'hsl(var(--foreground))'
             }}>{h.action}</Typography>
                   <Typography variant="caption" sx={{
-              color: '#748B7D',
+              color: 'hsl(var(--muted-foreground))',
               display: 'block'
             }}>{h.date} • {h.user}</Typography>
                 </Box>)}
@@ -1026,14 +1027,14 @@ export default function OperationsHub({
             <Box sx={{
           pt: 2,
           mt: 'auto',
-          borderTop: '1px solid rgba(27,67,50,0.08)'
+          borderTop: '1px solid hsl(var(--foreground)/0.08)'
         }}>
               <Button fullWidth variant="outlined" onClick={() => setDetailDrawerOpen(false)} sx={{
             borderRadius: 1.5,
             textTransform: 'none',
             fontWeight: 700,
-            borderColor: 'rgba(27,67,50,0.2)',
-            color: '#1B4332'
+            borderColor: 'hsl(var(--foreground)/0.2)',
+            color: 'hsl(var(--foreground))'
           }}>
                 Close Console
               </Button>
@@ -1046,18 +1047,18 @@ export default function OperationsHub({
       sx: {
         borderRadius: 1.5,
         p: 1.5,
-        bgcolor: '#FFFFFF'
+        bgcolor: 'hsl(var(--card))'
       }
     }}>
         <DialogTitle>
           <Typography variant="h6" sx={{
           fontWeight: 800,
-          color: '#1B4332'
+          color: 'hsl(var(--foreground))'
         }}>
             Register New Universal Batch
           </Typography>
           <Typography variant="caption" sx={{
-          color: '#5A7565'
+          color: 'hsl(var(--muted-foreground))'
         }}>
             Lifecycle: Draft &rarr; Planned &rarr; Active &rarr; On Hold &rarr; Completed
           </Typography>
@@ -1186,23 +1187,23 @@ export default function OperationsHub({
           pb: 2.5
         }}>
             <Button onClick={() => setAddModalOpen(false)} sx={{
-            color: '#5A7565',
+            color: 'hsl(var(--muted-foreground))',
             textTransform: 'none',
             fontWeight: 600
           }}>
               Cancel
             </Button>
             <Button type="submit" variant="contained" sx={{
-            bgcolor: '#144E36',
-            color: '#FFFFFF !important',
+            bgcolor: 'hsl(var(--primary))',
+            color: 'hsl(var(--primary-foreground)) !important',
             borderRadius: 1.5,
             px: 3,
             textTransform: 'none',
             fontWeight: 700,
-            boxShadow: '0 2px 8px rgba(20,78,54,0.2)',
+            boxShadow: '0 2px 8px hsl(var(--primary)/0.2)',
             '&:hover': {
-              bgcolor: '#0F291E',
-              color: '#FFFFFF !important'
+              bgcolor: 'hsl(var(--foreground))',
+              color: 'hsl(var(--primary-foreground)) !important'
             }
           }}>
               Create Universal Batch
@@ -1218,8 +1219,8 @@ export default function OperationsHub({
     }}>
         <Alert onClose={() => setToastMsg('')} severity="success" sx={{
         borderRadius: 1.5,
-        bgcolor: '#144E36',
-        color: '#FFFFFF',
+        bgcolor: 'hsl(var(--primary))',
+        color: 'hsl(var(--primary-foreground))',
         fontWeight: 600
       }}>
           {toastMsg}

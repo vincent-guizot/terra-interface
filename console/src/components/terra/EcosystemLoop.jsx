@@ -34,18 +34,18 @@ export default function EcosystemLoop({ className }) {
     <svg viewBox="0 0 620 300" className={className} role="img" aria-label="Siklus sumber daya Vincent's Farm">
       <defs>
         <marker id="el-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 z" fill="#5CB82B" />
+          <path d="M0 0 L10 5 L0 10 z" fill="hsl(var(--primary))" />
         </marker>
         <filter id="el-shadow" x="-20%" y="-30%" width="140%" height="170%">
-          <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#1F5A14" floodOpacity="0.14" />
+          <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="hsl(var(--foreground))" floodOpacity="0.14" />
         </filter>
       </defs>
 
       {ORDER.map((id, i) => (
-        <path key={id} d={arrow(id, ORDER[(i + 1) % ORDER.length])} fill="none" stroke="#5CB82B" strokeWidth="4" strokeLinecap="round" markerEnd="url(#el-arrow)" opacity="0.85" />
+        <path key={id} d={arrow(id, ORDER[(i + 1) % ORDER.length])} fill="none" stroke="hsl(var(--primary))" strokeWidth="4" strokeLinecap="round" markerEnd="url(#el-arrow)" opacity="0.85" />
       ))}
 
-      <rect x="262" y="118" width="96" height="96" rx="26" fill="#DDF2CE" />
+      <rect x="262" y="118" width="96" height="96" rx="26" fill="hsl(var(--secondary))" />
       <text x="310" y="180" textAnchor="middle" fontSize="48">🏡</text>
 
       {ORDER.map((id) => {
@@ -53,10 +53,10 @@ export default function EcosystemLoop({ className }) {
         const n = nodes[id];
         return (
           <g key={id} transform={`translate(${x} ${y})`} filter="url(#el-shadow)">
-            <rect width={W} height={H} rx="27" fill="#fff" stroke="#E3EBDD" />
+            <rect width={W} height={H} rx="27" fill="hsl(var(--card))" stroke="hsl(var(--border))" />
             <text x="22" y="36" fontSize="24">{EMOJI[id]}</text>
-            <text x="54" y="24" fontSize="14" fontWeight="800" fill="#14281D">{n.label}</text>
-            <text x="54" y="40" fontSize="11.5" fontWeight="600" fill="#486253">({n.sub})</text>
+            <text x="54" y="24" fontSize="14" fontWeight="800" fill="hsl(var(--foreground))">{n.label}</text>
+            <text x="54" y="40" fontSize="11.5" fontWeight="600" fill="hsl(var(--muted-foreground))">({n.sub})</text>
           </g>
         );
       })}

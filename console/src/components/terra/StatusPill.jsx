@@ -2,12 +2,12 @@ import React from 'react';
 import { cn } from '../../lib/utils.js';
 
 const TONES = {
-  green: 'bg-[#E4F4DA] text-[#2E7D1E]',
+  green: 'bg-secondary text-foreground',
   amber: 'bg-[#FFF1D6] text-[#B26A00]',
   blue: 'bg-[#E1F0FD] text-[#0A6CC4]',
   purple: 'bg-[#F0E6FA] text-[#7A3FB0]',
   orange: 'bg-[#FDEBDD] text-[#B5541A]',
-  gray: 'bg-[#EEF0EC] text-[#486253]',
+  gray: 'bg-muted text-muted-foreground',
 };
 
 export default function StatusPill({ tone = 'green', icon: Icon, children, className }) {

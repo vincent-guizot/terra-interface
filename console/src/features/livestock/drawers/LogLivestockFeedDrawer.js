@@ -55,7 +55,7 @@ export default function LogLivestockFeedDrawer({
         sm: 460
       },
       p: 3,
-      bgcolor: '#FAF9F5'
+      bgcolor: 'hsl(var(--background))'
     }
   }}>
       <Box sx={{
@@ -70,24 +70,24 @@ export default function LogLivestockFeedDrawer({
         gap: 1.5
       }}>
           <Box sx={{
-          bgcolor: 'rgba(16, 185, 129, 0.12)',
+          bgcolor: 'hsl(var(--primary)/0.12)',
           p: 1,
           borderRadius: 2,
           display: 'flex'
         }}>
             <RestaurantMenu sx={{
-            color: '#10B981'
+            color: 'hsl(var(--primary))'
           }} />
           </Box>
           <Box>
             <Typography variant="h6" sx={{
             fontWeight: 700,
-            color: '#1B4332'
+            color: 'hsl(var(--foreground))'
           }}>
               Log Feed Ration
             </Typography>
             <Typography variant="caption" sx={{
-            color: '#6B7280'
+            color: 'hsl(var(--muted-foreground))'
           }}>
               {batch.code || batch.batchCode} • {batch.name || batch.breed}
             </Typography>
@@ -113,9 +113,9 @@ export default function LogLivestockFeedDrawer({
       <Paper elevation={0} sx={{
       p: 2,
       mb: 3,
-      bgcolor: '#FFFFFF',
+      bgcolor: 'hsl(var(--card))',
       borderRadius: 2.5,
-      border: '1px solid rgba(27, 67, 50, 0.08)'
+      border: '1px solid hsl(var(--foreground)/0.08)'
     }}>
         <Box sx={{
         display: 'flex',
@@ -124,14 +124,14 @@ export default function LogLivestockFeedDrawer({
         mb: 1
       }}>
           <Typography variant="caption" sx={{
-          color: '#5A7565',
+          color: 'hsl(var(--muted-foreground))',
           fontWeight: 600
         }}>
             On-Farm Circular Feed Ratio
           </Typography>
           <Typography variant="subtitle2" sx={{
           fontWeight: 800,
-          color: '#10B981'
+          color: 'hsl(var(--primary))'
         }}>
             {circularPercent}% Self-Produced
           </Typography>
@@ -146,10 +146,10 @@ export default function LogLivestockFeedDrawer({
         value: 100,
         label: '100%'
       }]} min={0} max={100} sx={{
-        color: '#10B981'
+        color: 'hsl(var(--primary))'
       }} />
         <Typography variant="caption" sx={{
-        color: '#6B7280',
+        color: 'hsl(var(--muted-foreground))',
         display: 'block',
         mt: 1
       }}>
@@ -193,20 +193,20 @@ export default function LogLivestockFeedDrawer({
         justifyContent: 'flex-end'
       }}>
           <Button onClick={onClose} variant="outlined" sx={{
-          color: '#5A7565',
-          borderColor: '#CBD5E1',
+          color: 'hsl(var(--muted-foreground))',
+          borderColor: 'hsl(var(--border))',
           textTransform: 'none',
           fontWeight: 600
         }}>
             Cancel
           </Button>
           <Button type="submit" variant="contained" disabled={submitting} startIcon={<CheckCircle />} sx={{
-          bgcolor: '#1B4332',
-          color: '#FFFFFF',
+          bgcolor: 'hsl(var(--foreground))',
+          color: 'hsl(var(--primary-foreground))',
           fontWeight: 700,
           textTransform: 'none',
           '&:hover': {
-            bgcolor: '#2D6A4F'
+            bgcolor: 'hsl(var(--primary))'
           }
         }}>
             {submitting ? 'Recording...' : 'Commit Feed Ration'}

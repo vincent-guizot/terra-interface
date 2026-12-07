@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 
 /** Smooth area sparkline. data: number[]; color: stroke colour. */
-export default function Sparkline({ data = [], color = '#2E9A1A', height = 44, className }) {
+export default function Sparkline({ data = [], color = 'hsl(var(--primary))', height = 44, className }) {
   const uid = useId().replace(/:/g, '');
   if (data.length < 2) return null;
   const W = 200;
