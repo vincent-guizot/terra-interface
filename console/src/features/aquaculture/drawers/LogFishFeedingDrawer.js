@@ -61,7 +61,7 @@ export default function LogFishFeedingDrawer({
         sm: 460
       },
       p: 3,
-      bgcolor: '#FAF9F5'
+      bgcolor: 'hsl(var(--background))'
     }
   }}>
       <Box sx={{
@@ -76,24 +76,24 @@ export default function LogFishFeedingDrawer({
         gap: 1.5
       }}>
           <Box sx={{
-          bgcolor: 'rgba(16, 185, 129, 0.12)',
+          bgcolor: 'hsl(var(--primary)/0.12)',
           p: 1,
           borderRadius: 2,
           display: 'flex'
         }}>
             <SetMeal sx={{
-            color: '#10B981'
+            color: 'hsl(var(--primary))'
           }} />
           </Box>
           <Box>
             <Typography variant="h6" sx={{
             fontWeight: 700,
-            color: '#1B4332'
+            color: 'hsl(var(--foreground))'
           }}>
               Log Fish Feeding Event
             </Typography>
             <Typography variant="caption" sx={{
-            color: '#6B7280'
+            color: 'hsl(var(--muted-foreground))'
           }}>
               Zone 2 • Tilapia & Catfish Aquaculture
             </Typography>
@@ -160,20 +160,20 @@ export default function LogFishFeedingDrawer({
         justifyContent: 'flex-end'
       }}>
           <Button onClick={onClose} variant="outlined" sx={{
-          color: '#5A7565',
-          borderColor: '#CBD5E1',
+          color: 'hsl(var(--muted-foreground))',
+          borderColor: 'hsl(var(--border))',
           textTransform: 'none',
           fontWeight: 600
         }}>
             Cancel
           </Button>
           <Button type="submit" variant="contained" disabled={submitting} startIcon={<CheckCircle />} sx={{
-          bgcolor: '#1B4332',
-          color: '#FFFFFF',
+          bgcolor: 'hsl(var(--foreground))',
+          color: 'hsl(var(--primary-foreground))',
           fontWeight: 700,
           textTransform: 'none',
           '&:hover': {
-            bgcolor: '#2D6A4F'
+            bgcolor: 'hsl(var(--primary))'
           }
         }}>
             {submitting ? 'Recording...' : 'Commit Fish Feeding'}

@@ -42,9 +42,9 @@ export default function TiaAssistant() {
                 maxWidth: 290,
                 p: 1.5,
                 borderRadius: 1.5,
-                bgcolor: '#FFFFFF',
-                border: '1px solid rgba(20, 78, 54, 0.18)',
-                boxShadow: '0 8px 24px -4px rgba(20, 78, 54, 0.16)',
+                bgcolor: 'hsl(var(--card))',
+                border: '1px solid hsl(var(--primary)/0.18)',
+                boxShadow: '0 8px 24px -4px hsl(var(--primary)/0.16)',
                 position: 'relative',
                 cursor: 'pointer',
                 animation: 'bounceIn 0.3s ease-out',
@@ -55,16 +55,16 @@ export default function TiaAssistant() {
                   right: 24,
                   width: 12,
                   height: 12,
-                  bgcolor: '#FFFFFF',
-                  borderRight: '1px solid rgba(20, 78, 54, 0.18)',
-                  borderBottom: '1px solid rgba(20, 78, 54, 0.18)',
+                  bgcolor: 'hsl(var(--card))',
+                  borderRight: '1px solid hsl(var(--primary)/0.18)',
+                  borderBottom: '1px solid hsl(var(--primary)/0.18)',
                   transform: 'rotate(45deg)',
                 },
               }}
               onClick={() => openTia()}
             >
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 0.5 }}>
-                <Typography variant="caption" sx={{ fontWeight: 800, color: '#144E36', fontSize: '0.72rem' }}>
+                <Typography variant="caption" sx={{ fontWeight: 800, color: 'hsl(var(--primary))', fontSize: '0.72rem' }}>
                   Tia AI • Insight
                 </Typography>
                 <IconButton
@@ -73,14 +73,14 @@ export default function TiaAssistant() {
                     e.stopPropagation();
                     dismissPeek();
                   }}
-                  sx={{ p: 0.2, color: '#748B7D', '&:hover': { color: '#144E36' } }}
+                  sx={{ p: 0.2, color: 'hsl(var(--muted-foreground))', '&:hover': { color: 'hsl(var(--primary))' } }}
                   title="Dismiss"
                 >
                   <Close sx={{ fontSize: 13 }} />
                 </IconButton>
               </Box>
 
-              <Typography variant="body2" sx={{ fontSize: '0.78rem', color: '#14281D', lineHeight: 1.4 }}>
+              <Typography variant="body2" sx={{ fontSize: '0.78rem', color: 'hsl(var(--foreground))', lineHeight: 1.4 }}>
                 {peekMessage}
               </Typography>
 
@@ -90,7 +90,7 @@ export default function TiaAssistant() {
                   display: 'block',
                   mt: 0.8,
                   fontWeight: 700,
-                  color: '#047857',
+                  color: 'hsl(var(--foreground))',
                   fontSize: '0.68rem',
                 }}
               >
@@ -105,33 +105,33 @@ export default function TiaAssistant() {
             onClick={() => openTia()}
             sx={{
               borderRadius: 1.5,
-              bgcolor: '#144E36',
-              color: '#FFFFFF !important',
+              bgcolor: 'hsl(var(--primary))',
+              color: 'hsl(var(--primary-foreground)) !important',
               p: 1,
               px: 1.8,
               minHeight: 48,
-              boxShadow: '0 8px 24px rgba(20, 78, 54, 0.32)',
-              border: '1.5px solid rgba(16, 185, 129, 0.35)',
+              boxShadow: '0 8px 24px hsl(var(--primary)/0.32)',
+              border: '1.5px solid hsl(var(--primary)/0.35)',
               display: 'flex',
               alignItems: 'center',
               gap: 1.2,
               textTransform: 'none',
               transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
               '&:hover': {
-                bgcolor: '#0F3827',
-                color: '#FFFFFF !important',
+                bgcolor: 'hsl(var(--foreground))',
+                color: 'hsl(var(--primary-foreground)) !important',
                 transform: 'translateY(-3px) scale(1.02)',
-                boxShadow: '0 12px 28px rgba(20, 78, 54, 0.4)',
-                borderColor: '#10B981',
+                boxShadow: '0 12px 28px hsl(var(--primary)/0.4)',
+                borderColor: 'hsl(var(--primary))',
               },
             }}
           >
             <TiaCharacterAvatar size="sm" mood={mood} />
             <Box sx={{ textAlign: 'left' }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#FFFFFF', fontSize: '0.84rem', lineHeight: 1.2 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--primary-foreground))', fontSize: '0.84rem', lineHeight: 1.2 }}>
                 Tia AI
               </Typography>
-              <Typography variant="caption" sx={{ color: '#A7F3D0', fontSize: '0.68rem', display: 'block', fontWeight: 600 }}>
+              <Typography variant="caption" sx={{ color: 'hsl(var(--secondary))', fontSize: '0.68rem', display: 'block', fontWeight: 600 }}>
                 Ask Terra AI
               </Typography>
             </Box>

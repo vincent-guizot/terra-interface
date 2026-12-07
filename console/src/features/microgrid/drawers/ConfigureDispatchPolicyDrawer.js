@@ -55,7 +55,7 @@ export default function ConfigureDispatchPolicyDrawer({
         sm: 480
       },
       p: 3,
-      bgcolor: '#FAF9F5'
+      bgcolor: 'hsl(var(--background))'
     }
   }}>
       <Box sx={{
@@ -82,19 +82,19 @@ export default function ConfigureDispatchPolicyDrawer({
           <Box>
             <Typography variant="h6" sx={{
             fontWeight: 800,
-            color: '#1B4332'
+            color: 'hsl(var(--foreground))'
           }}>
               Resource Dispatch Policy
             </Typography>
             <Typography variant="caption" sx={{
-            color: '#5A7565'
+            color: 'hsl(var(--muted-foreground))'
           }}>
               Configure microgrid dump loads & rainwater routing
             </Typography>
           </Box>
         </Box>
         <IconButton onClick={onClose} size="small" sx={{
-        color: '#5A7565'
+        color: 'hsl(var(--muted-foreground))'
       }}>
           <Close />
         </IconButton>
@@ -126,13 +126,13 @@ export default function ConfigureDispatchPolicyDrawer({
             }} />
               <Typography variant="subtitle2" sx={{
               fontWeight: 800,
-              color: '#1B4332'
+              color: 'hsl(var(--foreground))'
             }}>
                 Solar Surplus Dump Target
               </Typography>
             </Box>
             <TextField select fullWidth size="small" value={solarDumpMode} onChange={e => setSolarDumpMode(e.target.value)} helperText="Appliance triggered when battery SoC >= 95% and excess solar >= 2 kW" sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }}>
               {SOLAR_DUMP_OPTIONS.map(opt => <MenuItem key={opt.value} value={opt.value}>
@@ -154,13 +154,13 @@ export default function ConfigureDispatchPolicyDrawer({
             }} />
               <Typography variant="subtitle2" sx={{
               fontWeight: 800,
-              color: '#1B4332'
+              color: 'hsl(var(--foreground))'
             }}>
                 Rainwater Distribution Priority
               </Typography>
             </Box>
             <TextField select fullWidth size="small" value={rainwaterPriority} onChange={e => setRainwaterPriority(e.target.value)} helperText="Priority zone when cistern volume drops during dry spells" sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }}>
               {RAINWATER_PRIO_OPTIONS.map(opt => <MenuItem key={opt.value} value={opt.value}>
@@ -173,8 +173,8 @@ export default function ConfigureDispatchPolicyDrawer({
             <Paper elevation={0} sx={{
             p: 2,
             borderRadius: 2,
-            bgcolor: '#FFFFFF',
-            border: '1px solid rgba(27,67,50,0.1)'
+            bgcolor: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--foreground)/0.1)'
           }}>
               <Box sx={{
               display: 'flex',
@@ -184,7 +184,7 @@ export default function ConfigureDispatchPolicyDrawer({
             }}>
                 <Typography variant="subtitle2" sx={{
                 fontWeight: 800,
-                color: '#1B4332'
+                color: 'hsl(var(--foreground))'
               }}>
                   Battery Floor Reserve: {batteryFloor}%
                 </Typography>
@@ -196,13 +196,13 @@ export default function ConfigureDispatchPolicyDrawer({
                 </Typography>
               </Box>
               <Slider value={batteryFloor} onChange={(_, val) => setBatteryFloor(val)} min={15} max={40} step={1} valueLabelDisplay="auto" sx={{
-              color: '#10B981',
+              color: 'hsl(var(--primary))',
               '& .MuiSlider-thumb': {
-                bgcolor: '#1B4332'
+                bgcolor: 'hsl(var(--foreground))'
               }
             }} />
               <Typography variant="caption" sx={{
-              color: '#5A7565',
+              color: 'hsl(var(--muted-foreground))',
               display: 'block'
             }}>
                 If LiFePO4 battery drops below this threshold, non-essential loads are shed automatically to preserve critical aeration and OS terminal power.
@@ -212,7 +212,7 @@ export default function ConfigureDispatchPolicyDrawer({
 
           <Grid item xs={12}>
             <TextField fullWidth size="small" label="Steward Signature" value={stewardName} onChange={e => setStewardName(e.target.value)} sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -221,14 +221,14 @@ export default function ConfigureDispatchPolicyDrawer({
           mt: 2
         }}>
             <Button type="submit" fullWidth variant="contained" disabled={submitting} startIcon={<CheckCircle />} sx={{
-            bgcolor: '#10B981',
-            color: '#FFFFFF',
+            bgcolor: 'hsl(var(--primary))',
+            color: 'hsl(var(--primary-foreground))',
             py: 1.2,
             borderRadius: 2,
             fontWeight: 700,
             textTransform: 'none',
             '&:hover': {
-              bgcolor: '#059669'
+              bgcolor: 'hsl(var(--foreground))'
             }
           }}>
               {submitting ? 'Applying Policy...' : 'Save & Enforce Dispatch Policy'}

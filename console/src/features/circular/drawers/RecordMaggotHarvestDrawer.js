@@ -90,7 +90,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
         sx: {
           width: { xs: '100%', sm: 500 },
           p: 3,
-          bgcolor: '#FAF9F5',
+          bgcolor: 'hsl(var(--background))',
         },
       }}
     >
@@ -100,8 +100,8 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
             sx={{
               p: 1,
               borderRadius: 2,
-              bgcolor: 'rgba(16,185,129,0.12)',
-              color: '#065F46',
+              bgcolor: 'hsl(var(--primary)/0.12)',
+              color: 'hsl(var(--foreground))',
               display: 'flex',
               alignItems: 'center',
             }}
@@ -109,15 +109,15 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
             <Loop />
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
               Record Maggot & Frass Harvest
             </Typography>
-            <Typography variant="caption" sx={{ color: '#5A7565' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
               Live 42% protein prepupae extraction & bio-fertilizer credit
             </Typography>
           </Box>
         </Box>
-        <IconButton onClick={onClose} size="small" sx={{ color: '#5A7565' }}>
+        <IconButton onClick={onClose} size="small" sx={{ color: 'hsl(var(--muted-foreground))' }}>
           <Close />
         </IconButton>
       </Box>
@@ -139,7 +139,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
               label="BSF Batch Code"
               value={batchCode}
               onChange={(e) => setBatchCode(e.target.value)}
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
           <Grid item xs={12} sm={6}>
@@ -149,7 +149,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
               label="Source Tray ID"
               value={trayId}
               onChange={(e) => setTrayId(e.target.value)}
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
 
@@ -164,7 +164,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
               inputProps={{ min: 0.1, step: 0.1 }}
               required
               helperText="Crawled-off 5-instar larvae"
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
 
@@ -178,7 +178,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
               onChange={(e) => setFrassYieldKg(e.target.value)}
               inputProps={{ min: 0.0, step: 0.1 }}
               helperText="Digested organic residue"
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
 
@@ -189,18 +189,18 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
               sx={{
                 p: 2,
                 borderRadius: 2,
-                bgcolor: '#FFFFFF',
-                border: '1px solid rgba(27,67,50,0.1)',
+                bgcolor: 'hsl(var(--card))',
+                border: '1px solid hsl(var(--foreground)/0.1)',
               }}
             >
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                   Nutrient & Closed-Loop Allocation
                 </Typography>
                 <Chip
                   label="42.4% Crude Protein"
                   size="small"
-                  sx={{ bgcolor: 'rgba(16,185,129,0.15)', color: '#065F46', fontWeight: 800 }}
+                  sx={{ bgcolor: 'hsl(var(--primary)/0.15)', color: 'hsl(var(--foreground))', fontWeight: 800 }}
                 />
               </Box>
 
@@ -215,7 +215,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
                     onChange={(e) => setPoultryAllocationKg(e.target.value)}
                     inputProps={{ min: 0, step: 0.1 }}
                     helperText="65% Layer ration"
-                    sx={{ bgcolor: '#FAF9F5' }}
+                    sx={{ bgcolor: 'hsl(var(--background))' }}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -228,14 +228,14 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
                     onChange={(e) => setTilapiaAllocationKg(e.target.value)}
                     inputProps={{ min: 0, step: 0.1 }}
                     helperText="35% Bio-pond feed"
-                    sx={{ bgcolor: '#FAF9F5' }}
+                    sx={{ bgcolor: 'hsl(var(--background))' }}
                   />
                 </Grid>
               </Grid>
 
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1.5 }}>
-                <Inventory2Outlined sx={{ fontSize: 16, color: '#10B981' }} />
-                <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 700 }}>
+                <Inventory2Outlined sx={{ fontSize: 16, color: 'hsl(var(--primary))' }} />
+                <Typography variant="caption" sx={{ color: 'hsl(var(--primary))', fontWeight: 700 }}>
                   Auto-Ledger: +{prepupaeYieldKg} kg added to SKU-BSF-01 (Homestead Storage)
                 </Typography>
               </Box>
@@ -252,7 +252,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Dark pigmentation, high motility, uniform size prepupae ready for immediate live feeding."
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
 
@@ -264,13 +264,13 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
               disabled={submitting}
               startIcon={<CheckCircle />}
               sx={{
-                bgcolor: '#10B981',
-                color: '#FFFFFF',
+                bgcolor: 'hsl(var(--primary))',
+                color: 'hsl(var(--primary-foreground))',
                 py: 1.2,
                 borderRadius: 2,
                 fontWeight: 700,
                 textTransform: 'none',
-                '&:hover': { bgcolor: '#059669' },
+                '&:hover': { bgcolor: 'hsl(var(--foreground))' },
               }}
             >
               {submitting ? 'Recording Harvest...' : 'Confirm Maggot Harvest'}

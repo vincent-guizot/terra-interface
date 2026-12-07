@@ -80,7 +80,7 @@ export default function RecordEggHarvestDrawer({ open, onClose, batch, onEggHarv
       anchor="right"
       open={open}
       onClose={onClose}
-      PaperProps={{ sx: { width: { xs: '100%', sm: 460 }, p: 3, bgcolor: '#FAF9F5' } }}
+      PaperProps={{ sx: { width: { xs: '100%', sm: 460 }, p: 3, bgcolor: 'hsl(var(--background))' } }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -88,10 +88,10 @@ export default function RecordEggHarvestDrawer({ open, onClose, batch, onEggHarv
             <Egg sx={{ color: '#D97706' }} />
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 700, color: '#1B4332' }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>
               Record Daily Egg Harvest
             </Typography>
-            <Typography variant="caption" sx={{ color: '#6B7280' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
               {batch.code || batch.batchCode} • {batch.name || batch.breed}
             </Typography>
           </Box>
@@ -115,28 +115,28 @@ export default function RecordEggHarvestDrawer({ open, onClose, batch, onEggHarv
         sx={{
           p: 2,
           mb: 3,
-          bgcolor: '#FFFFFF',
+          bgcolor: 'hsl(var(--card))',
           borderRadius: 2.5,
-          border: '1px solid rgba(27, 67, 50, 0.08)',
+          border: '1px solid hsl(var(--foreground)/0.08)',
         }}
       >
-        <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600, display: 'block', mb: 1 }}>
+        <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600, display: 'block', mb: 1 }}>
           Live Laying Performance Metric
         </Typography>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Box>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: '#1B4332' }}>
+            <Typography variant="h4" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
               {hdpPercent}%
             </Typography>
-            <Typography variant="caption" sx={{ color: '#6B7280' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
               Hen-Day Production (HDP)
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'right' }}>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: '#10B981' }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: 'hsl(var(--primary))' }}>
               {totalWeightKg} kg
             </Typography>
-            <Typography variant="caption" sx={{ color: '#6B7280' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
               Estimated Biomass
             </Typography>
           </Box>
@@ -146,8 +146,8 @@ export default function RecordEggHarvestDrawer({ open, onClose, batch, onEggHarv
             size="small"
             label={hdpPercent >= 80 ? 'Optimal Laying Curve' : hdpPercent >= 60 ? 'Moderate Output' : 'Molting / Sub-optimal'}
             sx={{
-              bgcolor: hdpPercent >= 80 ? 'rgba(16, 185, 129, 0.12)' : 'rgba(234, 179, 8, 0.12)',
-              color: hdpPercent >= 80 ? '#10B981' : '#B45309',
+              bgcolor: hdpPercent >= 80 ? 'hsl(var(--primary)/0.12)' : 'rgba(234, 179, 8, 0.12)',
+              color: hdpPercent >= 80 ? 'hsl(var(--primary))' : '#B45309',
               fontWeight: 700,
             }}
           />
@@ -233,7 +233,7 @@ export default function RecordEggHarvestDrawer({ open, onClose, batch, onEggHarv
         </Grid>
 
         <Box sx={{ mt: 2, display: 'flex', gap: 1.5, justifyContent: 'flex-end' }}>
-          <Button onClick={onClose} variant="outlined" sx={{ color: '#5A7565', borderColor: '#CBD5E1', textTransform: 'none', fontWeight: 600 }}>
+          <Button onClick={onClose} variant="outlined" sx={{ color: 'hsl(var(--muted-foreground))', borderColor: 'hsl(var(--border))', textTransform: 'none', fontWeight: 600 }}>
             Cancel
           </Button>
           <Button
@@ -242,11 +242,11 @@ export default function RecordEggHarvestDrawer({ open, onClose, batch, onEggHarv
             disabled={submitting}
             startIcon={<CheckCircle />}
             sx={{
-              bgcolor: '#1B4332',
-              color: '#FFFFFF',
+              bgcolor: 'hsl(var(--foreground))',
+              color: 'hsl(var(--primary-foreground))',
               fontWeight: 700,
               textTransform: 'none',
-              '&:hover': { bgcolor: '#2D6A4F' },
+              '&:hover': { bgcolor: 'hsl(var(--primary))' },
             }}
           >
             {submitting ? 'Recording...' : 'Commit Eggs to Pantry'}

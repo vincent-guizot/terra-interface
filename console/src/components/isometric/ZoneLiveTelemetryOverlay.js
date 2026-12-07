@@ -28,13 +28,13 @@ export function ZoneLiveTelemetryOverlay({
       }}>
                 <Typography variant="caption" sx={{
           fontWeight: 800,
-          color: '#FFFFFF',
+          color: 'hsl(var(--primary-foreground))',
           display: 'block'
         }}>
                   {node.code} • {node.name}
                 </Typography>
                 <Typography variant="caption" sx={{
-          color: '#E2E8F0',
+          color: 'hsl(var(--border))',
           display: 'block'
         }}>
                   Provenance: {node.dataSource} • Click to inspect facility records
@@ -49,23 +49,23 @@ export function ZoneLiveTelemetryOverlay({
             width: 5,
             height: 5,
             borderRadius: '50%',
-            bgcolor: node.dataSource === 'LIVE' ? '#10B981' : '#0284C7'
+            bgcolor: node.dataSource === 'LIVE' ? 'hsl(var(--primary))' : '#0284C7'
           }} />
                   <span>{node.telemetry}</span>
                 </Box>} size="small" onClick={() => onSelectZone && onSelectZone(node.zoneId)} sx={{
-          bgcolor: 'rgba(255, 255, 255, 0.94)',
+          bgcolor: 'hsl(var(--card)/0.94)',
           border: `1.5px solid ${node.color}`,
-          color: '#14281D',
+          color: 'hsl(var(--foreground))',
           fontWeight: 700,
           fontSize: '0.68rem',
           height: 22,
-          boxShadow: '0 4px 12px rgba(27,67,50,0.12)',
+          boxShadow: '0 4px 12px hsl(var(--foreground)/0.12)',
           cursor: 'pointer',
           transition: 'all 0.2s ease',
           '&:hover': {
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             transform: 'scale(1.05)',
-            boxShadow: '0 6px 16px rgba(27,67,50,0.18)'
+            boxShadow: '0 6px 16px hsl(var(--foreground)/0.18)'
           }
         }} />
           </Tooltip>

@@ -58,7 +58,7 @@ export default function PlantDiagnosisDrawer({ open, onClose, onDiagnosisComplet
       PaperProps={{
         sx: {
           width: { xs: '100%', sm: 480 },
-          bgcolor: '#FAF9F5',
+          bgcolor: 'hsl(var(--background))',
           p: 0,
         },
       }}
@@ -67,8 +67,8 @@ export default function PlantDiagnosisDrawer({ open, onClose, onDiagnosisComplet
       <Box
         sx={{
           p: 3,
-          bgcolor: '#FFFFFF',
-          borderBottom: '1px solid rgba(27,67,50,0.1)',
+          bgcolor: 'hsl(var(--card))',
+          borderBottom: '1px solid hsl(var(--foreground)/0.1)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -80,31 +80,31 @@ export default function PlantDiagnosisDrawer({ open, onClose, onDiagnosisComplet
               width: 40,
               height: 40,
               borderRadius: 2.5,
-              bgcolor: 'rgba(16, 185, 129, 0.12)',
+              bgcolor: 'hsl(var(--primary)/0.12)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Biotech sx={{ color: '#059669', fontSize: 24 }} />
+            <Biotech sx={{ color: 'hsl(var(--foreground))', fontSize: 24 }} />
           </Box>
           <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#1B4332', lineHeight: 1.2 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', lineHeight: 1.2 }}>
               Botanical Diagnosis Engine
             </Typography>
-            <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600 }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600 }}>
               Visual chlorosis & deficiency inference
             </Typography>
           </Box>
         </Box>
-        <IconButton onClick={onClose} size="small" sx={{ color: '#5A7565' }}>
+        <IconButton onClick={onClose} size="small" sx={{ color: 'hsl(var(--muted-foreground))' }}>
           <Close fontSize="small" />
         </IconButton>
       </Box>
 
       {/* DRAWER BODY */}
       <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2.5, overflowY: 'auto' }}>
-        <Alert severity="info" icon={<Science fontSize="small" />} sx={{ borderRadius: 2.5, bgcolor: '#F0F6F1', color: '#1B4332' }}>
+        <Alert severity="info" icon={<Science fontSize="small" />} sx={{ borderRadius: 2.5, bgcolor: 'hsl(var(--secondary))', color: 'hsl(var(--foreground))' }}>
           Identify mobile vs immobile nutrient deficiencies from plant symptoms and get organic permaculture remedies.
         </Alert>
 
@@ -120,14 +120,14 @@ export default function PlantDiagnosisDrawer({ open, onClose, onDiagnosisComplet
           sx={{
             p: 2.5,
             borderRadius: 3.5,
-            bgcolor: '#FFFFFF',
-            border: '1px solid rgba(27,67,50,0.08)',
+            bgcolor: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--foreground)/0.08)',
             display: 'flex',
             flexDirection: 'column',
             gap: 2,
           }}
         >
-          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332' }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
             Symptom Observation
           </Typography>
 
@@ -180,8 +180,8 @@ export default function PlantDiagnosisDrawer({ open, onClose, onDiagnosisComplet
             startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <Spa />}
             sx={{
               mt: 1,
-              bgcolor: '#1B4332',
-              color: '#FFFFFF',
+              bgcolor: 'hsl(var(--foreground))',
+              color: 'hsl(var(--primary-foreground))',
               fontWeight: 700,
               borderRadius: 2.5,
               py: 1.2,
@@ -199,13 +199,13 @@ export default function PlantDiagnosisDrawer({ open, onClose, onDiagnosisComplet
             sx={{
               p: 2.5,
               borderRadius: 3.5,
-              bgcolor: '#FFFFFF',
-              border: '1.5px solid #10B981',
-              boxShadow: '0 8px 24px -6px rgba(16, 185, 129, 0.15)',
+              bgcolor: 'hsl(var(--card))',
+              border: '1.5px solid hsl(var(--primary))',
+              boxShadow: '0 8px 24px -6px hsl(var(--primary)/0.15)',
             }}
           >
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-              <Typography variant="caption" sx={{ color: '#059669', fontWeight: 800, textTransform: 'uppercase' }}>
+              <Typography variant="caption" sx={{ color: 'hsl(var(--foreground))', fontWeight: 800, textTransform: 'uppercase' }}>
                 Diagnosis Inferred
               </Typography>
               <Chip
@@ -216,24 +216,24 @@ export default function PlantDiagnosisDrawer({ open, onClose, onDiagnosisComplet
               />
             </Box>
 
-            <Typography variant="h5" sx={{ fontWeight: 800, color: '#1B4332', mb: 1 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', mb: 1 }}>
               {result.probableDeficiency} Deficiency
             </Typography>
 
-            <Divider sx={{ my: 1.5, borderColor: 'rgba(27,67,50,0.08)' }} />
+            <Divider sx={{ my: 1.5, borderColor: 'hsl(var(--foreground)/0.08)' }} />
 
-            <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 700, display: 'block', mb: 0.5 }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 700, display: 'block', mb: 0.5 }}>
               Organic Homestead Remedy:
             </Typography>
-            <Typography variant="body2" sx={{ color: '#1F2937', fontWeight: 600, lineHeight: 1.5, mb: 2 }}>
+            <Typography variant="body2" sx={{ color: 'hsl(var(--foreground))', fontWeight: 600, lineHeight: 1.5, mb: 2 }}>
               {result.organicHomesteadRemedy}
             </Typography>
 
-            <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.06)' }}>
-              <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 700 }}>
+            <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.06)' }}>
+              <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 700 }}>
                 Target Homestead Location:
               </Typography>
-              <Typography variant="subtitle2" sx={{ color: '#1B4332', fontWeight: 800 }}>
+              <Typography variant="subtitle2" sx={{ color: 'hsl(var(--foreground))', fontWeight: 800 }}>
                 {result.recommendedTargetZone}
               </Typography>
             </Box>
@@ -246,13 +246,13 @@ export default function PlantDiagnosisDrawer({ open, onClose, onDiagnosisComplet
         sx={{
           mt: 'auto',
           p: 2.5,
-          bgcolor: '#FFFFFF',
-          borderTop: '1px solid rgba(27,67,50,0.1)',
+          bgcolor: 'hsl(var(--card))',
+          borderTop: '1px solid hsl(var(--foreground)/0.1)',
           display: 'flex',
           justifyContent: 'flex-end',
         }}
       >
-        <Button onClick={onClose} sx={{ color: '#5A7565', fontWeight: 700 }}>
+        <Button onClick={onClose} sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 700 }}>
           Close Drawer
         </Button>
       </Box>

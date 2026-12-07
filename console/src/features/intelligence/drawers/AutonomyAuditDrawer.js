@@ -46,8 +46,8 @@ export default function AutonomyAuditDrawer({ open, onClose, autonomyData }) {
       title: 'Food & Caloric Self-Sufficiency',
       score: data.foodScore,
       weight: '35% Weight',
-      icon: <Spa sx={{ color: '#059669' }} />,
-      color: '#059669',
+      icon: <Spa sx={{ color: 'hsl(var(--foreground))' }} />,
+      color: 'hsl(var(--foreground))',
       details: `${data.metrics?.dailyCaloriesProduced || 4200} kcal/day produced vs ${data.metrics?.dailyCalorieTarget || 5000} kcal target`,
       summary: 'Derived from active egg flock yields, NFT greens, oyster mushroom flushes, and scheduled tilapia harvests.',
     },
@@ -73,8 +73,8 @@ export default function AutonomyAuditDrawer({ open, onClose, autonomyData }) {
       title: 'Biological Circularity & Upcycling',
       score: data.circularityScore,
       weight: '15% Weight',
-      icon: <Loop sx={{ color: '#1B4332' }} />,
-      color: '#1B4332',
+      icon: <Loop sx={{ color: 'hsl(var(--foreground))' }} />,
+      color: 'hsl(var(--foreground))',
       details: `${data.metrics?.wasteDivertedPercent || 96.6}% organic biomass diverted`,
       summary: 'BSF prepupae bioconversion (3.2 kg/day live feed) combined with aerobic Bokashi thermophilic curing.',
     },
@@ -88,7 +88,7 @@ export default function AutonomyAuditDrawer({ open, onClose, autonomyData }) {
       PaperProps={{
         sx: {
           width: { xs: '100%', sm: 520 },
-          bgcolor: '#FAF9F5',
+          bgcolor: 'hsl(var(--background))',
           p: 0,
         },
       }}
@@ -97,8 +97,8 @@ export default function AutonomyAuditDrawer({ open, onClose, autonomyData }) {
       <Box
         sx={{
           p: 3,
-          bgcolor: '#FFFFFF',
-          borderBottom: '1px solid rgba(27,67,50,0.1)',
+          bgcolor: 'hsl(var(--card))',
+          borderBottom: '1px solid hsl(var(--foreground)/0.1)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -110,24 +110,24 @@ export default function AutonomyAuditDrawer({ open, onClose, autonomyData }) {
               width: 40,
               height: 40,
               borderRadius: 2.5,
-              bgcolor: 'rgba(27,67,50,0.08)',
+              bgcolor: 'hsl(var(--foreground)/0.08)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Calculate sx={{ color: '#1B4332', fontSize: 24 }} />
+            <Calculate sx={{ color: 'hsl(var(--foreground))', fontSize: 24 }} />
           </Box>
           <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#1B4332', lineHeight: 1.2 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', lineHeight: 1.2 }}>
               Autonomy Score Equation & Audit
             </Typography>
-            <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600 }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600 }}>
               Vincent&apos;s Farm (300 m²) Holistic Model
             </Typography>
           </Box>
         </Box>
-        <IconButton onClick={onClose} size="small" sx={{ color: '#5A7565' }}>
+        <IconButton onClick={onClose} size="small" sx={{ color: 'hsl(var(--muted-foreground))' }}>
           <Close fontSize="small" />
         </IconButton>
       </Box>
@@ -140,8 +140,8 @@ export default function AutonomyAuditDrawer({ open, onClose, autonomyData }) {
           sx={{
             p: 3,
             borderRadius: 3.5,
-            bgcolor: '#1B4332',
-            color: '#FFFFFF',
+            bgcolor: 'hsl(var(--foreground))',
+            color: 'hsl(var(--primary-foreground))',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -155,24 +155,24 @@ export default function AutonomyAuditDrawer({ open, onClose, autonomyData }) {
               {data.overallAutonomyScore}%
             </Typography>
             <Chip
-              icon={<CheckCircle fontSize="small" sx={{ color: '#10B981 !important' }} />}
+              icon={<CheckCircle fontSize="small" sx={{ color: 'hsl(var(--primary)) !important' }} />}
               label={`Status: ${data.rating}`}
               size="small"
-              sx={{ bgcolor: 'rgba(255,255,255,0.15)', color: '#FFFFFF', fontWeight: 700 }}
+              sx={{ bgcolor: 'hsl(var(--card)/0.15)', color: 'hsl(var(--primary-foreground))', fontWeight: 700 }}
             />
           </Box>
           <Box sx={{ maxWidth: 180, textAlign: 'right' }}>
             <Typography variant="caption" sx={{ color: '#D1E7DD', display: 'block', fontSize: '0.72rem' }}>
               Formula:
             </Typography>
-            <Typography variant="caption" sx={{ color: '#FFFFFF', fontWeight: 700, fontSize: '0.75rem', fontFamily: 'monospace' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--primary-foreground))', fontWeight: 700, fontSize: '0.75rem', fontFamily: 'monospace' }}>
               0.35·F + 0.25·W + 0.25·E + 0.15·C
             </Typography>
           </Box>
         </Paper>
 
         {/* 4 PILLARS BREAKDOWN */}
-        <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332' }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
           Autonomy Pillars & Telemetry Drivers
         </Typography>
 
@@ -184,14 +184,14 @@ export default function AutonomyAuditDrawer({ open, onClose, autonomyData }) {
               sx={{
                 p: 2.5,
                 borderRadius: 3,
-                bgcolor: '#FFFFFF',
-                border: '1px solid rgba(27,67,50,0.08)',
+                bgcolor: 'hsl(var(--card))',
+                border: '1px solid hsl(var(--foreground)/0.08)',
               }}
             >
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   {p.icon}
-                  <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                     {p.title}
                   </Typography>
                 </Box>
@@ -199,7 +199,7 @@ export default function AutonomyAuditDrawer({ open, onClose, autonomyData }) {
                   <Typography variant="subtitle2" sx={{ fontWeight: 800, color: p.color }}>
                     {p.score}%
                   </Typography>
-                  <Typography variant="caption" sx={{ color: '#5A7565', fontSize: '0.68rem', fontWeight: 600 }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontSize: '0.68rem', fontWeight: 600 }}>
                     {p.weight}
                   </Typography>
                 </Box>
@@ -211,16 +211,16 @@ export default function AutonomyAuditDrawer({ open, onClose, autonomyData }) {
                 sx={{
                   height: 6,
                   borderRadius: 3,
-                  bgcolor: 'rgba(27,67,50,0.06)',
+                  bgcolor: 'hsl(var(--foreground)/0.06)',
                   mb: 1.5,
                   '& .MuiLinearProgress-bar': { bgcolor: p.color, borderRadius: 3 },
                 }}
               />
 
-              <Typography variant="caption" sx={{ fontWeight: 700, color: '#1F2937', display: 'block', mb: 0.5 }}>
+              <Typography variant="caption" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))', display: 'block', mb: 0.5 }}>
                 {p.details}
               </Typography>
-              <Typography variant="caption" sx={{ color: '#5A7565', display: 'block', lineHeight: 1.4 }}>
+              <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', display: 'block', lineHeight: 1.4 }}>
                 {p.summary}
               </Typography>
             </Paper>
@@ -233,13 +233,13 @@ export default function AutonomyAuditDrawer({ open, onClose, autonomyData }) {
         sx={{
           mt: 'auto',
           p: 2.5,
-          bgcolor: '#FFFFFF',
-          borderTop: '1px solid rgba(27,67,50,0.1)',
+          bgcolor: 'hsl(var(--card))',
+          borderTop: '1px solid hsl(var(--foreground)/0.1)',
           display: 'flex',
           justifyContent: 'flex-end',
         }}
       >
-        <Button onClick={onClose} sx={{ color: '#5A7565', fontWeight: 700 }}>
+        <Button onClick={onClose} sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 700 }}>
           Close Audit
         </Button>
       </Box>

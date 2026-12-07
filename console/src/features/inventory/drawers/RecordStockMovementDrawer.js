@@ -74,7 +74,7 @@ export default function RecordStockMovementDrawer({
         sm: 480
       },
       p: 3,
-      bgcolor: '#FAF9F5'
+      bgcolor: 'hsl(var(--background))'
     }
   }}>
       <Box sx={{
@@ -91,8 +91,8 @@ export default function RecordStockMovementDrawer({
           <Box sx={{
           p: 1,
           borderRadius: 2,
-          bgcolor: 'rgba(27,67,50,0.1)',
-          color: '#1B4332',
+          bgcolor: 'hsl(var(--foreground)/0.1)',
+          color: 'hsl(var(--foreground))',
           display: 'flex',
           alignItems: 'center'
         }}>
@@ -101,19 +101,19 @@ export default function RecordStockMovementDrawer({
           <Box>
             <Typography variant="h6" sx={{
             fontWeight: 800,
-            color: '#1B4332'
+            color: 'hsl(var(--foreground))'
           }}>
               Record Stock Movement
             </Typography>
             <Typography variant="caption" sx={{
-            color: '#5A7565'
+            color: 'hsl(var(--muted-foreground))'
           }}>
               Immutable transaction ledger modification
             </Typography>
           </Box>
         </Box>
         <IconButton onClick={onClose} size="small" sx={{
-        color: '#5A7565'
+        color: 'hsl(var(--muted-foreground))'
       }}>
           <Close />
         </IconButton>
@@ -134,7 +134,7 @@ export default function RecordStockMovementDrawer({
         <Grid container spacing={2.5}>
           <Grid item xs={12}>
             <TextField select fullWidth size="small" label="Inventory Item / SKU" value={selectedSku} onChange={e => setSelectedSku(e.target.value)} sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }}>
               {items.map(i => <MenuItem key={i.id || i.sku || i.code} value={i.sku || i.code}>
@@ -148,7 +148,7 @@ export default function RecordStockMovementDrawer({
 
           <Grid item xs={12}>
             <TextField select fullWidth size="small" label="Movement Classification" value={movementType} onChange={e => setMovementType(e.target.value)} sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }}>
               {MOVEMENT_TYPES.map(t => <MenuItem key={t.value} value={t.value}>
@@ -162,14 +162,14 @@ export default function RecordStockMovementDrawer({
             min: 0.01,
             step: 0.1
           }} required sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
 
           <Grid item xs={12} sm={6}>
             <TextField fullWidth size="small" label="Unit" value={unit} onChange={e => setUnit(e.target.value)} required sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -179,8 +179,8 @@ export default function RecordStockMovementDrawer({
               <Paper elevation={0} sx={{
             p: 2,
             borderRadius: 2,
-            bgcolor: '#FFFFFF',
-            border: '1px solid rgba(27,67,50,0.1)'
+            bgcolor: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--foreground)/0.1)'
           }}>
                 <Box sx={{
               display: 'flex',
@@ -189,13 +189,13 @@ export default function RecordStockMovementDrawer({
               mb: 0.5
             }}>
                   <Typography variant="caption" sx={{
-                color: '#5A7565'
+                color: 'hsl(var(--muted-foreground))'
               }}>
                     Current Available Stock:
                   </Typography>
                   <Typography variant="subtitle2" sx={{
                 fontWeight: 800,
-                color: '#1B4332'
+                color: 'hsl(var(--foreground))'
               }}>
                     {activeItem.inStock} {activeItem.unit}
                   </Typography>
@@ -206,13 +206,13 @@ export default function RecordStockMovementDrawer({
               alignItems: 'center'
             }}>
                   <Typography variant="caption" sx={{
-                color: '#5A7565'
+                color: 'hsl(var(--muted-foreground))'
               }}>
                     Balance After Movement:
                   </Typography>
                   <Typography variant="subtitle2" sx={{
                 fontWeight: 800,
-                color: isOutflow ? activeItem.inStock - Number(quantity) < activeItem.minThreshold ? '#EF4444' : '#D97706' : '#10B981'
+                color: isOutflow ? activeItem.inStock - Number(quantity) < activeItem.minThreshold ? '#EF4444' : '#D97706' : 'hsl(var(--primary))'
               }}>
                     {isOutflow ? `${Math.round((activeItem.inStock - Number(quantity)) * 100) / 100} ${activeItem.unit}` : `${Math.round((activeItem.inStock + Number(quantity)) * 100) / 100} ${activeItem.unit}`}
                   </Typography>
@@ -222,21 +222,21 @@ export default function RecordStockMovementDrawer({
 
           <Grid item xs={12} sm={6}>
             <TextField fullWidth size="small" label="Batch Ref (Optional)" value={referenceBatchCode} onChange={e => setReferenceBatchCode(e.target.value)} placeholder="e.g. BAT-2026-LIV-01" sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
 
           <Grid item xs={12} sm={6}>
             <TextField fullWidth size="small" label="Steward Signature" value={stewardName} onChange={e => setStewardName(e.target.value)} required sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
 
           <Grid item xs={12}>
             <TextField fullWidth multiline rows={3} size="small" label="Notes / Reason for Movement" value={notes} onChange={e => setNotes(e.target.value)} placeholder="e.g. Daily feed ration dispensed to poultry coop." sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -245,14 +245,14 @@ export default function RecordStockMovementDrawer({
           mt: 2
         }}>
             <Button type="submit" fullWidth variant="contained" disabled={submitting} startIcon={<CheckCircle />} sx={{
-            bgcolor: '#10B981',
-            color: '#FFFFFF',
+            bgcolor: 'hsl(var(--primary))',
+            color: 'hsl(var(--primary-foreground))',
             py: 1.2,
             borderRadius: 2,
             fontWeight: 700,
             textTransform: 'none',
             '&:hover': {
-              bgcolor: '#059669'
+              bgcolor: 'hsl(var(--foreground))'
             }
           }}>
               {submitting ? 'Writing to Ledger...' : 'Commit Immutable Movement'}

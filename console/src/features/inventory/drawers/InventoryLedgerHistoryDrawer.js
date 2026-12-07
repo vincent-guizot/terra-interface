@@ -40,7 +40,7 @@ export default function InventoryLedgerHistoryDrawer({ open, onClose, item }) {
         sx: {
           width: { xs: '100%', sm: 600 },
           p: 3,
-          bgcolor: '#FAF9F5',
+          bgcolor: 'hsl(var(--background))',
         },
       }}
     >
@@ -50,8 +50,8 @@ export default function InventoryLedgerHistoryDrawer({ open, onClose, item }) {
             sx={{
               p: 1,
               borderRadius: 2,
-              bgcolor: 'rgba(27,67,50,0.1)',
-              color: '#1B4332',
+              bgcolor: 'hsl(var(--foreground)/0.1)',
+              color: 'hsl(var(--foreground))',
               display: 'flex',
               alignItems: 'center',
             }}
@@ -59,15 +59,15 @@ export default function InventoryLedgerHistoryDrawer({ open, onClose, item }) {
             <History />
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
               Immutable Transaction Ledger
             </Typography>
-            <Typography variant="caption" sx={{ color: '#5A7565' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
               {item ? `${item.name} (${item.sku || item.code})` : 'All Stock Movements'}
             </Typography>
           </Box>
         </Box>
-        <IconButton onClick={onClose} size="small" sx={{ color: '#5A7565' }}>
+        <IconButton onClick={onClose} size="small" sx={{ color: 'hsl(var(--muted-foreground))' }}>
           <Close />
         </IconButton>
       </Box>
@@ -79,29 +79,29 @@ export default function InventoryLedgerHistoryDrawer({ open, onClose, item }) {
             p: 2,
             mb: 3,
             borderRadius: 3,
-            bgcolor: '#FFFFFF',
-            border: '1px solid rgba(27,67,50,0.08)',
+            bgcolor: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--foreground)/0.08)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
           }}
         >
           <Box>
-            <Typography variant="caption" sx={{ color: '#5A7565' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
               Current Derived Stock
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: '#1B4332' }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
               {item.inStock} {item.unit}
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'right' }}>
-            <Typography variant="caption" sx={{ color: '#5A7565', display: 'block' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', display: 'block' }}>
               Storage Location
             </Typography>
             <Chip
               label={item.location || item.locationName || 'Homestead Tool & Feed Shed A'}
               size="small"
-              sx={{ bgcolor: 'rgba(27,67,50,0.08)', color: '#1B4332', fontWeight: 700 }}
+              sx={{ bgcolor: 'hsl(var(--foreground)/0.08)', color: 'hsl(var(--foreground))', fontWeight: 700 }}
             />
           </Box>
         </Paper>
@@ -111,27 +111,27 @@ export default function InventoryLedgerHistoryDrawer({ open, onClose, item }) {
 
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-          <CircularProgress size={32} sx={{ color: '#10B981' }} />
+          <CircularProgress size={32} sx={{ color: 'hsl(var(--primary))' }} />
         </Box>
       ) : (
         <Box sx={{ overflowX: 'auto' }}>
           <Table size="small">
-            <TableHead sx={{ bgcolor: '#FFFFFF' }}>
+            <TableHead sx={{ bgcolor: 'hsl(var(--card))' }}>
               <TableRow>
-                <TableCell sx={{ fontWeight: 800, color: '#1B4332', fontSize: '0.75rem' }}>TIME</TableCell>
-                <TableCell sx={{ fontWeight: 800, color: '#1B4332', fontSize: '0.75rem' }}>TYPE</TableCell>
-                <TableCell sx={{ fontWeight: 800, color: '#1B4332', fontSize: '0.75rem' }} align="right">
+                <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', fontSize: '0.75rem' }}>TIME</TableCell>
+                <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', fontSize: '0.75rem' }}>TYPE</TableCell>
+                <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', fontSize: '0.75rem' }} align="right">
                   DELTA
                 </TableCell>
-                <TableCell sx={{ fontWeight: 800, color: '#1B4332', fontSize: '0.75rem' }}>STEWARD</TableCell>
+                <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', fontSize: '0.75rem' }}>STEWARD</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {movements.map((mov) => {
                 const isPositive = mov.quantityDelta > 0;
                 return (
-                  <TableRow key={mov.id} hover sx={{ bgcolor: '#FFFFFF' }}>
-                    <TableCell sx={{ fontSize: '0.75rem', color: '#5A7565' }}>
+                  <TableRow key={mov.id} hover sx={{ bgcolor: 'hsl(var(--card))' }}>
+                    <TableCell sx={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))' }}>
                       {new Date(mov.timestamp || mov.date).toLocaleDateString()}{' '}
                       {new Date(mov.timestamp || mov.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </TableCell>
@@ -143,12 +143,12 @@ export default function InventoryLedgerHistoryDrawer({ open, onClose, item }) {
                           fontSize: '0.65rem',
                           height: 20,
                           fontWeight: 800,
-                          bgcolor: isPositive ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)',
-                          color: isPositive ? '#065F46' : '#991B1B',
+                          bgcolor: isPositive ? 'hsl(var(--primary)/0.12)' : 'rgba(239,68,68,0.12)',
+                          color: isPositive ? 'hsl(var(--foreground))' : '#991B1B',
                         }}
                       />
                       {mov.notes && (
-                        <Typography variant="caption" sx={{ display: 'block', color: '#748B7D', fontSize: '0.7rem' }}>
+                        <Typography variant="caption" sx={{ display: 'block', color: 'hsl(var(--muted-foreground))', fontSize: '0.7rem' }}>
                           {mov.notes}
                         </Typography>
                       )}
@@ -160,12 +160,12 @@ export default function InventoryLedgerHistoryDrawer({ open, onClose, item }) {
                         size="small"
                         sx={{
                           fontWeight: 800,
-                          bgcolor: isPositive ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
-                          color: isPositive ? '#065F46' : '#991B1B',
+                          bgcolor: isPositive ? 'hsl(var(--primary)/0.15)' : 'rgba(239,68,68,0.15)',
+                          color: isPositive ? 'hsl(var(--foreground))' : '#991B1B',
                         }}
                       />
                     </TableCell>
-                    <TableCell sx={{ fontSize: '0.75rem', color: '#5A7565' }}>
+                    <TableCell sx={{ fontSize: '0.75rem', color: 'hsl(var(--muted-foreground))' }}>
                       {mov.stewardName || mov.steward || 'Vincent'}
                     </TableCell>
                   </TableRow>
@@ -173,7 +173,7 @@ export default function InventoryLedgerHistoryDrawer({ open, onClose, item }) {
               })}
               {movements.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} align="center" sx={{ py: 4, color: '#5A7565' }}>
+                  <TableCell colSpan={4} align="center" sx={{ py: 4, color: 'hsl(var(--muted-foreground))' }}>
                     No ledger transactions recorded yet.
                   </TableCell>
                 </TableRow>

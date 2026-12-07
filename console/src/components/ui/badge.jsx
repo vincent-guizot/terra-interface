@@ -3,20 +3,20 @@ import { cva } from 'class-variance-authority';
 import { cn } from '../../lib/utils.js';
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2',
+  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
   {
     variants: {
       variant: {
         default:
-          'border-transparent bg-[#1B4332] text-white hover:bg-[#2D6A4F]',
+          'border-transparent bg-foreground text-primary-foreground hover:bg-primary',
         secondary:
-          'border-transparent bg-[#EDF4EE] text-[#1B4332] hover:bg-[#D8F3DC]',
+          'border-transparent bg-secondary text-foreground hover:bg-secondary',
         destructive:
-          'border-transparent bg-red-500 text-white hover:bg-red-600',
+          'border-transparent bg-red-500 text-primary-foreground hover:bg-red-600',
         outline:
-          'border-[rgba(27,67,50,0.18)] text-[#1B4332] bg-white',
+          'border-[hsl(var(--foreground)/0.18)] text-foreground bg-card',
         live:
-          'border-emerald-300 bg-emerald-50 text-emerald-800 font-bold',
+          'border-border bg-secondary text-foreground font-bold',
         manual:
           'border-sky-300 bg-sky-50 text-sky-800 font-bold',
         estimated:
@@ -24,7 +24,7 @@ const badgeVariants = cva(
         demo:
           'border-purple-300 bg-purple-50 text-purple-800 font-bold',
         lime:
-          'border-lime-300 bg-lime-50 text-lime-800 font-bold',
+          'border-border bg-secondary text-foreground font-bold',
       },
     },
     defaultVariants: {

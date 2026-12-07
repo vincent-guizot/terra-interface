@@ -15,7 +15,7 @@ export default function FarmMasterPlanImage({ activeZoneId, onSelectZone, classN
   return (
     <div
       className={cn(
-        'relative w-full overflow-hidden rounded-3xl border border-[rgba(27,67,50,0.1)] bg-[#EDF4EE] shadow-card',
+        'relative w-full overflow-hidden rounded-3xl border border-[hsl(var(--foreground)/0.1)] bg-card shadow-card',
         className
       )}
       style={{ aspectRatio: `${width} / ${height}`, containerType: 'inline-size' }}
@@ -47,9 +47,9 @@ export default function FarmMasterPlanImage({ activeZoneId, onSelectZone, classN
             className={cn(
               'absolute rounded-2xl border-2 transition-all duration-200 focus-visible:outline-none',
               active
-                ? 'border-emerald-400 bg-emerald-300/20 shadow-[0_0_0_4px_rgba(16,185,129,0.25)]'
+                ? 'border-primary bg-secondary/20 shadow-[0_0_0_4px_hsl(var(--primary)/0.25)]'
                 : hover
-                  ? 'border-white/90 bg-white/15'
+                  ? 'border-background/90 bg-card/15'
                   : 'border-transparent'
             )}
             style={{ left: pct(x, width), top: pct(y, height), width: pct(w, width), height: pct(h, height) }}

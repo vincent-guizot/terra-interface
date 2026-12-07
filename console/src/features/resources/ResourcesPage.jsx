@@ -46,7 +46,7 @@ export default function ResourcesPage() {
 
   const getStatusChipProps = () => {
     if (connectionStatus === 'STREAMING') {
-      return { label: '● SSE Stream: LIVE', bgcolor: 'rgba(16,185,129,0.15)', color: '#065F46' };
+      return { label: '● SSE Stream: LIVE', bgcolor: 'hsl(var(--primary)/0.15)', color: 'hsl(var(--foreground))' };
     }
     if (connectionStatus === 'POLLING') {
       return { label: '● REST Polling: 5s', bgcolor: 'rgba(2,132,199,0.15)', color: '#0369A1' };
@@ -65,7 +65,7 @@ export default function ResourcesPage() {
       {/* HEADER */}
       <Box sx={{ mb: 3.5, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 0.5 }}>
             <Typography variant="caption" sx={{ color: '#D97706', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
               04. Resource Autonomy • What resources are available?
             </Typography>
@@ -89,10 +89,10 @@ export default function ResourcesPage() {
               />
             )}
           </Box>
-          <Typography variant="h4" sx={{ fontWeight: 800, color: '#0F291E', letterSpacing: '-0.02em' }}>
+          <Typography variant="h4" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', letterSpacing: '-0.02em' }}>
             Homestead Resource Reserves & Flows
           </Typography>
-          <Typography variant="body1" sx={{ color: '#486253', maxWidth: 700 }}>
+          <Typography variant="body1" sx={{ color: 'hsl(var(--muted-foreground))', maxWidth: 700 }}>
             Real-time balance of clean solar electricity, captured monsoon rainwater, long-term preserved food pantry, and regenerative biological circular assets.
           </Typography>
         </Box>
@@ -104,12 +104,12 @@ export default function ResourcesPage() {
             startIcon={<Sensors />}
             sx={{
               borderRadius: 1.5,
-              borderColor: 'rgba(27,67,50,0.3)',
-              color: '#1B4332',
+              borderColor: 'hsl(var(--foreground)/0.3)',
+              color: 'hsl(var(--foreground))',
               fontWeight: 700,
               fontSize: '0.85rem',
               textTransform: 'none',
-              '&:hover': { bgcolor: 'rgba(27,67,50,0.04)', borderColor: '#1B4332' },
+              '&:hover': { bgcolor: 'hsl(var(--foreground)/0.04)', borderColor: 'hsl(var(--foreground))' },
             }}
           >
             Ingest Probe Telemetry
@@ -121,13 +121,13 @@ export default function ResourcesPage() {
             startIcon={<Tune />}
             sx={{
               borderRadius: 1.5,
-              bgcolor: '#144E36',
-              color: '#FFFFFF !important',
+              bgcolor: 'hsl(var(--primary))',
+              color: 'hsl(var(--primary-foreground)) !important',
               fontWeight: 700,
               fontSize: '0.85rem',
               textTransform: 'none',
-              boxShadow: '0 4px 14px rgba(20,78,54,0.2)',
-              '&:hover': { bgcolor: '#0F291E', color: '#FFFFFF !important' },
+              boxShadow: '0 4px 14px hsl(var(--primary)/0.2)',
+              '&:hover': { bgcolor: 'hsl(var(--foreground))', color: 'hsl(var(--primary-foreground)) !important' },
             }}
           >
             Configure Dispatch Policy
@@ -163,7 +163,7 @@ export default function ResourcesPage() {
                   <Typography variant="subtitle2" sx={{ fontWeight: 800, color: alt.severity === 'CRITICAL' ? '#991B1B' : '#92400E' }}>
                     {alt.title}
                   </Typography>
-                  <Typography variant="caption" sx={{ color: '#4B5563' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                     {alt.message}
                   </Typography>
                 </Box>
@@ -192,9 +192,9 @@ export default function ResourcesPage() {
             sx={{
               p: 3,
               borderRadius: 1.5,
-              bgcolor: '#FFFFFF',
-              border: '1px solid rgba(27, 67, 50, 0.1)',
-              boxShadow: '0 4px 14px rgba(27,67,50,0.05)',
+              bgcolor: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--foreground)/0.1)',
+              boxShadow: '0 4px 14px hsl(var(--foreground)/0.05)',
               height: '100%',
               display: 'flex',
               flexDirection: 'column',
@@ -206,10 +206,10 @@ export default function ResourcesPage() {
                   <Bolt sx={{ color: '#D97706', fontSize: 24 }} />
                 </Box>
                 <Box>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                     Solar PV & LiFePO4 Microgrid
                   </Typography>
-                  <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600 }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600 }}>
                     5.2 kWp Bifacial Rooftop Array • 8 kW Hybrid Inverter
                   </Typography>
                 </Box>
@@ -217,35 +217,35 @@ export default function ResourcesPage() {
               <Chip
                 label={telemetry.batteryVoltage ? `${telemetry.batteryVoltage}V • ${telemetry.batteryHealthStatus}` : 'Grid-Isolated Stable'}
                 size="small"
-                sx={{ bgcolor: 'rgba(16,185,129,0.12)', color: '#065F46', fontWeight: 700, borderRadius: 1.5 }}
+                sx={{ bgcolor: 'hsl(var(--primary)/0.12)', color: 'hsl(var(--foreground))', fontWeight: 700, borderRadius: 1.5 }}
               />
             </Box>
 
             <Grid container spacing={2} sx={{ mb: 2.5 }}>
               <Grid item xs={6} sm={3}>
-                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.06)' }}>
-                  <Typography variant="caption" sx={{ color: '#748B7D' }}>Solar Output</Typography>
+                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.06)' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>Solar Output</Typography>
                   <Typography variant="h6" sx={{ fontWeight: 800, color: '#D97706' }}>
                     {telemetry.solarGenerationKw} kW
                   </Typography>
                 </Box>
               </Grid>
               <Grid item xs={6} sm={3}>
-                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.06)' }}>
-                  <Typography variant="caption" sx={{ color: '#748B7D' }}>AC Load</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.06)' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>AC Load</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                     {telemetry.inverterLoadWatts} W
                   </Typography>
                 </Box>
               </Grid>
               <Grid item xs={6} sm={3}>
-                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.06)' }}>
-                  <Typography variant="caption" sx={{ color: '#748B7D' }}>Battery SoC</Typography>
+                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.06)' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>Battery SoC</Typography>
                   <Typography
                     variant="h6"
                     sx={{
                       fontWeight: 800,
-                      color: telemetry.batterySoC < 20 ? '#EF4444' : '#10B981',
+                      color: telemetry.batterySoC < 20 ? '#EF4444' : 'hsl(var(--primary))',
                     }}
                   >
                     {telemetry.batterySoC}%
@@ -253,8 +253,8 @@ export default function ResourcesPage() {
                 </Box>
               </Grid>
               <Grid item xs={6} sm={3}>
-                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.06)' }}>
-                  <Typography variant="caption" sx={{ color: '#748B7D' }}>Autonomy Left</Typography>
+                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.06)' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>Autonomy Left</Typography>
                   <Typography variant="h6" sx={{ fontWeight: 800, color: '#0284C7' }}>
                     {telemetry.autonomyHours}h
                   </Typography>
@@ -263,12 +263,12 @@ export default function ResourcesPage() {
             </Grid>
 
             {/* Battery SoC Progress Gauge */}
-            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: '#FAF9F5', mb: 2, border: '1px solid rgba(27,67,50,0.06)' }}>
+            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', mb: 2, border: '1px solid hsl(var(--foreground)/0.06)' }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                <Typography variant="caption" sx={{ fontWeight: 700, color: '#748B7D' }}>
+                <Typography variant="caption" sx={{ fontWeight: 700, color: 'hsl(var(--muted-foreground))' }}>
                   15.3 kWh LiFePO4 Storage Bank
                 </Typography>
-                <Typography variant="caption" sx={{ fontWeight: 800, color: telemetry.batterySoC < 20 ? '#EF4444' : '#10B981' }}>
+                <Typography variant="caption" sx={{ fontWeight: 800, color: telemetry.batterySoC < 20 ? '#EF4444' : 'hsl(var(--primary))' }}>
                   {telemetry.batterySoC}% SoC ({telemetry.batteryCurrentAmps > 0 ? `+${telemetry.batteryCurrentAmps}A Charging` : `${telemetry.batteryCurrentAmps}A Draw`})
                 </Typography>
               </Box>
@@ -278,24 +278,24 @@ export default function ResourcesPage() {
                 sx={{
                   height: 8,
                   borderRadius: 1.5,
-                  bgcolor: 'rgba(27,67,50,0.1)',
+                  bgcolor: 'hsl(var(--foreground)/0.1)',
                   '& .MuiLinearProgress-bar': {
-                    bgcolor: telemetry.batterySoC < 20 ? '#EF4444' : telemetry.batterySoC >= 95 ? '#D97706' : '#10B981',
+                    bgcolor: telemetry.batterySoC < 20 ? '#EF4444' : telemetry.batterySoC >= 95 ? '#D97706' : 'hsl(var(--primary))',
                     borderRadius: 1.5,
                   },
                 }}
               />
             </Box>
 
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1B4332', mb: 1.5 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))', mb: 1.5 }}>
               Homestead Power Consumer Breakdown
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2, mt: 'auto' }}>
               {(resourcesData.energy?.loads || []).map((load, idx) => (
-                <Box key={idx} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1.2, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.05)' }}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#1B4332' }}>{load.name}</Typography>
+                <Box key={idx} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1.2, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.05)' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: 'hsl(var(--foreground))' }}>{load.name}</Typography>
                   <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
-                    <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600 }}>{load.power}</Typography>
+                    <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600 }}>{load.power}</Typography>
                     <Chip label={load.share} size="small" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700, bgcolor: 'rgba(217, 119, 6, 0.12)', color: '#B45309', borderRadius: 1 }} />
                   </Box>
                 </Box>
@@ -311,9 +311,9 @@ export default function ResourcesPage() {
             sx={{
               p: 3,
               borderRadius: 1.5,
-              bgcolor: '#FFFFFF',
-              border: '1px solid rgba(27, 67, 50, 0.1)',
-              boxShadow: '0 4px 14px rgba(27,67,50,0.05)',
+              bgcolor: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--foreground)/0.1)',
+              boxShadow: '0 4px 14px hsl(var(--foreground)/0.05)',
               height: '100%',
               display: 'flex',
               flexDirection: 'column',
@@ -325,10 +325,10 @@ export default function ResourcesPage() {
                   <Opacity sx={{ color: '#0284C7', fontSize: 24 }} />
                 </Box>
                 <Box>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                     Rainwater Catchment & Closed Loop
                   </Typography>
-                  <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600 }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600 }}>
                     140 m² Catchment Roof • 12,000 L Storage Capacity
                   </Typography>
                 </Box>
@@ -338,33 +338,33 @@ export default function ResourcesPage() {
 
             <Grid container spacing={2} sx={{ mb: 2.5 }}>
               <Grid item xs={6} sm={3}>
-                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.06)' }}>
-                  <Typography variant="caption" sx={{ color: '#748B7D' }}>Stored Water</Typography>
+                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.06)' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>Stored Water</Typography>
                   <Typography variant="h6" sx={{ fontWeight: 800, color: '#0284C7' }}>
                     {telemetry.cisternTotalLiters} L
                   </Typography>
                 </Box>
               </Grid>
               <Grid item xs={6} sm={3}>
-                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.06)' }}>
-                  <Typography variant="caption" sx={{ color: '#748B7D' }}>Cistern Level</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.06)' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>Cistern Level</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                     {telemetry.cisternPercentFull}%
                   </Typography>
                 </Box>
               </Grid>
               <Grid item xs={6} sm={3}>
-                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.06)' }}>
-                  <Typography variant="caption" sx={{ color: '#748B7D' }}>Bio-Pond DO</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: telemetry.dissolvedOxygenMgL < 5 ? '#EF4444' : '#10B981' }}>
+                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.06)' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>Bio-Pond DO</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: telemetry.dissolvedOxygenMgL < 5 ? '#EF4444' : 'hsl(var(--primary))' }}>
                     {telemetry.dissolvedOxygenMgL} mg/L
                   </Typography>
                 </Box>
               </Grid>
               <Grid item xs={6} sm={3}>
-                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.06)' }}>
-                  <Typography variant="caption" sx={{ color: '#748B7D' }}>Water Buffer</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#059669' }}>
+                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.06)' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>Water Buffer</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                     {telemetry.waterAutonomyDays}d
                   </Typography>
                 </Box>
@@ -372,9 +372,9 @@ export default function ResourcesPage() {
             </Grid>
 
             {/* Cistern Storage Level Progress */}
-            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: '#FAF9F5', mb: 2, border: '1px solid rgba(27,67,50,0.06)' }}>
+            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', mb: 2, border: '1px solid hsl(var(--foreground)/0.06)' }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                <Typography variant="caption" sx={{ fontWeight: 700, color: '#748B7D' }}>
+                <Typography variant="caption" sx={{ fontWeight: 700, color: 'hsl(var(--muted-foreground))' }}>
                   3-Bay Cistern Array (12,000 L)
                 </Typography>
                 <Typography variant="caption" sx={{ fontWeight: 800, color: '#0284C7' }}>
@@ -393,13 +393,13 @@ export default function ResourcesPage() {
               />
             </Box>
 
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1B4332', mb: 1.5 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))', mb: 1.5 }}>
               Hydrological Storage Streams
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2, mt: 'auto' }}>
               {(resourcesData.water?.streams || []).map((stream, idx) => (
-                <Box key={idx} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1.2, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.05)' }}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, color: '#1B4332' }}>{stream.name}</Typography>
+                <Box key={idx} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1.2, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.05)' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: 'hsl(var(--foreground))' }}>{stream.name}</Typography>
                   <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
                     <Typography variant="caption" sx={{ color: '#0284C7', fontWeight: 700 }}>{stream.level}</Typography>
                     <Chip label={stream.status} size="small" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700, bgcolor: 'rgba(2, 132, 199, 0.12)', color: '#0284C7', borderRadius: 1 }} />
@@ -420,38 +420,38 @@ export default function ResourcesPage() {
             sx={{
               p: 3,
               borderRadius: 1.5,
-              bgcolor: '#FFFFFF',
-              border: '1px solid rgba(27,67,50,0.1)',
-              boxShadow: '0 4px 14px rgba(27,67,50,0.05)',
+              bgcolor: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--foreground)/0.1)',
+              boxShadow: '0 4px 14px hsl(var(--foreground)/0.05)',
             }}
           >
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Box sx={{ width: 40, height: 40, borderRadius: 1.5, bgcolor: 'rgba(16, 185, 129, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Kitchen sx={{ color: '#10B981', fontSize: 22 }} />
+                <Box sx={{ width: 40, height: 40, borderRadius: 1.5, bgcolor: 'hsl(var(--primary)/0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Kitchen sx={{ color: 'hsl(var(--primary))', fontSize: 22 }} />
                 </Box>
                 <Box>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                     Food Reserves & Seed Vault
                   </Typography>
-                  <Typography variant="caption" sx={{ color: '#5A7565' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                     12.5 Weeks Continuous Food Security Reserve
                   </Typography>
                 </Box>
               </Box>
-              <Chip label="74 Heirloom Seeds" size="small" sx={{ bgcolor: 'rgba(16,185,129,0.15)', color: '#065F46', fontWeight: 700, borderRadius: 1.5 }} />
+              <Chip label="74 Heirloom Seeds" size="small" sx={{ bgcolor: 'hsl(var(--primary)/0.15)', color: 'hsl(var(--foreground))', fontWeight: 700, borderRadius: 1.5 }} />
             </Box>
 
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               {(resourcesData.foodReserves?.categories || []).map((cat, idx) => (
-                <Box key={idx} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1.5, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.05)' }}>
+                <Box key={idx} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1.5, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.05)' }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-                    <Spa sx={{ color: '#10B981', fontSize: 18 }} />
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1B4332' }}>{cat.name}</Typography>
+                    <Spa sx={{ color: 'hsl(var(--primary))', fontSize: 18 }} />
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>{cat.name}</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <Typography variant="caption" sx={{ fontWeight: 700, color: '#1B4332' }}>{cat.stock}</Typography>
-                    <Chip label={cat.status} size="small" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700, bgcolor: 'rgba(16,185,129,0.12)', color: '#065F46', borderRadius: 1 }} />
+                    <Typography variant="caption" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>{cat.stock}</Typography>
+                    <Chip label={cat.status} size="small" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700, bgcolor: 'hsl(var(--primary)/0.12)', color: 'hsl(var(--foreground))', borderRadius: 1 }} />
                   </Box>
                 </Box>
               ))}
@@ -466,50 +466,50 @@ export default function ResourcesPage() {
             sx={{
               p: 3,
               borderRadius: 1.5,
-              bgcolor: '#FFFFFF',
-              border: '1px solid rgba(27,67,50,0.1)',
-              boxShadow: '0 4px 14px rgba(27,67,50,0.05)',
+              bgcolor: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--foreground)/0.1)',
+              boxShadow: '0 4px 14px hsl(var(--foreground)/0.05)',
             }}
           >
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Box sx={{ width: 40, height: 40, borderRadius: 1.5, bgcolor: 'rgba(101, 163, 13, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Loop sx={{ color: '#65A30D', fontSize: 22 }} />
+                <Box sx={{ width: 40, height: 40, borderRadius: 1.5, bgcolor: 'hsl(var(--primary)/0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Loop sx={{ color: 'hsl(var(--primary))', fontSize: 22 }} />
                 </Box>
                 <Box>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                     Circular Bio-Assets & Compost
                   </Typography>
-                  <Typography variant="caption" sx={{ color: '#5A7565' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                     Zero-Waste Regenerative Soil & Protein Loops
                   </Typography>
                 </Box>
               </Box>
-              <Chip label="98.2% Diverted" size="small" sx={{ bgcolor: 'rgba(101,163,13,0.15)', color: '#4D7C0F', fontWeight: 700, borderRadius: 1.5 }} />
+              <Chip label="98.2% Diverted" size="small" sx={{ bgcolor: 'hsl(var(--primary)/0.15)', color: 'hsl(var(--foreground))', fontWeight: 700, borderRadius: 1.5 }} />
             </Box>
 
             <Grid container spacing={2} sx={{ mb: 2 }}>
               <Grid item xs={6}>
-                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.06)' }}>
-                  <Typography variant="caption" sx={{ color: '#748B7D' }}>Mature Bokashi Compost</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>{resourcesData.circularEcosystem?.compostMaturedKg || 480} kg</Typography>
+                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.06)' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>Mature Bokashi Compost</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>{resourcesData.circularEcosystem?.compostMaturedKg || 480} kg</Typography>
                 </Box>
               </Grid>
               <Grid item xs={6}>
-                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.06)' }}>
-                  <Typography variant="caption" sx={{ color: '#748B7D' }}>BSF Live Feed Output</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#65A30D' }}>{resourcesData.circularEcosystem?.bsfLarvaeYieldKgDay || 1.8} kg/day</Typography>
+                <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.06)' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>BSF Live Feed Output</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--primary))' }}>{resourcesData.circularEcosystem?.bsfLarvaeYieldKgDay || 1.8} kg/day</Typography>
                 </Box>
               </Grid>
             </Grid>
 
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               {(resourcesData.circularEcosystem?.cycles || []).map((cyc, idx) => (
-                <Box key={idx} sx={{ p: 1.2, borderRadius: 1.5, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Typography variant="caption" sx={{ fontWeight: 700, color: '#1B4332' }}>
+                <Box key={idx} sx={{ p: 1.2, borderRadius: 1.5, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Typography variant="caption" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>
                     {cyc.source} &rarr; {cyc.destination}
                   </Typography>
-                  <Chip label={cyc.rate} size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'rgba(101,163,13,0.12)', color: '#4D7C0F', borderRadius: 1 }} />
+                  <Chip label={cyc.rate} size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'hsl(var(--primary)/0.12)', color: 'hsl(var(--foreground))', borderRadius: 1 }} />
                 </Box>
               ))}
             </Box>
@@ -536,7 +536,7 @@ export default function ResourcesPage() {
         onClose={() => setToastMsg('')}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert onClose={() => setToastMsg('')} severity="success" sx={{ borderRadius: 1.5, bgcolor: '#1B4332', color: '#FFFFFF', fontWeight: 600 }}>
+        <Alert onClose={() => setToastMsg('')} severity="success" sx={{ borderRadius: 1.5, bgcolor: 'hsl(var(--foreground))', color: 'hsl(var(--primary-foreground))', fontWeight: 600 }}>
           {toastMsg}
         </Alert>
       </Snackbar>
