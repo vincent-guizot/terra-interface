@@ -555,3 +555,8 @@ model AiRecommendation {
   isApplied  Boolean  @default(false)
   createdAt  DateTime @default(now())
 }
+
+model NotificationRead {
+  id     String   @id
+  readAt DateTime @default(now())
+}

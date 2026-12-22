@@ -133,5 +133,32 @@
         }
       }
     }
+  },
+  {
+    "key": "SKU-BSF-01",
+    "demo": true,
+    "match": {
+      "sku": "SKU-BSF-01"
+    },
+    "data": {
+      "sku": "SKU-BSF-01",
+      "name": "Live BSF Prepupae",
+      "category": "Feeds",
+      "inStock": 0,
+      "unit": "kg",
+      "minThreshold": 0,
+      "homesteadId": {
+        "$ref": {
+          "table": "homestead",
+          "key": "farm"
+        }
+      },
+      "locationId": {
+        "$ref": {
+          "table": "storageLocation",
+          "key": "loc-0"
+        }
+      }
+    }
   }
 ]
