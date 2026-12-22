@@ -1,12 +1,16 @@
 # API contracts and mounted routes
 
-The current Express app mounts /api/v1. No Swagger UI is mounted at /api/docs. This inventory lists declared routes from the router source; it does not claim every database operation or input payload has been validated end to end.
+The Express API mounts `/api/*` (observability & Swagger), `/api/v1/*` (Auth + 19 domain modules), interactive Swagger UI at `/api/docs`, and OpenAPI 3.0.3 JSON at `/api/docs.json` (static export: [openapi.json](openapi.json)).
 
 ## Response contract
 
-See [the canonical response contract](../core/docs/api-response-contract.md) and [JSON Schema](../core/docs/api-response.schema.json). Successful JSON responses contain success, message, data and timestamp, with optional meta. Errors contain success: false, a nested error object (code, message, statusCode, details), and timestamp. HTTP 204 has no JSON body. No universal pagination metadata is implied.
+See [the canonical response contract](../applications/core/docs/api-response-contract.md) and [JSON Schema](../applications/core/docs/api-response.schema.json). All REST JSON endpoints return a standardized 6-key envelope (`success`, `message`, `data`, `meta`, `error`, `requestId`) with `X-Request-Id` header tracing.
 
-Health endpoints /api/health and /health use monitoring fields. Telemetry SSE returns text/event-stream snapshots. /api/v1/intelligence/audit exports audit JSON directly. The Console client unwraps data and exposes structured ApiError fields.
+- **Success**: `{ success: true, message, data, meta, error: null, requestId }` (`meta.pagination` includes `page`, `limit`, `total`, `totalPages`, `hasNextPage`, `hasPrevPage` for paginated collections; `DELETE` returns HTTP `200` with `data: null`).
+- **Error**: `{ success: false, message, data: null, meta: null, error: { code, details }, requestId }`.
+- **Observability**: Public `GET /api/health`, `GET /api/version`, `GET /api/public`; Admin-only (Bearer JWT) `GET /api/monitoring` and `GET /api/activities`.
+- **Auth**: `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`.
+- **Streams**: Telemetry SSE (`/api/v1/telemetry/stream`, `/api/v1/energy-water/stream`) returns `text/event-stream` snapshots.
 
 ## Domain routes
 
@@ -14,7 +18,7 @@ Paths below include their mount prefix. Read the linked router/controller/servic
 
 ### /universal-batches
 
-Source: [universal-batch.router.js](../core/src/modules/universal-batch/universal-batch.router.js).
+Source: [universal-batch.router.js](../applications/core/src/modules/universal-batch/universal-batch.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -27,7 +31,7 @@ Source: [universal-batch.router.js](../core/src/modules/universal-batch/universa
 
 ### /spatial
 
-Source: [spatial.router.js](../core/src/modules/spatial/spatial.router.js).
+Source: [spatial.router.js](../applications/core/src/modules/spatial/spatial.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -37,7 +41,7 @@ Source: [spatial.router.js](../core/src/modules/spatial/spatial.router.js).
 
 ### /events
 
-Source: [events.router.js](../core/src/common/events/events.router.js).
+Source: [events.router.js](../applications/core/src/common/events/events.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -46,7 +50,7 @@ Source: [events.router.js](../core/src/common/events/events.router.js).
 
 ### /homesteads
 
-Source: [homesteads.router.js](../core/src/modules/homesteads/homesteads.router.js).
+Source: [homesteads.router.js](../applications/core/src/modules/homesteads/homesteads.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -57,7 +61,7 @@ Source: [homesteads.router.js](../core/src/modules/homesteads/homesteads.router.
 
 ### /zones
 
-Source: [zones.router.js](../core/src/modules/zones/zones.router.js).
+Source: [zones.router.js](../applications/core/src/modules/zones/zones.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -68,7 +72,7 @@ Source: [zones.router.js](../core/src/modules/zones/zones.router.js).
 
 ### /batches
 
-Source: [batches.router.js](../core/src/modules/batches/batches.router.js).
+Source: [batches.router.js](../applications/core/src/modules/batches/batches.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -77,7 +81,7 @@ Source: [batches.router.js](../core/src/modules/batches/batches.router.js).
 
 ### /catalog
 
-Source: [catalog.router.js](../core/src/modules/catalog/catalog.router.js).
+Source: [catalog.router.js](../applications/core/src/modules/catalog/catalog.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -89,7 +93,7 @@ Source: [catalog.router.js](../core/src/modules/catalog/catalog.router.js).
 
 ### /production
 
-Source: [production.router.js](../core/src/modules/production/production.router.js).
+Source: [production.router.js](../applications/core/src/modules/production/production.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -100,7 +104,7 @@ Source: [production.router.js](../core/src/modules/production/production.router.
 
 ### /cultivation
 
-Source: [cultivation.router.js](../core/src/modules/cultivation/cultivation.router.js).
+Source: [cultivation.router.js](../applications/core/src/modules/cultivation/cultivation.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -114,7 +118,7 @@ Source: [cultivation.router.js](../core/src/modules/cultivation/cultivation.rout
 
 ### /livestock
 
-Source: [livestock.router.js](../core/src/modules/livestock/livestock.router.js).
+Source: [livestock.router.js](../applications/core/src/modules/livestock/livestock.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -128,7 +132,7 @@ Source: [livestock.router.js](../core/src/modules/livestock/livestock.router.js)
 
 ### /aquaculture
 
-Source: [aquaculture.router.js](../core/src/modules/aquaculture/aquaculture.router.js).
+Source: [aquaculture.router.js](../applications/core/src/modules/aquaculture/aquaculture.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -143,7 +147,7 @@ Source: [aquaculture.router.js](../core/src/modules/aquaculture/aquaculture.rout
 
 ### /circular
 
-Source: [circular.router.js](../core/src/modules/circular/circular.router.js).
+Source: [circular.router.js](../applications/core/src/modules/circular/circular.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -160,7 +164,7 @@ Source: [circular.router.js](../core/src/modules/circular/circular.router.js).
 
 ### /inventory
 
-Source: [inventory.router.js](../core/src/modules/inventory/inventory.router.js).
+Source: [inventory.router.js](../applications/core/src/modules/inventory/inventory.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -175,7 +179,7 @@ Source: [inventory.router.js](../core/src/modules/inventory/inventory.router.js)
 
 ### /resources
 
-Source: [resources.router.js](../core/src/modules/resources/resources.router.js).
+Source: [resources.router.js](../applications/core/src/modules/resources/resources.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -186,7 +190,7 @@ Source: [resources.router.js](../core/src/modules/resources/resources.router.js)
 
 ### /activities
 
-Source: [activities.router.js](../core/src/modules/activities/activities.router.js).
+Source: [activities.router.js](../applications/core/src/modules/activities/activities.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -199,7 +203,7 @@ Source: [activities.router.js](../core/src/modules/activities/activities.router.
 
 ### /intelligence
 
-Source: [intelligence.router.js](../core/src/modules/intelligence/intelligence.router.js).
+Source: [intelligence.router.js](../applications/core/src/modules/intelligence/intelligence.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -220,7 +224,7 @@ Source: [intelligence.router.js](../core/src/modules/intelligence/intelligence.r
 
 ### /energy-water
 
-Source: [energy-water.router.js](../core/src/modules/energy-water/energy-water.router.js).
+Source: [energy-water.router.js](../applications/core/src/modules/energy-water/energy-water.router.js).
 
 | Method | Path |
 | --- | --- |
@@ -243,7 +247,7 @@ Source: [energy-water.router.js](../core/src/modules/energy-water/energy-water.r
 
 ### /dashboard
 
-Source: [dashboard.router.js](../core/src/modules/dashboard/dashboard.router.js).
+Source: [dashboard.router.js](../applications/core/src/modules/dashboard/dashboard.router.js).
 
 | Method | Path | Behavior |
 | --- | --- | --- |
@@ -262,7 +266,7 @@ Dashboard tasks and applied recommendations are kept in Core process memory. The
 
 ### /notifications
 
-Source: [notifications.router.js](../core/src/modules/notifications/notifications.router.js).
+Source: [notifications.router.js](../applications/core/src/modules/notifications/notifications.router.js).
 
 | Method | Path | Behavior |
 | --- | --- | --- |

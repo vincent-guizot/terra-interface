@@ -14,4 +14,4 @@ Unit conversion is handled by CatalogService.convertUnit. Inspect that method fo
 
 ## Seed data
 
-Per-table JSON fixtures provide demo categories, products, units and custom fields. They use reference keys to relate records and are validated before insertion. They are sample data rather than a production product catalog. See [database and seeding](../core/docs/database-and-seeding.md).
+Per-table JSON fixtures provide demo categories, products, units and custom fields. They use reference keys to relate records and are validated before insertion. They are sample data rather than a production product catalog. See [database and seeding](../applications/core/docs/database-and-seeding.md).

@@ -49,7 +49,7 @@ Shared shadcn-style primitives use Radix, class-variance-authority and Tailwind 
 
 src/services/apiClient.js reads VITE_API_BASE_URL and unwraps successful data envelopes. ApiError exposes message, statusCode, code and details; a network failure has statusCode 0. Legacy top-level errors remain supported. SSE clients consume telemetry snapshots directly.
 
-Explicit demo mode uses VITE_DEMO_MODE=true. Domain hooks and backend fallback behavior should still be reviewed when assessing whether a view represents persisted data. See [response contract](../core/docs/api-response-contract.md).
+Explicit demo mode uses VITE_DEMO_MODE=true. Domain hooks and backend fallback behavior should still be reviewed when assessing whether a view represents persisted data. See [response contract](../applications/core/docs/api-response-contract.md).
 
 ## Validation
 

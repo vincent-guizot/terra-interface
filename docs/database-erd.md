@@ -713,4 +713,4 @@ Nullable fields use ?, lists use []. Relation fields identify the linked model; 
 
 ## Seed data
 
-All models have explicit demo fixtures. See [database and seeding](../core/docs/database-and-seeding.md). A model existing in the schema does not imply its full CRUD API or durable domain workflow is implemented.
+All models have explicit demo fixtures. See [database and seeding](../applications/core/docs/database-and-seeding.md). A model existing in the schema does not imply its full CRUD API or durable domain workflow is implemented.

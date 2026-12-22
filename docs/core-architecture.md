@@ -40,7 +40,7 @@ The actual mount is /api/v1 in routes/index.js. API_PREFIX exists in environment
 
 src/utils/response.js formats successful and failed REST responses. DTO classes and TypeScript decorators are no longer required by this runtime. JavaScript alone does not validate incoming data: current validation lives in individual handlers/services and must be checked per endpoint. The JSON Schema describes the response envelope, not all domain input/output payloads.
 
-No authentication middleware or Swagger UI is mounted by the current application. Avoid treating documented 401/403 conventions as implemented access control. See [API contracts](api-contracts.md) and [Core response contract](../core/docs/api-response-contract.md).
+JWT Bearer authentication (`/api/v1/auth/*`), ADMIN-only observability guards (`/api/monitoring`, `/api/activities`), and Swagger UI (`/api/docs` & `/api/docs.json`) are mounted. See [API contracts](api-contracts.md) and [Core response contract](../applications/core/docs/api-response-contract.md).
 
 ## State and events
 
@@ -50,4 +50,4 @@ Keep domain constants in src/constants/, and keep reference fixtures distinct fr
 
 ## Operations and checks
 
-See [Core setup](../core/docs/README.md), [database and seeding](../core/docs/database-and-seeding.md), and [testing and troubleshooting](../core/docs/testing-and-operations.md). The build script checks source syntax/imports and does not compile TypeScript.
+See [Core setup](../applications/core/docs/README.md), [database and seeding](../applications/core/docs/database-and-seeding.md), and [testing and troubleshooting](../applications/core/docs/testing-and-operations.md). The build script checks source syntax/imports and does not compile TypeScript.

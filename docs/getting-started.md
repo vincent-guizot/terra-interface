@@ -2,41 +2,44 @@
 
 ## Prerequisites
 
-Use a maintained Node.js version supported by the installed Vite and Prisma versions, npm with workspace support, and PostgreSQL for persistent operations. Run the commands below from the repository root.
+Use a maintained Node.js version supported by the installed Vite and Prisma versions, npm with workspace support, and PostgreSQL 17 (default local port `1000`). Run commands from the repository root.
 
 ```sh
-npm ci
-npm run prisma:generate --workspace terra-core
+npm install
+npm run prisma:generate --prefix applications/core
 ```
 
-The root lockfile resolves both npm workspaces. The package-level lockfiles support standalone installs inside console/ or core/; refresh them when their respective manifests change. Do not mix root and standalone installation strategies within the same dependency installation.
+The root `package-lock.json` resolves both npm workspaces (`applications/console` and `applications/core`).
 
-See [configuration](configuration.md) for the exact defaults and Prisma CLI environment behavior.
+See [configuration](configuration.md) for environment variable defaults and Neon → Local fallback rules.
 
-Copy console/.env.example to console/.env and core/.env.example to core/.env. Keep real credentials outside version control.
+Copy `applications/console/.env.example` to `applications/console/.env` and `applications/core/.env.example` to `applications/core/.env`. Keep real credentials outside version control.
 
 ## Database configuration
 
-Core prefers DATABASE_URL. Otherwise it builds a PostgreSQL URL from PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD. The fallback port is 1000, whereas docker-compose.yml exposes PostgreSQL at 5432. Configure the connection explicitly when using Docker:
+Core prioritizes valid `NEON_DIRECT_URL` / `NEON_DATABASE_URL` when configured, and automatically falls back to local PostgreSQL 17 on **`localhost:1000`** (`terra_interface`) when cloud URLs are empty.
+
+To start PostgreSQL 17 via Docker Compose (exposed on host port `1000`):
 
 ```sh
 docker compose up -d postgres
 ```
 
-For that local Docker service, use DATABASE_URL=postgresql://terra:terra_secret@localhost:5432/terra_interface in core/.env. These are development credentials from docker-compose.yml; replace them for other environments. Redis is included in Compose, but Core does not currently require a Redis client.
+Initialize the database, push/apply schema, and seed canonical homestead + 5 default user accounts:
 
 ```sh
-npx prisma migrate deploy --schema core/prisma/schema.prisma
-npm run prisma:seed:check --workspace terra-core
+npm run db:setup
 ```
 
-Run migrate deploy against the empty development database you just configured. For an existing database, follow the [baseline guidance](../core/docs/database-and-seeding.md#initial-migration-and-existing-databases) first. Demo seeding is optional and writes sample records:
+Or run individual steps:
 
 ```sh
-npm run prisma:seed --workspace terra-core
+npm run db:create
+npm run db:migrate
+npm run db:seed
 ```
 
-See [Core database and seeding](../core/docs/database-and-seeding.md). Do not run demo seeding against production data.
+See [Core database and seeding](../applications/core/docs/database-and-seeding.md). Do not run demo seeding against production data.
 
 ## Run the applications
 
@@ -47,18 +50,19 @@ npm run dev:core
 npm run dev:console
 ```
 
-Core defaults to http://localhost:4000. Console is configured for http://localhost:3000 in vite.config.js. Set VITE_API_BASE_URL=http://localhost:4000/api/v1 and include the actual frontend origin in Core's CORS_ORIGIN. Restart the frontend after changing VITE_ variables; they are public build-time configuration, never secrets.
+- **Core API**: `http://localhost:4000/api/v1`
+- **Swagger UI**: `http://localhost:4000/api/docs` (OpenAPI JSON: `/api/docs.json`)
+- **Console UI**: `http://localhost:3000`
 
-The server entry point checks the database before listening and exits if it cannot connect. After successful startup, GET /api/health reports 200 for a healthy database or 503 for degraded health. Some domain services return canonical or in-memory data when persistence is unavailable; a successful dashboard request alone does not prove database connectivity.
+The server verifies database connectivity before listening. `GET /api/health` returns HTTP `200` (healthy) or `503` (degraded) inside the standardized 6-key response envelope.
 
 ## Checks
 
 ```sh
+npm audit
 npm run lint
 npm run build:console
 npm run build:core
-npm test --workspace terra-console
-npm test --workspace terra-core
+npm run test:console
+npm run test:core
 ```
-
-Core build checks JavaScript syntax and local imports; it does not emit a compiled server bundle. Core tests include invariant, seeder and HTTP/contract tests. Mock-based tests and degraded-health smoke checks do not replace real database integration tests. Vite preview is a local preview server; production hosting needs an SPA history fallback and separately running Core.

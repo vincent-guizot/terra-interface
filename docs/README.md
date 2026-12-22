@@ -23,6 +23,6 @@ This index describes the JavaScript implementation after the Console/Core refact
 - [Inventory ledger](inventory-ledger-spec.md)
 - [Product and unit catalog](product-unit-catalog-spec.md)
 - [Resource flow design](resource-flow-spec.md)
-- [Core operational documentation](../core/docs/README.md)
+- [Core operational documentation](../applications/core/docs/README.md)
 
 Runtime source, route handlers and the Prisma schema take precedence when a design differs from implementation. Update the relevant document in the same PR as a behavior change.
