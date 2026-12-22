@@ -6,8 +6,9 @@ import test from 'node:test';
 import { PrismaClient } from '@prisma/client';
 
 const databaseUrl = process.env.TERRA_TEST_DATABASE_URL;
+const appModuleUrl = new URL('../src/app.js', import.meta.url).href;
 const childCode = `
-  const { default: app } = await import('./src/app.js');
+  const { default: app } = await import(${JSON.stringify(appModuleUrl)});
   const server = app.listen(0, '127.0.0.1', () => process.send(server.address().port));
 `;
 
