@@ -5,7 +5,6 @@ import {
   Paper,
   Chip,
   Button,
-  IconButton,
   Table,
   TableHead,
   TableBody,
@@ -13,7 +12,6 @@ import {
   TableCell,
   TablePagination
 } from '@mui/material';
-import { DeleteOutline } from '@mui/icons-material';
 
 export default function CultivationTab({
   cultivation,
@@ -23,7 +21,6 @@ export default function CultivationTab({
   setPage,
   setRowsPerPage,
   handleOpenDetail,
-  handleDeleteRecord,
   getStatusColor,
 }) {
   const filteredBatches = cultivation.batches.filter(
@@ -37,16 +34,16 @@ export default function CultivationTab({
       elevation={0}
       sx={{
         borderRadius: 1.5,
-        bgcolor: '#FFFFFF',
-        border: '1px solid rgba(27, 67, 50, 0.1)',
-        boxShadow: '0 2px 8px rgba(27, 67, 50, 0.03)',
+        bgcolor: 'hsl(var(--card))',
+        border: '1px solid hsl(var(--foreground)/0.1)',
+        boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)',
         overflow: 'hidden',
       }}
     >
       <Box
         sx={{
           p: 2.5,
-          borderBottom: '1px solid rgba(27,67,50,0.08)',
+          borderBottom: '1px solid hsl(var(--foreground)/0.08)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -55,30 +52,30 @@ export default function CultivationTab({
         }}
       >
         <Box>
-          <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+          <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
             Growing Batches & Plant Catalog
           </Typography>
-          <Typography variant="caption" sx={{ color: '#5A7565' }}>
+          <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
             Universal batch lifecycle management with multiple harvest records
           </Typography>
         </Box>
         <Chip
-          label={`${cultivation.batches.length} Active Batches`}
+          label={`${cultivation.batches.length} Batches`}
           size="small"
-          sx={{ bgcolor: 'rgba(16,185,129,0.14)', color: '#065F46', fontWeight: 800, borderRadius: 1.5 }}
+          sx={{ bgcolor: 'hsl(var(--primary)/0.14)', color: 'hsl(var(--foreground))', fontWeight: 800, borderRadius: 1.5 }}
         />
       </Box>
 
       <Table>
-        <TableHead sx={{ bgcolor: '#FAF9F5' }}>
+        <TableHead sx={{ bgcolor: 'hsl(var(--background))' }}>
           <TableRow>
-            <TableCell sx={{ fontWeight: 800, color: '#1B4332', fontSize: '0.78rem' }}>BATCH CODE</TableCell>
-            <TableCell sx={{ fontWeight: 800, color: '#1B4332', fontSize: '0.78rem' }}>CROP / PLANT</TableCell>
-            <TableCell sx={{ fontWeight: 800, color: '#1B4332', fontSize: '0.78rem' }}>ZONE / LOCATION</TableCell>
-            <TableCell sx={{ fontWeight: 800, color: '#1B4332', fontSize: '0.78rem' }}>TIMELINE</TableCell>
-            <TableCell sx={{ fontWeight: 800, color: '#1B4332', fontSize: '0.78rem' }}>STATUS</TableCell>
-            <TableCell sx={{ fontWeight: 800, color: '#1B4332', fontSize: '0.78rem' }}>HARVESTS</TableCell>
-            <TableCell align="right" sx={{ fontWeight: 800, color: '#1B4332', fontSize: '0.78rem' }}>ACTIONS</TableCell>
+            <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', fontSize: '0.78rem' }}>BATCH CODE</TableCell>
+            <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', fontSize: '0.78rem' }}>CROP / PLANT</TableCell>
+            <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', fontSize: '0.78rem' }}>ZONE / LOCATION</TableCell>
+            <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', fontSize: '0.78rem' }}>TIMELINE</TableCell>
+            <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', fontSize: '0.78rem' }}>STATUS</TableCell>
+            <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', fontSize: '0.78rem' }}>HARVESTS</TableCell>
+            <TableCell align="right" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', fontSize: '0.78rem' }}>ACTIONS</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -86,36 +83,38 @@ export default function CultivationTab({
             .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
             .map((batch) => {
               const sc = getStatusColor(batch.status);
-              const totalYield = batch.harvests.reduce((acc, h) => acc + h.quantity, 0);
+              const totals = new Map();
+              for (const { quantity, unit } of batch.harvests) totals.set(unit, (totals.get(unit) ?? 0) + quantity);
+              const totalYield = [...totals].map(([unit, qty]) => qty + ' ' + unit).join(' · ');
 
               return (
                 <TableRow key={batch.id} hover sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
                   <TableCell>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                       {batch.code}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: '#748B7D' }}>
+                    <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                       Init: {batch.initialQuantity} {batch.unit}
                     </Typography>
                   </TableCell>
                   <TableCell>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1B4332' }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>
                       {batch.name}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: '#5A7565' }}>
+                    <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                       {batch.plantName}
                     </Typography>
                   </TableCell>
                   <TableCell>
-                    <Typography variant="body2" sx={{ color: '#486253', fontWeight: 600 }}>
+                    <Typography variant="body2" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600 }}>
                       {batch.zone}
                     </Typography>
                   </TableCell>
                   <TableCell>
-                    <Typography variant="caption" sx={{ color: '#14281D', fontWeight: 700, display: 'block' }}>
+                    <Typography variant="caption" sx={{ color: 'hsl(var(--foreground))', fontWeight: 700, display: 'block' }}>
                       Start: {batch.startDate}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: '#5A7565' }}>
+                    <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                       Est. End: {batch.expectedEndDate}
                     </Typography>
                   </TableCell>
@@ -127,10 +126,10 @@ export default function CultivationTab({
                     />
                   </TableCell>
                   <TableCell>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#10B981' }}>
-                      {totalYield} kg
+                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--primary))' }}>
+                      {totalYield || '—'}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: '#748B7D' }}>
+                    <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                       {batch.harvests.length} Picks
                     </Typography>
                   </TableCell>
@@ -146,15 +145,12 @@ export default function CultivationTab({
                           py: 0.3,
                           px: 1,
                           textTransform: 'none',
-                          borderColor: 'rgba(27,67,50,0.18)',
-                          color: '#1B4332',
+                          borderColor: 'hsl(var(--foreground)/0.18)',
+                          color: 'hsl(var(--foreground))',
                         }}
                       >
                         Details
                       </Button>
-                      <IconButton size="small" onClick={() => handleDeleteRecord(batch.id, 'cultivation')}>
-                        <DeleteOutline fontSize="small" sx={{ color: '#EF4444' }} />
-                      </IconButton>
                     </Box>
                   </TableCell>
                 </TableRow>

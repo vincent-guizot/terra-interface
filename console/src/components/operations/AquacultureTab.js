@@ -33,36 +33,36 @@ export default function AquacultureTab({
       elevation={0}
       sx={{
         borderRadius: 1.5,
-        bgcolor: '#FFFFFF',
-        border: '1px solid rgba(27,67,50,0.1)',
-        boxShadow: '0 2px 8px rgba(27,67,50,0.03)',
+        bgcolor: 'hsl(var(--card))',
+        border: '1px solid hsl(var(--foreground)/0.1)',
+        boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)',
         overflow: 'hidden',
       }}
     >
-      <Box sx={{ p: 2.5, borderBottom: '1px solid rgba(27,67,50,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+      <Box sx={{ p: 2.5, borderBottom: '1px solid hsl(var(--foreground)/0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
         <Box>
-          <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+          <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
             Aquaculture Ponds & Tilapia / Catfish Batches
           </Typography>
-          <Typography variant="caption" sx={{ color: '#5A7565' }}>
+          <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
             Water quality sampling, population biomass, and FCR optimization
           </Typography>
         </Box>
         <Chip
-          label={`${filteredBatches.length} Batches Active`}
+          label={`${filteredBatches.length} Batches`}
           size="small"
           sx={{ bgcolor: 'rgba(2,132,199,0.12)', color: '#0369A1', fontWeight: 800, borderRadius: 1.5 }}
         />
       </Box>
       <Table>
-        <TableHead sx={{ bgcolor: '#FAF9F5' }}>
+        <TableHead sx={{ bgcolor: 'hsl(var(--background))' }}>
           <TableRow>
-            <TableCell sx={{ fontWeight: 800, color: '#1B4332' }}>POND</TableCell>
-            <TableCell sx={{ fontWeight: 800, color: '#1B4332' }}>SPECIES / BATCH</TableCell>
-            <TableCell sx={{ fontWeight: 800, color: '#1B4332' }}>WATER QUALITY</TableCell>
-            <TableCell sx={{ fontWeight: 800, color: '#1B4332' }}>POPULATION</TableCell>
-            <TableCell sx={{ fontWeight: 800, color: '#1B4332' }}>FEEDING</TableCell>
-            <TableCell align="right" sx={{ fontWeight: 800, color: '#1B4332' }}>ACTIONS</TableCell>
+            <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>POND</TableCell>
+            <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>SPECIES / BATCH</TableCell>
+            <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>WATER QUALITY</TableCell>
+            <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>POPULATION</TableCell>
+            <TableCell sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>FEEDING</TableCell>
+            <TableCell align="right" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>ACTIONS</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -72,35 +72,32 @@ export default function AquacultureTab({
                 <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#0284C7' }}>
                   {b.pondName}
                 </Typography>
-                <Typography variant="caption" sx={{ color: '#748B7D' }}>
+                <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                   {b.code}
                 </Typography>
               </TableCell>
               <TableCell>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1B4332' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>
                   {b.name}
                 </Typography>
-                <Typography variant="caption" sx={{ color: '#5A7565' }}>
+                <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                   {b.species}
                 </Typography>
               </TableCell>
               <TableCell>
                 <Typography variant="caption" sx={{ fontWeight: 700, color: '#0284C7', display: 'block' }}>
-                  pH {b.waterQualityLog.ph} • DO {b.waterQualityLog.do} mg/L
+                  {b.waterQualityLog ? `pH ${b.waterQualityLog.pH} • DO ${b.waterQualityLog.dissolvedOxygenMgL} mg/L` : 'No water test logged'}
                 </Typography>
-                <Typography variant="caption" sx={{ color: '#5A7565' }}>
-                  Temp {b.waterQualityLog.temp}°C • NO3 {b.waterQualityLog.nitrate} ppm
+                <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
+                  {b.waterQualityLog && `Temp ${b.waterQualityLog.waterTempC}°C • TAN ${b.waterQualityLog.ammoniaPpm} ppm`}
                 </Typography>
               </TableCell>
               <TableCell>
-                <Typography variant="body2" sx={{ fontWeight: 700, color: '#1B4332' }}>
-                  {b.currentCount} fish ({b.avgWeightG}g avg)
-                </Typography>
-                <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 700 }}>
-                  Survival: {b.survivalRate}%
+                <Typography variant="body2" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>
+                  {b.currentCount} {b.unit}
                 </Typography>
               </TableCell>
-              <TableCell sx={{ fontSize: '0.8rem', color: '#486253' }}>
+              <TableCell sx={{ fontSize: '0.8rem', color: 'hsl(var(--muted-foreground))' }}>
                 {b.feedingSchedule}
               </TableCell>
               <TableCell align="right">
@@ -108,7 +105,7 @@ export default function AquacultureTab({
                   size="small"
                   variant="outlined"
                   onClick={() => handleOpenDetail(b)}
-                  sx={{ borderRadius: 1.5, textTransform: 'none', borderColor: 'rgba(27,67,50,0.3)', color: '#1B4332' }}
+                  sx={{ borderRadius: 1.5, textTransform: 'none', borderColor: 'hsl(var(--foreground)/0.3)', color: 'hsl(var(--foreground))' }}
                 >
                   Pond Log
                 </Button>
@@ -117,7 +114,7 @@ export default function AquacultureTab({
           ))}
           {filteredBatches.length === 0 && (
             <TableRow>
-              <TableCell colSpan={6} align="center" sx={{ py: 3, color: '#748B7D' }}>
+              <TableCell colSpan={6} align="center" sx={{ py: 3, color: 'hsl(var(--muted-foreground))' }}>
                 No aquaculture batches found matching your search.
               </TableCell>
             </TableRow>

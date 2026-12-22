@@ -2,7 +2,7 @@ import { SCRAP_TYPES } from "../../../data/circular/substrate.options.js";
 import React, { useState, useEffect } from 'react';
 import { Drawer, Box, Typography, IconButton, TextField, Button, Grid, Divider, Alert, MenuItem, Paper } from '@mui/material';
 import { Close, Loop, CheckCircle, RestaurantMenu } from '@mui/icons-material';
-import { CircularService } from '../../../services/circularService.js';
+import { ApiClient } from '../../../services/apiClient.js';
 export default function RecordBsfFeedDrawer({
   open,
   onClose,
@@ -26,6 +26,7 @@ export default function RecordBsfFeedDrawer({
   }, [batch]);
   const handleSubmit = async e => {
     e.preventDefault();
+    if (!batch) return;
     if (Number(weightKg) <= 0) {
       setError('Biomass scrap weight must be greater than zero.');
       return;
@@ -34,7 +35,7 @@ export default function RecordBsfFeedDrawer({
     setSubmitting(true);
     try {
       const payload = {
-        batchCode,
+        batchCode: batch.code,
         trayId,
         organicScrapType: scrapType,
         feedWeightKg: Number(weightKg),
@@ -42,7 +43,7 @@ export default function RecordBsfFeedDrawer({
         temperatureC: Number(temperatureC),
         notes: notes || undefined
       };
-      const result = await CircularService.recordBsfFeed(payload);
+      const result = await ApiClient.post('/circular/bsf/feed', payload);
       if (onFeedLogged) {
         await onFeedLogged(batch ? batch.id || batch.code : trayId, {
           ...payload,
@@ -63,7 +64,7 @@ export default function RecordBsfFeedDrawer({
         sm: 480
       },
       p: 3,
-      bgcolor: '#FAF9F5'
+      bgcolor: 'hsl(var(--background))'
     }
   }}>
       <Box sx={{
@@ -90,19 +91,19 @@ export default function RecordBsfFeedDrawer({
           <Box>
             <Typography variant="h6" sx={{
             fontWeight: 800,
-            color: '#1B4332'
+            color: 'hsl(var(--foreground))'
           }}>
               Feed BSF Bioconversion Tray
             </Typography>
             <Typography variant="caption" sx={{
-            color: '#5A7565'
+            color: 'hsl(var(--muted-foreground))'
           }}>
               Organic scrap biomass intake into stacked insect unit
             </Typography>
           </Box>
         </Box>
         <IconButton onClick={onClose} size="small" sx={{
-        color: '#5A7565'
+        color: 'hsl(var(--muted-foreground))'
       }}>
           <Close />
         </IconButton>
@@ -123,7 +124,7 @@ export default function RecordBsfFeedDrawer({
         <Grid container spacing={2.5}>
           <Grid item xs={12} sm={6}>
             <TextField select fullWidth size="small" label="BSF Unit Tray" value={trayId} onChange={e => setTrayId(e.target.value)} sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }}>
               <MenuItem value="tray-01">Tray 01 (Upper Level)</MenuItem>
@@ -135,15 +136,15 @@ export default function RecordBsfFeedDrawer({
           </Grid>
 
           <Grid item xs={12} sm={6}>
-            <TextField fullWidth size="small" label="Batch Code" value={batchCode} onChange={e => setBatchCode(e.target.value)} sx={{
-            bgcolor: '#FFFFFF',
+            <TextField fullWidth size="small" label="Batch Code" value={batchCode} InputProps={{ readOnly: true }} sx={{
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
 
           <Grid item xs={12}>
             <TextField select fullWidth size="small" label="Substrate Biomass Type" value={scrapType} onChange={e => setScrapType(e.target.value)} sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }}>
               {SCRAP_TYPES.map(type => <MenuItem key={type} value={type}>
@@ -157,7 +158,7 @@ export default function RecordBsfFeedDrawer({
             min: 0.1,
             step: 0.1
           }} required sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -167,7 +168,7 @@ export default function RecordBsfFeedDrawer({
             min: 30,
             max: 95
           }} sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -178,7 +179,7 @@ export default function RecordBsfFeedDrawer({
             max: 50,
             step: 0.1
           }} sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -187,25 +188,25 @@ export default function RecordBsfFeedDrawer({
             <Paper elevation={0} sx={{
             p: 2,
             borderRadius: 2,
-            bgcolor: '#FFFFFF',
-            border: '1px solid rgba(27,67,50,0.1)'
+            bgcolor: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--foreground)/0.1)'
           }}>
               <Typography variant="subtitle2" sx={{
               fontWeight: 800,
-              color: '#1B4332',
+              color: 'hsl(var(--foreground))',
               mb: 0.5
             }}>
                 Bioconversion Expectation
               </Typography>
               <Typography variant="caption" sx={{
-              color: '#5A7565',
+              color: 'hsl(var(--muted-foreground))',
               display: 'block',
               mb: 0.5
             }}>
                 • Estimated prepupae harvest: ~{Math.round(weightKg * 0.18 * 100) / 100} kg (18% efficiency)
               </Typography>
               <Typography variant="caption" sx={{
-              color: '#5A7565',
+              color: 'hsl(var(--muted-foreground))',
               display: 'block'
             }}>
                 • Digestion time: 10–14 days in optimal 32–38°C bed temperature
@@ -215,7 +216,7 @@ export default function RecordBsfFeedDrawer({
 
           <Grid item xs={12}>
             <TextField fullWidth multiline rows={3} size="small" label="Steward Observations / Notes" value={notes} onChange={e => setNotes(e.target.value)} placeholder="e.g. Moisture adjusted with spent coffee grounds; vigorous larval feeding activity observed." sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -224,14 +225,14 @@ export default function RecordBsfFeedDrawer({
           mt: 2
         }}>
             <Button type="submit" fullWidth variant="contained" disabled={submitting} startIcon={<CheckCircle />} sx={{
-            bgcolor: '#10B981',
-            color: '#FFFFFF',
+            bgcolor: 'hsl(var(--primary))',
+            color: 'hsl(var(--primary-foreground))',
             py: 1.2,
             borderRadius: 2,
             fontWeight: 700,
             textTransform: 'none',
             '&:hover': {
-              bgcolor: '#059669'
+              bgcolor: 'hsl(var(--foreground))'
             }
           }}>
               {submitting ? 'Recording Feed Intake...' : 'Confirm Feed Input'}

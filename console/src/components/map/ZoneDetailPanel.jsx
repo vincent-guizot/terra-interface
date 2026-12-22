@@ -35,16 +35,16 @@ export default function ZoneDetailPanel({ zone, onClose }) {
   return createPortal(
     <>
       <div className="fixed inset-0 z-[60] bg-black/20" onClick={onClose} aria-hidden="true" />
-      <aside role="dialog" aria-label={`Detail zona ${zone.code}`} className="fixed inset-y-0 right-0 z-[70] flex w-full max-w-[400px] flex-col overflow-y-auto bg-white p-5 shadow-2xl">
-        <div className="sticky top-0 z-10 -mx-5 -mt-5 mb-4 flex shrink-0 items-start justify-between gap-3 bg-white px-5 pb-3 pt-5">
+      <aside role="dialog" aria-label={`Detail zona ${zone.code}`} className="fixed inset-y-0 right-0 z-[70] flex w-full max-w-[400px] flex-col overflow-y-auto bg-card p-5 shadow-2xl">
+        <div className="sticky top-0 z-10 -mx-5 -mt-5 mb-4 flex shrink-0 items-start justify-between gap-3 bg-card px-5 pb-3 pt-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 min-w-10 items-center justify-center rounded-xl bg-leaf px-2 text-base font-extrabold text-white">{zone.code}</span>
+            <span className="flex h-10 min-w-10 items-center justify-center rounded-xl bg-primary px-2 text-base font-extrabold text-primary-foreground">{zone.code}</span>
             <div>
-              <h2 className="text-lg font-extrabold leading-tight text-[#14281D]">{zone.name}</h2>
+              <h2 className="text-lg font-extrabold leading-tight text-foreground">{zone.name}</h2>
               <StatusPill tone="green" className="mt-1">{cat.emoji} {cat.label}</StatusPill>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="rounded-xl p-2 text-[#486253] hover:bg-[#EEF6EA]" aria-label="Tutup">
+          <button type="button" onClick={onClose} className="rounded-xl p-2 text-muted-foreground hover:bg-secondary" aria-label="Tutup">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -52,30 +52,30 @@ export default function ZoneDetailPanel({ zone, onClose }) {
         <ZoneThumb zone={zone} ratio={1.6} zoom={0.55} className="w-full shrink-0 rounded-2xl" />
 
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded-2xl bg-[#F3FAF0] p-3"><dt className="text-xs font-semibold text-[#486253]">Luas</dt><dd className="font-extrabold text-[#14281D]">{zone.areaM2} m²</dd></div>
-          <div className="rounded-2xl bg-[#F3FAF0] p-3"><dt className="text-xs font-semibold text-[#486253]">Ukuran</dt><dd className="font-extrabold text-[#14281D]">{zone.size}</dd></div>
+          <div className="rounded-2xl bg-secondary p-3"><dt className="text-xs font-semibold text-muted-foreground">Luas</dt><dd className="font-extrabold text-foreground">{zone.areaM2} m²</dd></div>
+          <div className="rounded-2xl bg-secondary p-3"><dt className="text-xs font-semibold text-muted-foreground">Ukuran</dt><dd className="font-extrabold text-foreground">{zone.size}</dd></div>
           {facility?.status && (
-            <div className="col-span-2 rounded-2xl bg-[#F3FAF0] p-3"><dt className="text-xs font-semibold text-[#486253]">Status</dt><dd className="font-extrabold text-[#14281D]">{facility.status}</dd></div>
+            <div className="col-span-2 rounded-2xl bg-secondary p-3"><dt className="text-xs font-semibold text-muted-foreground">Status</dt><dd className="font-extrabold text-foreground">{facility.status}</dd></div>
           )}
         </dl>
 
         {facility ? (
           <>
-            <p className="mt-4 text-sm leading-relaxed text-[#2B3A30]">{facility.description}</p>
+            <p className="mt-4 text-sm leading-relaxed text-foreground">{facility.description}</p>
             {facility.relatedResources?.length > 0 && (
               <div className="mt-4">
-                <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#486253]">Sumber daya terkait</p>
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">Sumber daya terkait</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {facility.relatedResources.map((r) => <span key={r} className="rounded-full bg-[#EEF6EA] px-2.5 py-1 text-xs font-semibold text-[#2E7D1E]">{r}</span>)}
+                  {facility.relatedResources.map((r) => <span key={r} className="rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground">{r}</span>)}
                 </div>
               </div>
             )}
             {facility.relatedModules?.length > 0 && (
               <div className="mt-4">
-                <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#486253]">Buka modul</p>
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">Buka modul</p>
                 <div className="flex flex-wrap gap-1.5">
                   {facility.relatedModules.map((m) => (
-                    <button key={m} type="button" onClick={() => navigate(MODULE_PATHS[m] || PATHS.MANAGEMENT.ROOT)} className="rounded-full border border-[#CFE6C3] bg-white px-3 py-1 text-xs font-bold text-leaf hover:bg-[#EEF6EA]">{m} →</button>
+                    <button key={m} type="button" onClick={() => navigate(MODULE_PATHS[m] || PATHS.MANAGEMENT.ROOT)} className="rounded-full border border-border bg-card px-3 py-1 text-xs font-bold text-primary hover:bg-secondary">{m} →</button>
                   ))}
                 </div>
               </div>

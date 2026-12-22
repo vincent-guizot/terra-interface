@@ -9,12 +9,11 @@ import {
   Grid,
   Divider,
   Alert,
-  MenuItem,
   Paper,
   Chip,
 } from '@mui/material';
 import { Close, Whatshot, CheckCircle, Opacity, Spa } from '@mui/icons-material';
-import { CircularService } from '../../../services/circularService.js';
+import { ApiClient } from '../../../services/apiClient.js';
 
 export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLogged }) {
   const [bayNumber, setBayNumber] = useState('Bay 1');
@@ -36,7 +35,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
       if (batch.bayNumber) setBayNumber(batch.bayNumber);
       if (batch.temperatureC) setCoreTempC(Number(batch.temperatureC));
       if (batch.edgeTempC) setEdgeTempC(Number(batch.edgeTempC));
-      if (batch.turnCount) setTurnCount(Number(batch.turnCount) + 1);
+      if (batch.turnCount !== undefined) setTurnCount(Number(batch.turnCount) + 1);
       if (batch.moisturePercent) setMoisturePercent(Number(batch.moisturePercent));
     }
   }, [batch]);
@@ -45,6 +44,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!batch) return;
     if (Number(coreTempC) <= 0) {
       setError('Core temperature reading is required.');
       return;
@@ -54,7 +54,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
 
     try {
       const payload = {
-        batchCode,
+        batchCode: batch.code,
         bayNumber,
         coreTempC: Number(coreTempC),
         edgeTempC: Number(edgeTempC),
@@ -66,7 +66,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
         notes: notes || undefined,
       };
 
-      const result = await CircularService.recordCompostTurn(payload);
+      const result = await ApiClient.post('/circular/compost/turn', payload);
 
       if (onTurnLogged) {
         await onTurnLogged(batch ? batch.id || batch.code : batchCode, {
@@ -91,7 +91,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
         sx: {
           width: { xs: '100%', sm: 480 },
           p: 3,
-          bgcolor: '#FAF9F5',
+          bgcolor: 'hsl(var(--background))',
         },
       }}
     >
@@ -110,15 +110,15 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
             <Whatshot />
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
               Log Pile Turn & Temp Probe
             </Typography>
-            <Typography variant="caption" sx={{ color: '#5A7565' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
               Bokashi & aerobic thermophilic conditioning
             </Typography>
           </Box>
         </Box>
-        <IconButton onClick={onClose} size="small" sx={{ color: '#5A7565' }}>
+        <IconButton onClick={onClose} size="small" sx={{ color: 'hsl(var(--muted-foreground))' }}>
           <Close />
         </IconButton>
       </Box>
@@ -134,19 +134,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
       <form onSubmit={handleSubmit}>
         <Grid container spacing={2.5}>
           <Grid item xs={12} sm={6}>
-            <TextField
-              select
-              fullWidth
-              size="small"
-              label="Compost Bay"
-              value={bayNumber}
-              onChange={(e) => setBayNumber(e.target.value)}
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
-            >
-              <MenuItem value="Bay 1">Bay 1 (Active Hot Pile)</MenuItem>
-              <MenuItem value="Bay 2">Bay 2 (Cooling & Humus)</MenuItem>
-              <MenuItem value="Bay 3">Bay 3 (Curing & Vermicompost)</MenuItem>
-            </TextField>
+            <TextField label="Compost Bay" value={bayNumber} size="small" fullWidth InputProps={{ readOnly: true }} />
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField
@@ -154,8 +142,8 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
               size="small"
               label="Batch Code"
               value={batchCode}
-              onChange={(e) => setBatchCode(e.target.value)}
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+              InputProps={{ readOnly: true }}
+              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
 
@@ -169,7 +157,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
               onChange={(e) => setCoreTempC(e.target.value)}
               inputProps={{ min: 20, max: 80, step: 0.1 }}
               required
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
           <Grid item xs={12} sm={4}>
@@ -181,7 +169,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
               value={edgeTempC}
               onChange={(e) => setEdgeTempC(e.target.value)}
               inputProps={{ min: 15, max: 70, step: 0.1 }}
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
           <Grid item xs={12} sm={4}>
@@ -194,7 +182,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
               onChange={(e) => setTurnCount(e.target.value)}
               inputProps={{ min: 1, max: 20 }}
               required
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
 
@@ -205,14 +193,14 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
               sx={{
                 p: 2,
                 borderRadius: 2,
-                bgcolor: '#FFFFFF',
+                bgcolor: 'hsl(var(--card))',
                 border: isThermophilic
-                  ? '1px solid rgba(16,185,129,0.3)'
+                  ? '1px solid hsl(var(--primary)/0.3)'
                   : '1px solid rgba(245,158,11,0.3)',
               }}
             >
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                   Microbial Heat Status
                 </Typography>
                 <Chip
@@ -225,13 +213,13 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
                   }
                   size="small"
                   sx={{
-                    bgcolor: isThermophilic ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)',
-                    color: isThermophilic ? '#065F46' : '#B45309',
+                    bgcolor: isThermophilic ? 'hsl(var(--primary)/0.15)' : 'rgba(245,158,11,0.15)',
+                    color: isThermophilic ? 'hsl(var(--foreground))' : '#B45309',
                     fontWeight: 800,
                   }}
                 />
               </Box>
-              <Typography variant="caption" sx={{ color: '#5A7565', display: 'block' }}>
+              <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', display: 'block' }}>
                 {isThermophilic
                   ? '✔ Core temp between 55°C–65°C destroys human/plant pathogens & weed seeds while preserving humus microbiology.'
                   : '⚠ Temperature below 55°C. Turn pile and hydrate to maintain active thermophilic cycle.'}
@@ -249,7 +237,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
               onChange={(e) => setMoisturePercent(e.target.value)}
               inputProps={{ min: 20, max: 80 }}
               helperText="Target: 50%–60% (damp sponge)"
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
           <Grid item xs={12} sm={6}>
@@ -262,7 +250,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
               onChange={(e) => setBiocharAddedKg(e.target.value)}
               inputProps={{ min: 0, step: 0.5 }}
               helperText="Charged biochar for odor & N capture"
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
 
@@ -276,7 +264,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Turned thoroughly from edge to center; rich sweet forest floor aroma, white actinomycetes visible."
-              sx={{ bgcolor: '#FFFFFF', borderRadius: 2 }}
+              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
 
@@ -288,13 +276,13 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
               disabled={submitting}
               startIcon={<CheckCircle />}
               sx={{
-                bgcolor: '#10B981',
-                color: '#FFFFFF',
+                bgcolor: 'hsl(var(--primary))',
+                color: 'hsl(var(--primary-foreground))',
                 py: 1.2,
                 borderRadius: 2,
                 fontWeight: 700,
                 textTransform: 'none',
-                '&:hover': { bgcolor: '#059669' },
+                '&:hover': { bgcolor: 'hsl(var(--foreground))' },
               }}
             >
               {submitting ? 'Recording Turn...' : 'Confirm Turn & Temp Reading'}

@@ -52,7 +52,7 @@ export default function ManualTelemetryIngestDrawer({
         sm: 480
       },
       p: 3,
-      bgcolor: '#FAF9F5'
+      bgcolor: 'hsl(var(--background))'
     }
   }}>
       <Box sx={{
@@ -69,8 +69,8 @@ export default function ManualTelemetryIngestDrawer({
           <Box sx={{
           p: 1,
           borderRadius: 2,
-          bgcolor: 'rgba(16,185,129,0.12)',
-          color: '#065F46',
+          bgcolor: 'hsl(var(--primary)/0.12)',
+          color: 'hsl(var(--foreground))',
           display: 'flex',
           alignItems: 'center'
         }}>
@@ -79,19 +79,19 @@ export default function ManualTelemetryIngestDrawer({
           <Box>
             <Typography variant="h6" sx={{
             fontWeight: 800,
-            color: '#1B4332'
+            color: 'hsl(var(--foreground))'
           }}>
               Manual Telemetry Ingest
             </Typography>
             <Typography variant="caption" sx={{
-            color: '#5A7565'
+            color: 'hsl(var(--muted-foreground))'
           }}>
               Simulate or manually log field sensor packets
             </Typography>
           </Box>
         </Box>
         <IconButton onClick={onClose} size="small" sx={{
-        color: '#5A7565'
+        color: 'hsl(var(--muted-foreground))'
       }}>
           <Close />
         </IconButton>
@@ -112,7 +112,7 @@ export default function ManualTelemetryIngestDrawer({
         <Grid container spacing={2.5}>
           <Grid item xs={12}>
             <TextField select fullWidth size="small" label="Sensor Device Probe" value={sensorDeviceId} onChange={e => setSensorDeviceId(e.target.value)} sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }}>
               {SENSOR_DEVICES.map(dev => <MenuItem key={dev.value} value={dev.value}>
@@ -127,7 +127,7 @@ export default function ManualTelemetryIngestDrawer({
             max: 6.0,
             step: 0.1
           }} required helperText="0 to 5.2 kWp nominal" sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -138,7 +138,7 @@ export default function ManualTelemetryIngestDrawer({
             max: 8000,
             step: 50
           }} required helperText="Homestead AC load" sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -149,7 +149,7 @@ export default function ManualTelemetryIngestDrawer({
             max: 100,
             step: 0.5
           }} required helperText="<20% triggers load shedding" sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -160,7 +160,7 @@ export default function ManualTelemetryIngestDrawer({
             max: 12000,
             step: 100
           }} required helperText="<2,000 L triggers reserve warning" sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -171,7 +171,7 @@ export default function ManualTelemetryIngestDrawer({
             max: 15,
             step: 0.1
           }} helperText="<5.0 triggers backup" sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -182,7 +182,7 @@ export default function ManualTelemetryIngestDrawer({
             max: 10,
             step: 0.1
           }} helperText="Ideal 6.8 - 7.6" sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -193,7 +193,7 @@ export default function ManualTelemetryIngestDrawer({
             max: 40,
             step: 0.1
           }} sx={{
-            bgcolor: '#FFFFFF',
+            bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />
           </Grid>
@@ -202,11 +202,11 @@ export default function ManualTelemetryIngestDrawer({
             <Paper elevation={0} sx={{
             p: 2,
             borderRadius: 2,
-            bgcolor: '#FFFFFF',
-            border: '1px solid rgba(27,67,50,0.1)'
+            bgcolor: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--foreground)/0.1)'
           }}>
               <Typography variant="caption" sx={{
-              color: '#5A7565',
+              color: 'hsl(var(--muted-foreground))',
               display: 'block'
             }}>
                 Ingesting this packet will immediately evaluate all 4 protection invariants (Low battery load shedding, excess solar dump load, cistern reserve, and DO aerator trigger) and push updates live via SSE.
@@ -218,14 +218,14 @@ export default function ManualTelemetryIngestDrawer({
           mt: 2
         }}>
             <Button type="submit" fullWidth variant="contained" disabled={submitting} startIcon={<CheckCircle />} sx={{
-            bgcolor: '#10B981',
-            color: '#FFFFFF',
+            bgcolor: 'hsl(var(--primary))',
+            color: 'hsl(var(--primary-foreground))',
             py: 1.2,
             borderRadius: 2,
             fontWeight: 700,
             textTransform: 'none',
             '&:hover': {
-              bgcolor: '#059669'
+              bgcolor: 'hsl(var(--foreground))'
             }
           }}>
               {submitting ? 'Ingesting Packet...' : 'Ingest Sensor Telemetry'}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Drawer,
   Box,
@@ -11,22 +11,37 @@ import {
   Divider,
   Alert,
 } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { ApiClient } from '../../../services/apiClient.js';
 import { Close, Grass, CheckCircle } from '@mui/icons-material';
 
 export default function RecordCultivationHarvestDrawer({ open, onClose, batch, onHarvestLogged }) {
   const [quantity, setQuantity] = useState(12.5);
-  const [unit, setUnit] = useState('kg');
+  const options = useQuery({
+    queryKey: ['production-options'], queryFn: () => ApiClient.get('/universal-batches/form-options'), enabled: open
+  });
+  const items = (options.data?.items ?? []).filter(item => item.homesteadId === batch?.homesteadId);
+  const [itemId, setItemId] = useState('');
+  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+  const selectedItem = items.find(item => item.id === itemId);
   const [qualityGrade, setQualityGrade] = useState('Grade A');
-  const [destination, setDestination] = useState('Homestead Pantry');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (open) {
+      setItemId('');
+      setError(null);
+    }
+  }, [open, batch?.id]);
 
   if (!batch) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (quantity <= 0) {
+    if (!selectedItem) return;
+    if (!Number.isFinite(Number(quantity)) || Number(quantity) <= 0) {
       setError('Harvest quantity must be greater than zero.');
       return;
     }
@@ -35,17 +50,20 @@ export default function RecordCultivationHarvestDrawer({ open, onClose, batch, o
 
     try {
       const payload = {
-        productName: batch.plantName || batch.name,
+        itemId: selectedItem.id,
+        requestId,
         quantity: Number(quantity),
-        measurementUnit: unit,
+        measurementUnit: selectedItem.unit,
         qualityGrade,
-        destination,
+        destination: selectedItem.location.name,
         notes: notes || undefined,
       };
 
       if (onHarvestLogged) {
         await onHarvestLogged(batch.id, payload);
       }
+      setRequestId(crypto.randomUUID());
+      setNotes('');
       onClose();
     } catch (err) {
       setError(err.message || 'Failed to record harvest output');
@@ -55,17 +73,17 @@ export default function RecordCultivationHarvestDrawer({ open, onClose, batch, o
   };
 
   return (
-    <Drawer anchor="right" open={open} onClose={onClose} PaperProps={{ sx: { width: { xs: '100%', sm: 460 }, p: 3, bgcolor: '#FAF9F5' } }}>
+    <Drawer anchor="right" open={open} onClose={onClose} PaperProps={{ sx: { width: { xs: '100%', sm: 460 }, p: 3, bgcolor: 'hsl(var(--background))' } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box sx={{ bgcolor: 'rgba(16, 185, 129, 0.1)', p: 1, borderRadius: 2, display: 'flex' }}>
-            <Grass sx={{ color: '#10B981' }} />
+          <Box sx={{ bgcolor: 'hsl(var(--primary)/0.1)', p: 1, borderRadius: 2, display: 'flex' }}>
+            <Grass sx={{ color: 'hsl(var(--primary))' }} />
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 700, color: '#1B4332' }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>
               Log Harvest Output
             </Typography>
-            <Typography variant="caption" sx={{ color: '#6B7280' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
               {batch.code || batch.batchCode} • {batch.name}
             </Typography>
           </Box>
@@ -77,10 +95,14 @@ export default function RecordCultivationHarvestDrawer({ open, onClose, batch, o
 
       <Divider sx={{ mb: 3 }} />
 
-      {error && (
+      {(error || options.error) && (
         <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
-          {error}
+          {error || options.error?.message}
         </Alert>
+      )}
+
+      {options.isSuccess && items.length === 0 && (
+        <Alert severity="info">Add an inventory item for this farm before recording a harvest.</Alert>
       )}
 
       <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
@@ -89,29 +111,13 @@ export default function RecordCultivationHarvestDrawer({ open, onClose, batch, o
             <TextField
               label="Harvested Weight / Count"
               type="number"
-              inputProps={{ step: '0.1' }}
+              inputProps={{ step: 'any' }}
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
               required
               size="small"
               fullWidth
             />
-          </Grid>
-          <Grid item xs={5}>
-            <TextField
-              select
-              label="Unit"
-              value={unit}
-              onChange={(e) => setUnit(e.target.value)}
-              size="small"
-              fullWidth
-            >
-              <MenuItem value="kg">kg</MenuItem>
-              <MenuItem value="g">g</MenuItem>
-              <MenuItem value="heads">heads</MenuItem>
-              <MenuItem value="trays">trays</MenuItem>
-              <MenuItem value="pcs">pcs</MenuItem>
-            </TextField>
           </Grid>
         </Grid>
 
@@ -130,17 +136,16 @@ export default function RecordCultivationHarvestDrawer({ open, onClose, batch, o
 
         <TextField
           select
-          label="Destination / Storage Location"
-          value={destination}
-          onChange={(e) => setDestination(e.target.value)}
+          label="Inventory item / storage"
+          value={itemId}
+          onChange={e => setItemId(e.target.value)}
           size="small"
           fullWidth
+          required
         >
-          <MenuItem value="Homestead Pantry">Homestead Pantry (Direct Consumption)</MenuItem>
-          <MenuItem value="Cold Cellar">Cold Cellar (Climate Preserved)</MenuItem>
-          <MenuItem value="Deep Freezer">Deep Freezer (-18°C)</MenuItem>
-          <MenuItem value="Zone 3 Poultry Hub">Zone 3 Poultry Hub (Supplementary Feed)</MenuItem>
-          <MenuItem value="Zone 4 Compost Bay">Zone 4 Compost Bay (Aerobic Recycling)</MenuItem>
+          {items.map(item => <MenuItem key={item.id} value={item.id}>
+            {item.name} ({item.sku}, {item.unit}) · {item.location.name}
+          </MenuItem>)}
         </TextField>
 
         <TextField
@@ -161,11 +166,11 @@ export default function RecordCultivationHarvestDrawer({ open, onClose, batch, o
           <Button
             type="submit"
             variant="contained"
-            disabled={submitting}
+            disabled={submitting || !selectedItem}
             startIcon={<CheckCircle />}
             sx={{
-              bgcolor: '#10B981',
-              '&:hover': { bgcolor: '#059669' },
+              bgcolor: 'hsl(var(--primary))',
+              '&:hover': { bgcolor: 'hsl(var(--foreground))' },
               borderRadius: 2,
               textTransform: 'none',
               fontWeight: 600,
