@@ -57,8 +57,7 @@ export const masterPlanFacilities = [
     icon: 'Warehouse',
     relatedResources: ['Central Tool Inventory', '74-Variety Heirloom Seed Vault', '8kW Hybrid Inverter & BMS', 'Irrigation Header Manifold'],
     relatedModules: ['Inventory', 'Energy & Water', 'Cultivation'],
-    dataSource: 'LIVE',
-    lastUpdated: '10 min ago (BMS RS485 Link)',
+    dataSource: 'DEMO',
     metrics: {
       level1Use: 'Farm Tools, Inverter & Irrigation Valves',
       level2Use: 'Seed Vault & Clean Utility Hub',
@@ -98,8 +97,7 @@ export const masterPlanFacilities = [
     icon: 'Spa',
     relatedResources: ['Grey Oyster Sawdust Baglogs (50 bags)', 'Misting Water Reservoir', 'HEPA Intake Filter'],
     relatedModules: ['Cultivation', 'Inventory'],
-    dataSource: 'LIVE',
-    lastUpdated: '3 min ago (Sensor Bus #4)',
+    dataSource: 'DEMO',
     metrics: {
       temp: '24.2°C',
       humidity: '88% RH',
@@ -139,8 +137,7 @@ export const masterPlanFacilities = [
     icon: 'Egg',
     relatedResources: ['Ayam KUB Layer Flock (24 hens)', 'Joper Meat Flock (30 birds)', 'Poultry Mash & Fermented Grains', 'Nipple Drinker Manifold'],
     relatedModules: ['Livestock', 'Circular'],
-    dataSource: 'MANUAL',
-    lastUpdated: 'Today, 07:30 AM (Steward Morning Run)',
+    dataSource: 'DEMO',
     metrics: {
       flockSize: '24 KUB Layers + 30 Joper Meat',
       eggYield: '21 Eggs/day (91.3% Hen-Day)',
@@ -179,8 +176,7 @@ export const masterPlanFacilities = [
     icon: 'Pets',
     relatedResources: ['Boer / PE Cross Goat Herd (4 head)', 'Elevated Hay Manger', 'Mineral Salt Block', 'Fresh Indigofera & Napier Forage'],
     relatedModules: ['Livestock', 'Circular'],
-    dataSource: 'MANUAL',
-    lastUpdated: 'Today, 08:15 AM (Morning Feed)',
+    dataSource: 'DEMO',
     metrics: {
       herdSize: '4 Head (Boer / PE Cross)',
       forageConsumption: '12.0 kg/day fresh cut & carry',
@@ -219,8 +215,7 @@ export const masterPlanFacilities = [
     icon: 'Pets',
     relatedResources: ['Domba Garut Sheep Flock (4 head)', 'Grass Hay Racks', 'Automatic Water Trough', 'Perimeter Grazing Corrals'],
     relatedModules: ['Livestock', 'Circular'],
-    dataSource: 'MANUAL',
-    lastUpdated: 'Today, 08:20 AM (Morning Feed)',
+    dataSource: 'DEMO',
     metrics: {
       flockSize: '4 Head (Domba Garut)',
       forageIntake: '10.0 kg/day field grass',
@@ -259,8 +254,7 @@ export const masterPlanFacilities = [
     icon: 'Loop',
     relatedResources: ['Stacked 5-Tray BSF Unit', 'Adult Mating Cage', 'Larval Substrate Trays', 'Frass Mechanical Sifter'],
     relatedModules: ['Circular', 'Livestock', 'Inventory'],
-    dataSource: 'MANUAL',
-    lastUpdated: 'Today, 09:10 AM (Prepupae Sift)',
+    dataSource: 'DEMO',
     metrics: {
       activeBatches: 'BAT-2026-BSF-08',
       organicScrapIntake: '15.0 kg/batch',
@@ -300,8 +294,7 @@ export const masterPlanFacilities = [
     icon: 'Grass',
     relatedResources: ['4x Multi-tier NFT A-Frames', 'Automated EC/pH Dosing Pump', 'Recirculating Sump Basin', 'Rockwool Seedling Plugs'],
     relatedModules: ['Cultivation', 'Energy & Water'],
-    dataSource: 'LIVE',
-    lastUpdated: '1 min ago (Inline EC/pH Sensor)',
+    dataSource: 'DEMO',
     metrics: {
       ec: '1.6 mS/cm',
       ph: '6.2 pH',
@@ -341,8 +334,7 @@ export const masterPlanFacilities = [
     icon: 'Agriculture',
     relatedResources: ['Capillary Germination Benches', 'Seedling Heat Mats', 'Bifacial Solar Canopy (Above)', 'Misting Micro-Nozzles'],
     relatedModules: ['Cultivation', 'Energy & Water'],
-    dataSource: 'LIVE',
-    lastUpdated: '4 min ago (Microclimate Station #2)',
+    dataSource: 'DEMO',
     metrics: {
       temp: '27.4°C',
       humidity: '72% RH',
@@ -381,8 +373,7 @@ export const masterPlanFacilities = [
     icon: 'Yard',
     relatedResources: ['Living Soil Beds with 15% Biochar', 'Heritage Medicinal Rhizomes', 'Gravity Micro-Drip Line', 'Sugarcane Mulch Layer'],
     relatedModules: ['Cultivation', 'Circular'],
-    dataSource: 'MANUAL',
-    lastUpdated: 'Today, 09:00 AM (Soil Tensiometer Check)',
+    dataSource: 'DEMO',
     metrics: {
       soilMoisture: '36%',
       organicMatter: '9.4%',
@@ -421,8 +412,7 @@ export const masterPlanFacilities = [
     icon: 'Park',
     relatedResources: ['8x California Dwarf Papaya', '4x Cavendish Banana Circles', '6x Calamansi Citrus', 'Vetiver Infiltration Swales'],
     relatedModules: ['Cultivation', 'Circular', 'Energy & Water'],
-    dataSource: 'MANUAL',
-    lastUpdated: 'Yesterday, 04:30 PM (Irrigation Inspection)',
+    dataSource: 'DEMO',
     metrics: {
       treeInventory: '8 Papaya, 4 Banana Circles, 6 Citrus',
       canopyCoverage: 'Homestead Perimeter Boundary',

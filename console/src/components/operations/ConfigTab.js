@@ -1,5 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ApiClient } from '../../services/apiClient.js';
 import {
+  Alert,
   Box,
   Typography,
   Paper,
@@ -19,16 +22,82 @@ export default function ConfigTab({
   setNewTypeForm,
   handleAddCustomType
 }) {
+  const catalog = useQuery({
+    queryKey: ['management-catalog'],
+    queryFn: async () => {
+      const [products, units] = await Promise.all([ApiClient.get('/catalog/products'), ApiClient.get('/catalog/units')]);
+      return { products, units };
+    }
+  });
+  const [conversion, setConversion] = useState({ quantity: '2', sourceUnit: 'kg', targetUnit: 'g', density: '' });
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+  const [converting, setConverting] = useState(false);
+  async function convert(event) {
+    event.preventDefault();
+    setConverting(true);
+    setError('');
+    setResult(null);
+    try {
+      const { quantity, sourceUnit, targetUnit, density } = conversion;
+      setResult(await ApiClient.post('/catalog/units/convert', {
+        quantity: Number(quantity), sourceUnit, targetUnit,
+        ...(density !== '' && { densityKgPerL: Number(density) })
+      }));
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setConverting(false);
+    }
+  }
+  const changeConversion = field => event => {
+    setConversion(previous => ({ ...previous, [field]: event.target.value }));
+    setResult(null);
+    setError('');
+  };
+
   return (
     <Grid container spacing={3}>
+      <Grid item xs={12}>
+        <Paper elevation={0} sx={{ p: 3, border: '1px solid hsl(var(--foreground)/0.1)' }}>
+          <Typography variant="h6">Product Catalog</Typography>
+          {catalog.isPending && <Typography role="status">Loading catalog…</Typography>}
+          {catalog.error && <Alert severity="error">{catalog.error.message}</Alert>}
+          <Box component="ul" sx={{ pl: 3 }}>
+            {catalog.data?.products.map(product => (
+              <li key={product.id}>
+                {product.name} · {product.sku} · {product.defaultUnit?.symbol ?? product.defaultUnit ?? '—'}
+              </li>
+            ))}
+          </Box>
+          <Typography variant="subtitle1">Catalog Measurement Units</Typography>
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', my: 2 }}>
+            {catalog.data?.units.map(unit => <Chip key={unit.symbol} label={unit.symbol} />)}
+          </Box>
+          <Typography variant="subtitle1">Unit Conversion</Typography>
+          <Box component="form" onSubmit={convert} sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', my: 1 }}>
+            <TextField label="Conversion quantity" type="number" required inputProps={{ min: 0, step: 'any' }}
+              value={conversion.quantity} onChange={changeConversion('quantity')} size="small" disabled={converting} />
+            <TextField label="Source unit" required value={conversion.sourceUnit}
+              onChange={changeConversion('sourceUnit')} size="small" disabled={converting} />
+            <TextField label="Target unit" required value={conversion.targetUnit}
+              onChange={changeConversion('targetUnit')} size="small" disabled={converting} />
+            <TextField label="Density (kg/L)" type="number" inputProps={{ step: 'any' }} value={conversion.density}
+              onChange={changeConversion('density')} size="small" disabled={converting} />
+            <Button type="submit" variant="contained" disabled={converting}>Convert</Button>
+          </Box>
+          {error && <Alert severity="error">{error}</Alert>}
+          {result && <Typography role="status">{result.convertedQuantity} {result.targetUnit}</Typography>}
+        </Paper>
+      </Grid>
       <Grid item xs={12} lg={7}>
-        <Paper elevation={0} sx={{ p: 3, borderRadius: 4, bgcolor: '#FFFFFF', border: '1px solid rgba(27,67,50,0.08)' }}>
+        <Paper elevation={0} sx={{ p: 3, borderRadius: 1.5, bgcolor: 'hsl(var(--card))', border: '1px solid hsl(var(--foreground)/0.1)', boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
             <Box>
-              <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                 Configurable Production Types & Taxonomy
               </Typography>
-              <Typography variant="caption" sx={{ color: '#5A7565' }}>
+              <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                 Users define their own production domains, product names, and measurement units.
               </Typography>
             </Box>
@@ -40,20 +109,21 @@ export default function ConfigTab({
                 key={t.id}
                 sx={{
                   p: 1.8,
-                  borderRadius: 2.5,
-                  bgcolor: '#FAF9F5',
+                  borderRadius: 1.5,
+                  bgcolor: 'hsl(var(--background))',
+                  border: '1px solid hsl(var(--foreground)/0.06)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                 }}
               >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <Spa sx={{ color: '#10B981', fontSize: 20 }} />
+                  <Spa sx={{ color: 'hsl(var(--primary))', fontSize: 20 }} />
                   <Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                       {t.name}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: '#5A7565' }}>
+                    <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                       Domain: {t.domain}
                     </Typography>
                   </Box>
@@ -61,7 +131,7 @@ export default function ConfigTab({
                 <Chip
                   label={`Unit: ${t.defaultUnit}`}
                   size="small"
-                  sx={{ fontWeight: 700, bgcolor: 'rgba(27,67,50,0.08)', color: '#1B4332' }}
+                  sx={{ fontWeight: 700, bgcolor: 'hsl(var(--foreground)/0.08)', color: 'hsl(var(--foreground))', borderRadius: 1 }}
                 />
               </Box>
             ))}
@@ -71,9 +141,9 @@ export default function ConfigTab({
           <Box
             component="form"
             onSubmit={handleAddCustomType}
-            sx={{ p: 2, borderRadius: 3, bgcolor: '#F3F8F4', border: '1px dashed #10B981' }}
+            sx={{ p: 2, borderRadius: 1.5, bgcolor: 'hsl(var(--secondary))', border: '1px dashed hsl(var(--primary))' }}
           >
-            <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332', mb: 1.5 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', mb: 1.5 }}>
               + Add Custom Production Type
             </Typography>
             <Grid container spacing={1.5}>
@@ -85,7 +155,7 @@ export default function ConfigTab({
                   value={newTypeForm.name}
                   onChange={(e) => setNewTypeForm({ ...newTypeForm, name: e.target.value })}
                   size="small"
-                  sx={{ '& fieldset': { borderRadius: 2 } }}
+                  sx={{ '& fieldset': { borderRadius: 1.5 } }}
                 />
               </Grid>
               <Grid item xs={12} sm={4}>
@@ -95,7 +165,7 @@ export default function ConfigTab({
                   value={newTypeForm.domain}
                   onChange={(e) => setNewTypeForm({ ...newTypeForm, domain: e.target.value })}
                   size="small"
-                  sx={{ '& fieldset': { borderRadius: 2 } }}
+                  sx={{ '& fieldset': { borderRadius: 1.5 } }}
                 >
                   <MenuItem value="Cultivation">Cultivation</MenuItem>
                   <MenuItem value="Livestock">Livestock</MenuItem>
@@ -109,12 +179,14 @@ export default function ConfigTab({
                   type="submit"
                   variant="contained"
                   sx={{
-                    bgcolor: '#1B4332',
-                    color: '#FFFFFF',
-                    borderRadius: 2,
+                    bgcolor: 'hsl(var(--primary))',
+                    color: 'hsl(var(--primary-foreground)) !important',
+                    borderRadius: 1.5,
                     height: 40,
                     fontWeight: 700,
                     textTransform: 'none',
+                    boxShadow: '0 2px 8px hsl(var(--primary)/0.2)',
+                    '&:hover': { bgcolor: 'hsl(var(--foreground))', color: 'hsl(var(--primary-foreground)) !important' },
                   }}
                 >
                   Add Type
@@ -126,11 +198,11 @@ export default function ConfigTab({
       </Grid>
 
       <Grid item xs={12} lg={5}>
-        <Paper elevation={0} sx={{ p: 3, borderRadius: 4, bgcolor: '#FFFFFF', border: '1px solid rgba(27,67,50,0.08)' }}>
-          <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332', mb: 1 }}>
+        <Paper elevation={0} sx={{ p: 3, borderRadius: 1.5, bgcolor: 'hsl(var(--card))', border: '1px solid hsl(var(--foreground)/0.1)', boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)' }}>
+          <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', mb: 1 }}>
             Measurement Units & Custom Fields
           </Typography>
-          <Typography variant="caption" sx={{ color: '#5A7565', display: 'block', mb: 2 }}>
+          <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', display: 'block', mb: 2 }}>
             Configurable units available across all modules
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 3 }}>
@@ -138,12 +210,12 @@ export default function ConfigTab({
               <Chip
                 key={u}
                 label={u}
-                sx={{ fontWeight: 700, bgcolor: '#FAF9F5', border: '1px solid rgba(27,67,50,0.1)' }}
+                sx={{ fontWeight: 700, bgcolor: 'hsl(var(--background))', border: '1px solid hsl(var(--foreground)/0.1)', borderRadius: 1 }}
               />
             ))}
           </Box>
 
-          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332', mb: 1 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', mb: 1 }}>
             Dynamic Custom Fields Schema
           </Typography>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -152,17 +224,18 @@ export default function ConfigTab({
                 key={cf.id}
                 sx={{
                   p: 1.2,
-                  borderRadius: 2,
-                  bgcolor: '#FAF9F5',
+                  borderRadius: 1.5,
+                  bgcolor: 'hsl(var(--background))',
+                  border: '1px solid hsl(var(--foreground)/0.06)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                 }}
               >
-                <Typography variant="caption" sx={{ fontWeight: 700, color: '#1B4332' }}>
+                <Typography variant="caption" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>
                   {cf.name}
                 </Typography>
-                <Chip label={cf.appliesTo.join(', ')} size="small" sx={{ height: 18, fontSize: '0.65rem' }} />
+                <Chip label={cf.appliesTo.join(', ')} size="small" sx={{ height: 18, fontSize: '0.65rem', borderRadius: 1 }} />
               </Box>
             ))}
           </Box>

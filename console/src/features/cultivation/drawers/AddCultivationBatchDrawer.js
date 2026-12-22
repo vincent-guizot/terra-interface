@@ -12,13 +12,14 @@ import {
   Alert,
 } from '@mui/material';
 import { Close, Spa, CheckCircle } from '@mui/icons-material';
-import { SpatialService } from '../../../services/spatialService.js';
-import { CatalogService } from '../../../services/catalogService.js';
+import { useQuery } from '@tanstack/react-query';
+import { ApiClient } from '../../../services/apiClient.js';
 
 export default function AddCultivationBatchDrawer({ open, onClose, onBatchCreated }) {
-  const [zones, setZones] = useState([]);
-  const [products, setProducts] = useState([]);
-  const [units, setUnits] = useState([]);
+  const options = useQuery({
+    queryKey: ['production-options'], queryFn: () => ApiClient.get('/universal-batches/form-options'), enabled: open
+  });
+  const zones = options.data?.zones ?? [];
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
@@ -26,7 +27,6 @@ export default function AddCultivationBatchDrawer({ open, onClose, onBatchCreate
   const [batchName, setBatchName] = useState('');
   const [batchCode, setBatchCode] = useState('');
   const [zoneId, setZoneId] = useState('');
-  const [productId, setProductId] = useState('');
   const [initialQuantity, setInitialQuantity] = useState(120);
   const [unit, setUnit] = useState('heads');
   const [growingMedium, setGrowingMedium] = useState('NFT_SOLUTION');
@@ -37,27 +37,13 @@ export default function AddCultivationBatchDrawer({ open, onClose, onBatchCreate
 
   useEffect(() => {
     if (open) {
-      setBatchCode(`BAT-${new Date().getFullYear()}-CUL-${String(Math.floor(Math.random() * 900) + 100)}`);
-      async function loadMeta() {
-        try {
-          const [loadedZones, loadedProducts, loadedUnits] = await Promise.all([
-            SpatialService.getZones(),
-            CatalogService.getProducts(),
-            CatalogService.getUnits(),
-          ]);
-          setZones(loadedZones || []);
-          if (loadedZones && loadedZones.length > 0) setZoneId(loadedZones[0].code || loadedZones[0].id);
-          setProducts(loadedProducts || []);
-          if (loadedProducts && loadedProducts.length > 0) setProductId(loadedProducts[0].id);
-          setUnits(loadedUnits || []);
-        } catch (err) {
-          console.warn('Metadata load fallback:', err.message);
-        }
-      }
-      loadMeta();
+      setBatchCode('BAT-CUL-' + crypto.randomUUID());
+      setZoneId('');
+      setError(null);
     }
   }, [open]);
 
+  const selectedZoneId = zoneId || zones[0]?.id || '';
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!batchName.trim()) {
@@ -72,8 +58,12 @@ export default function AddCultivationBatchDrawer({ open, onClose, onBatchCreate
         batchCode,
         name: batchName,
         domain: 'CULTIVATION',
-        zoneId: zoneId || 'Z-01',
-        productDefinitionId: productId || undefined,
+        zoneId: selectedZoneId,
+        cultivationDetail: {
+          growingMedium,
+          ecTarget: ecTarget === '' ? undefined : Number(ecTarget),
+          phTarget: phTarget === '' ? undefined : Number(phTarget)
+        },
         initialQuantity: Number(initialQuantity),
         measurementUnit: unit,
         startDate: new Date(startDate).toISOString(),
@@ -83,6 +73,8 @@ export default function AddCultivationBatchDrawer({ open, onClose, onBatchCreate
       if (onBatchCreated) {
         await onBatchCreated(payload);
       }
+      setBatchName('');
+      setNotes('');
       onClose();
     } catch (err) {
       setError(err.message || 'Failed to start batch');
@@ -92,17 +84,17 @@ export default function AddCultivationBatchDrawer({ open, onClose, onBatchCreate
   };
 
   return (
-    <Drawer anchor="right" open={open} onClose={onClose} PaperProps={{ sx: { width: { xs: '100%', sm: 480 }, p: 3, bgcolor: '#FAF9F5' } }}>
+    <Drawer anchor="right" open={open} onClose={onClose} PaperProps={{ sx: { width: { xs: '100%', sm: 480 }, p: 3, bgcolor: 'hsl(var(--background))' } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box sx={{ bgcolor: 'rgba(16, 185, 129, 0.1)', p: 1, borderRadius: 2, display: 'flex' }}>
-            <Spa sx={{ color: '#10B981' }} />
+          <Box sx={{ bgcolor: 'hsl(var(--primary)/0.1)', p: 1, borderRadius: 2, display: 'flex' }}>
+            <Spa sx={{ color: 'hsl(var(--primary))' }} />
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 700, color: '#1B4332' }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>
               Start Cultivation Batch
             </Typography>
-            <Typography variant="caption" sx={{ color: '#6B7280' }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
               Universal Living Batch Engine • Vincent's Farm
             </Typography>
           </Box>
@@ -114,9 +106,9 @@ export default function AddCultivationBatchDrawer({ open, onClose, onBatchCreate
 
       <Divider sx={{ mb: 3 }} />
 
-      {error && (
+      {(error || options.error) && (
         <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
-          {error}
+          {error || options.error?.message}
         </Alert>
       )}
 
@@ -145,14 +137,14 @@ export default function AddCultivationBatchDrawer({ open, onClose, onBatchCreate
             <TextField
               select
               label="Spatial Zone"
-              value={zoneId}
+              value={selectedZoneId}
               onChange={(e) => setZoneId(e.target.value)}
               size="small"
               fullWidth
             >
               {zones.map((z) => (
-                <MenuItem key={z.code || z.id} value={z.code || z.id}>
-                  {z.code}: {z.name}
+                <MenuItem key={z.id} value={z.id}>
+                  {z.name}
                 </MenuItem>
               ))}
             </TextField>
@@ -256,11 +248,11 @@ export default function AddCultivationBatchDrawer({ open, onClose, onBatchCreate
           <Button
             type="submit"
             variant="contained"
-            disabled={submitting}
+            disabled={submitting || !selectedZoneId}
             startIcon={<CheckCircle />}
             sx={{
-              bgcolor: '#10B981',
-              '&:hover': { bgcolor: '#059669' },
+              bgcolor: 'hsl(var(--primary))',
+              '&:hover': { bgcolor: 'hsl(var(--foreground))' },
               borderRadius: 2,
               textTransform: 'none',
               fontWeight: 600,

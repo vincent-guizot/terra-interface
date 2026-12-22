@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Head from '../../components/shared/PageHead.jsx';
 import {
   Box,
@@ -47,113 +48,26 @@ export default function IntelligencePage() {
   const [isTyping, setIsTyping] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
-  // Live Autonomy & Insights State
-  const [autonomy, setAutonomy] = useState({
-    overallAutonomyScore: 91.8,
-    foodScore: 84.0,
-    waterScore: 94.5,
-    energyScore: 96.8,
-    circularityScore: 96.6,
-    rating: 'EXCELLENT',
-    metrics: {
-      dailyCaloriesProduced: 4200,
-      dailyCalorieTarget: 5000,
-      cisternStorageLiters: 6850,
-      waterAutonomyDays: 20.1,
-      solarDailyGenerationKwh: 22.4,
-      batteryAutonomyHours: 18.4,
-      wasteDivertedPercent: 96.6,
-    },
+  const [busyRecommendation, setBusyRecommendation] = useState(null);
+  const queryClient = useQueryClient();
+  const autonomyQuery = useQuery({
+    queryKey: ['intelligence', 'autonomy'],
+    queryFn: () => IntelligenceService.getAutonomyScores(),
   });
-
-  const [insights, setInsights] = useState([
-    {
-      id: 'rec-01',
-      category: 'Soil',
-      priority: 'Immediate',
-      actionTitle: 'Inoculate Keyhole Bed #2 with bush beans post-harvest',
-      targetZone: 'Zone 4: Permaculture Beds',
-      expectedBenefit: 'Natural biological nitrogen fixation +30g N/m² for succeeding brassica crops',
-      automatedDispatchable: false,
-      status: 'PENDING',
-    },
-    {
-      id: 'rec-02',
-      category: 'Energy Storage',
-      priority: 'Suggested',
-      actionTitle: 'Pre-cool mushroom storage chamber with solar surplus',
-      targetZone: 'Zone 7: Eco-Living Quarters & Lab',
-      expectedBenefit: 'Shifts 1.2 kWh of nighttime grid load to daytime solar peak',
-      automatedDispatchable: true,
-      status: 'PENDING',
-    },
-    {
-      id: 'rec-03',
-      category: 'Livestock Feed',
-      priority: 'Suggested',
-      actionTitle: 'Supplement Layer Flock with 2.5 kg live BSF prepupae',
-      targetZone: 'Zone 3: Micro-Livestock Haven',
-      expectedBenefit: 'Boosts crude protein intake to 42% and elevates eggshell calcium assimilation',
-      automatedDispatchable: false,
-      status: 'PENDING',
-    },
-    {
-      id: 'rec-04',
-      category: 'Circular',
-      priority: 'Immediate',
-      actionTitle: 'Aerate Bokashi Pile #1: Turn thermophilic core',
-      targetZone: 'Zone 6: Circular Biomass & Energy Hub',
-      expectedBenefit: 'Prevents anaerobic thermal stall; ensures weed seed destruction at 62°C',
-      automatedDispatchable: false,
-      status: 'PENDING',
-    },
-  ]);
-
-  const [forecast, setForecast] = useState({
-    expectedRainfallMm: 18.0,
-    probabilityOfPrecipitationPercent: 85,
-    peakRainWindow: '17:00 - 18:30',
-    expectedRoofCatchmentLiters: 2142,
-    advisory: 'Tropical orographic monsoon approaching. Secure loose nursery cloches and verify cistern inlet filters.',
+  const insightsQuery = useQuery({
+    queryKey: ['intelligence', 'insights'],
+    queryFn: () => IntelligenceService.getInsights(),
   });
+  const { data: forecast } = useQuery({
+    queryKey: ['intelligence', 'forecast'],
+    queryFn: () => IntelligenceService.getForecast(),
+  });
+  const autonomy = autonomyQuery.data ?? {};
+  const insights = insightsQuery.data ?? [];
 
   // Drawer states
   const [isDiagnosisOpen, setIsDiagnosisOpen] = useState(false);
   const [isAuditOpen, setIsAuditOpen] = useState(false);
-
-  // Load live data from service on mount
-  useEffect(() => {
-    let mounted = true;
-
-    async function loadData() {
-      try {
-        const [autonomyRes, insightsRes, forecastRes] = await Promise.allSettled([
-          IntelligenceService.getAutonomyScores(),
-          IntelligenceService.getInsights(),
-          IntelligenceService.getForecast(),
-        ]);
-
-        if (mounted) {
-          if (autonomyRes.status === 'fulfilled' && autonomyRes.value) {
-            setAutonomy(autonomyRes.value);
-          }
-          if (insightsRes.status === 'fulfilled' && Array.isArray(insightsRes.value) && insightsRes.value.length > 0) {
-            setInsights(insightsRes.value);
-          }
-          if (forecastRes.status === 'fulfilled' && forecastRes.value) {
-            setForecast(forecastRes.value);
-          }
-        }
-      } catch (e) {
-        console.warn('Using baseline intelligence state:', e);
-      }
-    }
-
-    loadData();
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const handleSend = async (textToSend) => {
     const query = textToSend || inputMsg;
@@ -194,28 +108,26 @@ export default function IntelligencePage() {
     }
   };
 
-  const handleApplyRecommendation = async (recId, recTitle) => {
+  const resolveRecommendation = async (rec, action) => {
+    const title = rec.actionTitle || rec.title;
+    setBusyRecommendation(rec.id);
     try {
-      await IntelligenceService.applyRecommendation(recId);
-      setInsights((prev) => prev.filter((r) => r.id !== recId));
-
-      // Refresh autonomy scores to reflect dynamic feedback loop
-      const updatedAutonomy = await IntelligenceService.getAutonomyScores();
-      setAutonomy(updatedAutonomy);
-
-      setToastMsg(`Applied recommendation: "${recTitle}". Task dispatched & autonomy recalculated.`);
+      if (action === 'apply') {
+        await IntelligenceService.applyRecommendation(rec.id);
+        setToastMsg(`Applied recommendation: "${title}".`);
+        void queryClient.invalidateQueries({ queryKey: ['intelligence', 'autonomy'] });
+      } else {
+        await IntelligenceService.dismissRecommendation(rec.id);
+        setToastMsg(`Dismissed recommendation: "${title}".`);
+      }
+      await queryClient.cancelQueries({ queryKey: ['intelligence', 'insights'] });
+      queryClient.setQueryData(['intelligence', 'insights'], (current = []) =>
+        current.filter((item) => item.id !== rec.id)
+      );
     } catch (err) {
-      setToastMsg(`Failed to apply recommendation: ${err.message}`);
-    }
-  };
-
-  const handleDismissRecommendation = async (recId, recTitle) => {
-    try {
-      await IntelligenceService.dismissRecommendation(recId);
-      setInsights((prev) => prev.filter((r) => r.id !== recId));
-      setToastMsg(`Dismissed recommendation: "${recTitle}".`);
-    } catch (err) {
-      setToastMsg(`Failed to dismiss recommendation: ${err.message}`);
+      setToastMsg(`Failed to ${action} recommendation: ${err.message}`);
+    } finally {
+      setBusyRecommendation(null);
     }
   };
 
@@ -228,20 +140,20 @@ export default function IntelligencePage() {
       {/* HEADER: Answers "What should we improve?" */}
       <Box sx={{ mb: 3.5, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-            <Typography variant="caption" sx={{ color: '#059669', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 0.5 }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--foreground))', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
               06. Ecological AI • What should we improve?
             </Typography>
             <Chip
-              label={`Circularity: ${autonomy.circularityScore || 96.6}% Closed Loop`}
+              label={autonomy.circularityScore == null ? 'Circularity unavailable' : `Circularity: ${autonomy.circularityScore}% Closed Loop`}
               size="small"
-              sx={{ bgcolor: 'rgba(5, 150, 105, 0.12)', color: '#047857', fontWeight: 700, fontSize: '0.72rem' }}
+              sx={{ bgcolor: 'hsl(var(--foreground)/0.12)', color: 'hsl(var(--foreground))', fontWeight: 700, fontSize: '0.72rem' }}
             />
           </Box>
-          <Typography variant="h4" sx={{ fontWeight: 800, color: '#0F291E', letterSpacing: '-0.02em' }}>
+          <Typography variant="h4" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', letterSpacing: '-0.02em' }}>
             Terra AI Ecological Insights & Advisory
           </Typography>
-          <Typography variant="body1" sx={{ color: '#486253', maxWidth: 700 }}>
+          <Typography variant="body1" sx={{ color: 'hsl(var(--muted-foreground))', maxWidth: 700 }}>
             Predictive modeling, biological balance analysis, weather risk mitigation, and interactive Home OS guidance for Vincent&apos;s Farm (300 m²).
           </Typography>
         </Box>
@@ -251,15 +163,15 @@ export default function IntelligencePage() {
             variant="outlined"
             size="small"
             onClick={() => setIsDiagnosisOpen(true)}
-            startIcon={<Biotech sx={{ color: '#059669' }} />}
+            startIcon={<Biotech sx={{ color: 'hsl(var(--foreground))' }} />}
             sx={{
-              borderRadius: 3,
-              borderColor: 'rgba(27,67,50,0.18)',
-              color: '#1B4332',
-              bgcolor: '#FFFFFF',
+              borderRadius: 1.5,
+              borderColor: 'hsl(var(--foreground)/0.18)',
+              color: 'hsl(var(--foreground))',
+              bgcolor: 'hsl(var(--card))',
               fontWeight: 700,
               textTransform: 'none',
-              '&:hover': { bgcolor: '#F0F6F1', borderColor: '#1B4332' },
+              '&:hover': { bgcolor: 'hsl(var(--secondary))', borderColor: 'hsl(var(--foreground))' },
             }}
           >
             Foliage Deficiency Diagnosis
@@ -268,15 +180,17 @@ export default function IntelligencePage() {
           <Button
             variant="contained"
             size="small"
+            disabled={!autonomyQuery.data}
             onClick={() => setIsAuditOpen(true)}
-            startIcon={<Calculate />}
+            startIcon={<Calculate sx={{ color: 'hsl(var(--primary-foreground))' }} />}
             sx={{
-              borderRadius: 3,
-              bgcolor: '#1B4332',
-              color: '#FFFFFF',
+              borderRadius: 1.5,
+              bgcolor: 'hsl(var(--primary))',
+              color: 'hsl(var(--primary-foreground)) !important',
               fontWeight: 700,
               textTransform: 'none',
-              '&:hover': { bgcolor: '#123124' },
+              boxShadow: '0 4px 14px hsl(var(--primary)/0.2)',
+              '&:hover': { bgcolor: 'hsl(var(--foreground))', color: 'hsl(var(--primary-foreground)) !important' },
             }}
           >
             Autonomy Equation Audit
@@ -291,9 +205,10 @@ export default function IntelligencePage() {
           sx={{
             p: 2,
             mb: 3.5,
-            borderRadius: 3.5,
-            bgcolor: '#FFFFFF',
+            borderRadius: 1.5,
+            bgcolor: 'hsl(var(--card))',
             border: '1px solid rgba(2, 132, 199, 0.2)',
+            boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -306,7 +221,7 @@ export default function IntelligencePage() {
               sx={{
                 width: 38,
                 height: 38,
-                borderRadius: 2.5,
+                borderRadius: 1.5,
                 bgcolor: 'rgba(2, 132, 199, 0.1)',
                 display: 'flex',
                 alignItems: 'center',
@@ -316,10 +231,10 @@ export default function IntelligencePage() {
               <CloudQueue sx={{ color: '#0284C7' }} />
             </Box>
             <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332' }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                 West Java Microclimate Forecast • Monsoon Rain Window: {forecast.peakRainWindow}
               </Typography>
-              <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600 }}>
+              <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600 }}>
                 {forecast.advisory}
               </Typography>
             </Box>
@@ -330,15 +245,21 @@ export default function IntelligencePage() {
               icon={<Opacity fontSize="small" sx={{ color: '#0284C7 !important' }} />}
               label={`+${forecast.expectedRoofCatchmentLiters} L Projected Catchment`}
               size="small"
-              sx={{ bgcolor: 'rgba(2, 132, 199, 0.08)', color: '#0369A1', fontWeight: 700 }}
+              sx={{ bgcolor: 'rgba(2, 132, 199, 0.08)', color: '#0369A1', fontWeight: 700, borderRadius: 1.5 }}
             />
             <Chip
               label={`${forecast.probabilityOfPrecipitationPercent}% Precipitation Probability`}
               size="small"
-              sx={{ bgcolor: '#F0F6F1', color: '#1B4332', fontWeight: 700 }}
+              sx={{ bgcolor: 'hsl(var(--secondary))', color: 'hsl(var(--foreground))', fontWeight: 700, borderRadius: 1.5 }}
             />
           </Box>
         </Paper>
+      )}
+
+      {autonomyQuery.isError && (
+        <Alert severity="error" sx={{ mb: 2 }} action={<Button onClick={() => autonomyQuery.refetch()}>Retry autonomy</Button>}>
+          Could not load autonomy scores.
+        </Alert>
       )}
 
       {/* PREDICTIVE KPI RIBBON: DYNAMIC FROM AUTONOMY ENGINE */}
@@ -346,28 +267,24 @@ export default function IntelligencePage() {
         <Grid item xs={12} sm={6} md={3}>
           <Paper
             elevation={0}
-            onClick={() => setIsAuditOpen(true)}
             sx={{
               p: 2.5,
-              borderRadius: 4,
-              bgcolor: '#FFFFFF',
-              border: '1.5px solid rgba(27,67,50,0.12)',
-              boxShadow: '0 8px 24px -6px rgba(27,67,50,0.04)',
-              cursor: 'pointer',
-              '&:hover': { borderColor: '#1B4332' },
+              borderRadius: 1.5,
+              bgcolor: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--foreground)/0.1)',
+              boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)',
             }}
           >
-            <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600, display: 'block', mb: 0.5 }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600, display: 'block', mb: 0.5 }}>
               Composite Autonomy Index
             </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: '#1B4332', letterSpacing: '-0.02em', mb: 0.5 }}>
-              {autonomy.overallAutonomyScore}%
+            <Typography variant="h4" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', letterSpacing: '-0.02em', mb: 0.5 }}>
+              {autonomy.overallAutonomyScore == null ? '—' : `${autonomy.overallAutonomyScore}%`}
             </Typography>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 700 }}>
-                Rating: {autonomy.rating}
+              <Typography variant="caption" sx={{ color: 'hsl(var(--primary))', fontWeight: 700 }}>
+                Rating: {autonomy.rating ?? '—'}
               </Typography>
-              <Chip label="Audit &rarr;" size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'rgba(27,67,50,0.08)', color: '#1B4332' }} />
             </Box>
           </Paper>
         </Grid>
@@ -377,23 +294,23 @@ export default function IntelligencePage() {
             elevation={0}
             sx={{
               p: 2.5,
-              borderRadius: 4,
-              bgcolor: '#FFFFFF',
-              border: '1px solid rgba(27,67,50,0.08)',
-              boxShadow: '0 8px 24px -6px rgba(27,67,50,0.04)',
+              borderRadius: 1.5,
+              bgcolor: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--foreground)/0.1)',
+              boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)',
             }}
           >
-            <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600, display: 'block', mb: 0.5 }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600, display: 'block', mb: 0.5 }}>
               Caloric Self-Sufficiency
             </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: '#1B4332', letterSpacing: '-0.02em', mb: 0.5 }}>
-              {autonomy.foodScore}%
+            <Typography variant="h4" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', letterSpacing: '-0.02em', mb: 0.5 }}>
+              {autonomy.foodScore == null ? '—' : `${autonomy.foodScore}%`}
             </Typography>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 700 }}>
-                {autonomy.metrics?.dailyCaloriesProduced || 4200} / {autonomy.metrics?.dailyCalorieTarget || 5000} kcal/day
+              <Typography variant="caption" sx={{ color: 'hsl(var(--primary))', fontWeight: 700 }}>
+                {autonomy.metrics?.dailyCaloriesProduced ?? '—'} / {autonomy.metrics?.dailyCalorieTarget ?? '—'} kcal/day
               </Typography>
-              <Chip label="Food Pillar" size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'rgba(5, 150, 105, 0.1)', color: '#047857' }} />
+              <Chip label="Food Pillar" size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'hsl(var(--foreground)/0.1)', color: 'hsl(var(--foreground))', borderRadius: 1 }} />
             </Box>
           </Paper>
         </Grid>
@@ -403,23 +320,23 @@ export default function IntelligencePage() {
             elevation={0}
             sx={{
               p: 2.5,
-              borderRadius: 4,
-              bgcolor: '#FFFFFF',
-              border: '1px solid rgba(27,67,50,0.08)',
-              boxShadow: '0 8px 24px -6px rgba(27,67,50,0.04)',
+              borderRadius: 1.5,
+              bgcolor: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--foreground)/0.1)',
+              boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)',
             }}
           >
-            <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600, display: 'block', mb: 0.5 }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600, display: 'block', mb: 0.5 }}>
               Water Autonomy Buffer
             </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: '#1B4332', letterSpacing: '-0.02em', mb: 0.5 }}>
-              {autonomy.metrics?.waterAutonomyDays || 20.1} Days
+            <Typography variant="h4" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', letterSpacing: '-0.02em', mb: 0.5 }}>
+              {autonomy.metrics?.waterAutonomyDays ?? '—'} Days
             </Typography>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Typography variant="caption" sx={{ color: '#0284C7', fontWeight: 700 }}>
-                {autonomy.metrics?.cisternStorageLiters || 6850} L in Cisterns
+                {autonomy.metrics?.cisternStorageLiters ?? '—'} L in Cisterns
               </Typography>
-              <Chip label="Water Pillar" size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'rgba(2, 132, 199, 0.1)', color: '#0369A1' }} />
+              <Chip label="Water Pillar" size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'rgba(2, 132, 199, 0.1)', color: '#0369A1', borderRadius: 1 }} />
             </Box>
           </Paper>
         </Grid>
@@ -429,23 +346,23 @@ export default function IntelligencePage() {
             elevation={0}
             sx={{
               p: 2.5,
-              borderRadius: 4,
-              bgcolor: '#FFFFFF',
-              border: '1px solid rgba(27,67,50,0.08)',
-              boxShadow: '0 8px 24px -6px rgba(27,67,50,0.04)',
+              borderRadius: 1.5,
+              bgcolor: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--foreground)/0.1)',
+              boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)',
             }}
           >
-            <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600, display: 'block', mb: 0.5 }}>
+            <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600, display: 'block', mb: 0.5 }}>
               Battery Storage Buffer
             </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: '#1B4332', letterSpacing: '-0.02em', mb: 0.5 }}>
-              {autonomy.metrics?.batteryAutonomyHours || 18.4} Hours
+            <Typography variant="h4" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', letterSpacing: '-0.02em', mb: 0.5 }}>
+              {autonomy.metrics?.batteryAutonomyHours ?? '—'} Hours
             </Typography>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Typography variant="caption" sx={{ color: '#D97706', fontWeight: 700 }}>
-                {autonomy.metrics?.solarDailyGenerationKwh || 22.4} kWh Solar/Day
+                {autonomy.metrics?.solarDailyGenerationKwh ?? '—'} kWh Solar/Day
               </Typography>
-              <Chip label="Energy Pillar" size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'rgba(217, 119, 6, 0.1)', color: '#B45309' }} />
+              <Chip label="Energy Pillar" size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'rgba(217, 119, 6, 0.1)', color: '#B45309', borderRadius: 1 }} />
             </Box>
           </Paper>
         </Grid>
@@ -458,10 +375,10 @@ export default function IntelligencePage() {
           <Paper
             elevation={0}
             sx={{
-              borderRadius: 4,
-              bgcolor: '#FFFFFF',
-              border: '1px solid rgba(27,67,50,0.08)',
-              boxShadow: '0 8px 24px -6px rgba(27,67,50,0.05)',
+              borderRadius: 1.5,
+              bgcolor: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--foreground)/0.1)',
+              boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)',
               display: 'flex',
               flexDirection: 'column',
               height: 580,
@@ -472,31 +389,31 @@ export default function IntelligencePage() {
             <Box
               sx={{
                 p: 2.5,
-                borderBottom: '1px solid rgba(27,67,50,0.08)',
-                bgcolor: 'rgba(250, 249, 245, 0.7)',
+                borderBottom: '1px solid hsl(var(--foreground)/0.08)',
+                bgcolor: 'hsl(var(--background)/0.7)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
               }}
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Box sx={{ width: 38, height: 38, borderRadius: 2.5, bgcolor: '#1B4332', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <SmartToyOutlined sx={{ color: '#10B981', fontSize: 22 }} />
+                <Box sx={{ width: 38, height: 38, borderRadius: 1.5, bgcolor: 'hsl(var(--primary))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <SmartToyOutlined sx={{ color: 'hsl(var(--primary))', fontSize: 22 }} />
                 </Box>
                 <Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#1B4332', lineHeight: 1.2 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', lineHeight: 1.2 }}>
                     Terra AI Assistant
                   </Typography>
-                  <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600 }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600 }}>
                     Trained on Permaculture & Closed-Loop Homestead Physics
                   </Typography>
                 </Box>
               </Box>
-              <Chip label="Online & Monitoring" size="small" sx={{ bgcolor: 'rgba(16,185,129,0.12)', color: '#065F46', fontWeight: 700 }} />
+              <Chip label="Online & Monitoring" size="small" sx={{ bgcolor: 'hsl(var(--primary)/0.12)', color: 'hsl(var(--foreground))', fontWeight: 700, borderRadius: 1.5 }} />
             </Box>
 
             {/* Quick Prompt Starters */}
-            <Box sx={{ px: 2, py: 1.2, borderBottom: '1px solid rgba(27,67,50,0.06)', bgcolor: '#FAF9F5', display: 'flex', gap: 1, overflowX: 'auto' }}>
+            <Box sx={{ px: 2, py: 1.2, borderBottom: '1px solid hsl(var(--foreground)/0.06)', bgcolor: 'hsl(var(--background))', display: 'flex', gap: 1, overflowX: 'auto' }}>
               {intelligenceData.quickPrompts.map((prompt, idx) => (
                 <Chip
                   key={idx}
@@ -507,10 +424,11 @@ export default function IntelligencePage() {
                   sx={{
                     fontWeight: 600,
                     fontSize: '0.74rem',
-                    bgcolor: '#FFFFFF',
-                    border: '1px solid rgba(27,67,50,0.1)',
-                    color: '#1B4332',
-                    '&:hover': { bgcolor: '#F0F6F1' },
+                    bgcolor: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--foreground)/0.1)',
+                    color: 'hsl(var(--foreground))',
+                    borderRadius: 1.5,
+                    '&:hover': { bgcolor: 'hsl(var(--secondary))' },
                   }}
                 />
               ))}
@@ -525,7 +443,7 @@ export default function IntelligencePage() {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 2,
-                bgcolor: '#FAF9F5',
+                bgcolor: 'hsl(var(--background))',
               }}
             >
               {messages.map((m, idx) => (
@@ -541,11 +459,11 @@ export default function IntelligencePage() {
                     sx={{
                       maxWidth: '85%',
                       p: 2,
-                      borderRadius: 3.5,
-                      bgcolor: m.sender === 'user' ? '#1B4332' : '#FFFFFF',
-                      color: m.sender === 'user' ? '#FFFFFF' : '#14281D',
-                      boxShadow: m.sender === 'user' ? '0 4px 14px rgba(27,67,50,0.15)' : '0 4px 12px rgba(27,67,50,0.04)',
-                      border: m.sender === 'user' ? 'none' : '1px solid rgba(27,67,50,0.08)',
+                      borderRadius: 1.5,
+                      bgcolor: m.sender === 'user' ? 'hsl(var(--primary))' : 'hsl(var(--card))',
+                      color: m.sender === 'user' ? 'hsl(var(--card))' : 'hsl(var(--foreground))',
+                      boxShadow: m.sender === 'user' ? '0 4px 14px hsl(var(--primary)/0.15)' : '0 2px 8px hsl(var(--foreground)/0.03)',
+                      border: m.sender === 'user' ? 'none' : '1px solid hsl(var(--foreground)/0.08)',
                     }}
                   >
                     <Typography variant="body2" sx={{ lineHeight: 1.6, fontSize: '0.88rem' }}>
@@ -553,24 +471,24 @@ export default function IntelligencePage() {
                     </Typography>
 
                     {m.intentCategory && (
-                      <Box sx={{ mt: 1, pt: 1, borderTop: '1px solid rgba(27,67,50,0.06)', display: 'flex', gap: 0.8, flexWrap: 'wrap' }}>
+                      <Box sx={{ mt: 1, pt: 1, borderTop: '1px solid hsl(var(--foreground)/0.06)', display: 'flex', gap: 0.8, flexWrap: 'wrap' }}>
                         <Chip
                           label={m.intentCategory}
                           size="small"
-                          sx={{ height: 18, fontSize: '0.62rem', fontWeight: 700, bgcolor: 'rgba(27,67,50,0.08)', color: '#1B4332' }}
+                          sx={{ height: 18, fontSize: '0.62rem', fontWeight: 700, bgcolor: 'hsl(var(--foreground)/0.08)', color: 'hsl(var(--foreground))', borderRadius: 1 }}
                         />
                         {m.relatedZones?.map((z, zIdx) => (
                           <Chip
                             key={zIdx}
                             label={z}
                             size="small"
-                            sx={{ height: 18, fontSize: '0.62rem', fontWeight: 600, bgcolor: '#FAF9F5', color: '#5A7565' }}
+                            sx={{ height: 18, fontSize: '0.62rem', fontWeight: 600, bgcolor: 'hsl(var(--background))', color: 'hsl(var(--muted-foreground))', borderRadius: 1 }}
                           />
                         ))}
                       </Box>
                     )}
                   </Box>
-                  <Typography variant="caption" sx={{ color: '#748B7D', mt: 0.5, px: 1, fontSize: '0.7rem' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', mt: 0.5, px: 1, fontSize: '0.7rem' }}>
                     {m.sender === 'user' ? 'Vincent' : 'Terra AI'} • {m.time}
                   </Typography>
                 </Box>
@@ -578,7 +496,7 @@ export default function IntelligencePage() {
 
               {isTyping && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1 }}>
-                  <Typography variant="caption" sx={{ color: '#5A7565', fontStyle: 'italic' }}>
+                  <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontStyle: 'italic' }}>
                     Terra AI is computing telemetry across 7 zones...
                   </Typography>
                 </Box>
@@ -586,7 +504,7 @@ export default function IntelligencePage() {
             </Box>
 
             {/* Message Input Box */}
-            <Box sx={{ p: 2, borderTop: '1px solid rgba(27,67,50,0.08)', bgcolor: '#FFFFFF' }}>
+            <Box sx={{ p: 2, borderTop: '1px solid hsl(var(--foreground)/0.08)', bgcolor: 'hsl(var(--card))' }}>
               <TextField
                 fullWidth
                 placeholder="Ask Terra AI about nutrient balance, harvest timing, solar allocation, weather..."
@@ -606,9 +524,10 @@ export default function IntelligencePage() {
                         onClick={() => handleSend()}
                         disabled={!inputMsg.trim()}
                         sx={{
-                          bgcolor: inputMsg.trim() ? '#1B4332' : '#E2E8F0',
-                          color: '#FFFFFF',
-                          '&:hover': { bgcolor: '#123124' },
+                          bgcolor: inputMsg.trim() ? 'hsl(var(--primary))' : 'hsl(var(--border))',
+                          color: 'hsl(var(--primary-foreground))',
+                          borderRadius: 1.5,
+                          '&:hover': { bgcolor: 'hsl(var(--foreground))' },
                           p: 0.8,
                         }}
                       >
@@ -617,9 +536,9 @@ export default function IntelligencePage() {
                     </InputAdornment>
                   ),
                   sx: {
-                    borderRadius: 3,
-                    bgcolor: '#FAF9F5',
-                    '& fieldset': { borderColor: 'rgba(27,67,50,0.12)' },
+                    borderRadius: 1.5,
+                    bgcolor: 'hsl(var(--background))',
+                    '& fieldset': { borderColor: 'hsl(var(--foreground)/0.12)' },
                   },
                 }}
               />
@@ -633,10 +552,10 @@ export default function IntelligencePage() {
             elevation={0}
             sx={{
               p: 3,
-              borderRadius: 4,
-              bgcolor: '#FFFFFF',
-              border: '1px solid rgba(27,67,50,0.08)',
-              boxShadow: '0 8px 24px -6px rgba(27,67,50,0.05)',
+              borderRadius: 1.5,
+              bgcolor: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--foreground)/0.1)',
+              boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)',
               display: 'flex',
               flexDirection: 'column',
               height: 580,
@@ -644,10 +563,10 @@ export default function IntelligencePage() {
           >
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
               <Box>
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                <Typography variant="h6" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                   Actionable AI Insights ({insights.length})
                 </Typography>
-                <Typography variant="body2" sx={{ color: '#5A7565' }}>
+                <Typography variant="body2" sx={{ color: 'hsl(var(--muted-foreground))' }}>
                   Targeted regenerative interventions with live acceptance
                 </Typography>
               </Box>
@@ -655,33 +574,36 @@ export default function IntelligencePage() {
             </Box>
 
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto', flexGrow: 1, pr: 0.5 }}>
-              {insights.length === 0 ? (
+              {insightsQuery.isPending ? (
+                <Typography role="status">Loading recommendations…</Typography>
+              ) : insightsQuery.isError ? (
+                <Alert severity="error" action={<Button onClick={() => insightsQuery.refetch()}>Retry recommendations</Button>}>
+                  Could not load recommendations.
+                </Alert>
+              ) : insights.length === 0 ? (
                 <Box sx={{ textAlign: 'center', py: 8 }}>
-                  <CheckCircle sx={{ color: '#10B981', fontSize: 48, mb: 1.5 }} />
-                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#1B4332' }}>
-                    All Recommendations Addressed!
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: '#5A7565' }}>
-                    Ecosystem across all 7 zones is currently in optimal biological equilibrium.
+                  <CheckCircle sx={{ color: 'hsl(var(--primary))', fontSize: 48, mb: 1.5 }} />
+                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
+                    No pending recommendations.
                   </Typography>
                 </Box>
               ) : (
                 insights.map((rec) => {
                   const isImmediate = rec.priority === 'Immediate';
-                  const badgeColor = isImmediate ? '#DC2626' : rec.priority === 'Suggested' ? '#0284C7' : '#059669';
+                  const badgeColor = isImmediate ? '#DC2626' : rec.priority === 'Suggested' ? '#0284C7' : 'hsl(var(--foreground))';
 
                   return (
                     <Box
                       key={rec.id}
                       sx={{
                         p: 2,
-                        borderRadius: 3,
-                        bgcolor: '#FAF9F5',
-                        border: `1.5px solid ${badgeColor}30`,
+                        borderRadius: 1.5,
+                        bgcolor: 'hsl(var(--background))',
+                        border: `1.5px solid color-mix(in srgb, ${badgeColor} 18.82%, transparent)`,
                       }}
                     >
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.8 }}>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1B4332' }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
                           {rec.actionTitle || rec.title}
                         </Typography>
                         <Chip
@@ -691,17 +613,18 @@ export default function IntelligencePage() {
                             height: 20,
                             fontSize: '0.68rem',
                             fontWeight: 700,
-                            bgcolor: `${badgeColor}18`,
+                            borderRadius: 1,
+                            bgcolor: `color-mix(in srgb, ${badgeColor} 9.41%, transparent)`,
                             color: badgeColor,
                           }}
                         />
                       </Box>
 
-                      <Typography variant="caption" sx={{ color: '#10B981', fontWeight: 700, display: 'block', mb: 0.5 }}>
+                      <Typography variant="caption" sx={{ color: 'hsl(var(--primary))', fontWeight: 700, display: 'block', mb: 0.5 }}>
                         {rec.targetZone || rec.zone}
                       </Typography>
 
-                      <Typography variant="body2" sx={{ color: '#486253', fontSize: '0.82rem', mb: 1.5, lineHeight: 1.5 }}>
+                      <Typography variant="body2" sx={{ color: 'hsl(var(--muted-foreground))', fontSize: '0.82rem', mb: 1.5, lineHeight: 1.5 }}>
                         {rec.expectedBenefit || rec.body || rec.reason}
                       </Typography>
 
@@ -709,14 +632,16 @@ export default function IntelligencePage() {
                         <Button
                           size="small"
                           variant="text"
-                          onClick={() => handleDismissRecommendation(rec.id, rec.actionTitle || rec.title)}
+                          disabled={busyRecommendation !== null}
+                          onClick={() => resolveRecommendation(rec, 'dismiss')}
                           startIcon={<DeleteOutline fontSize="small" />}
                           sx={{
-                            color: '#64748B',
+                            color: 'hsl(var(--muted-foreground))',
                             textTransform: 'none',
                             fontWeight: 600,
                             fontSize: '0.75rem',
-                            '&:hover': { bgcolor: 'rgba(100, 116, 139, 0.08)' },
+                            borderRadius: 1.5,
+                            '&:hover': { bgcolor: 'hsl(var(--muted-foreground)/0.08)' },
                           }}
                         >
                           Dismiss
@@ -725,19 +650,21 @@ export default function IntelligencePage() {
                         <Button
                           size="small"
                           variant="contained"
-                          onClick={() => handleApplyRecommendation(rec.id, rec.actionTitle || rec.title)}
-                          startIcon={<Check fontSize="small" />}
+                          disabled={busyRecommendation !== null}
+                          onClick={() => resolveRecommendation(rec, 'apply')}
+                          startIcon={<Check fontSize="small" sx={{ color: 'hsl(var(--primary-foreground))' }} />}
                           sx={{
-                            borderRadius: 2,
-                            bgcolor: '#1B4332',
-                            color: '#FFFFFF',
+                            borderRadius: 1.5,
+                            bgcolor: 'hsl(var(--primary))',
+                            color: 'hsl(var(--primary-foreground)) !important',
                             textTransform: 'none',
                             fontWeight: 700,
                             fontSize: '0.75rem',
-                            '&:hover': { bgcolor: '#123124' },
+                            boxShadow: '0 2px 8px hsl(var(--primary)/0.2)',
+                            '&:hover': { bgcolor: 'hsl(var(--foreground))', color: 'hsl(var(--primary-foreground)) !important' },
                           }}
                         >
-                          Accept & Dispatch
+                          Apply recommendation
                         </Button>
                       </Box>
                     </Box>
@@ -758,11 +685,13 @@ export default function IntelligencePage() {
         }}
       />
 
-      <AutonomyAuditDrawer
-        open={isAuditOpen}
-        onClose={() => setIsAuditOpen(false)}
-        autonomyData={autonomy}
-      />
+      {autonomyQuery.data && (
+        <AutonomyAuditDrawer
+          open={isAuditOpen}
+          onClose={() => setIsAuditOpen(false)}
+          autonomyData={autonomy}
+        />
+      )}
 
       {/* SNACKBAR NOTIFICATIONS */}
       <Snackbar
@@ -771,7 +700,7 @@ export default function IntelligencePage() {
         onClose={() => setToastMsg('')}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert onClose={() => setToastMsg('')} severity="success" sx={{ borderRadius: 3, bgcolor: '#1B4332', color: '#FFFFFF', fontWeight: 600 }}>
+        <Alert onClose={() => setToastMsg('')} severity={toastMsg.startsWith('Failed') ? 'error' : 'success'} sx={{ borderRadius: 1.5, bgcolor: toastMsg.startsWith('Failed') ? '#B91C1C' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', fontWeight: 600 }}>
           {toastMsg}
         </Alert>
       </Snackbar>

@@ -494,6 +494,7 @@ model ResourceFlowLog {
 // =========================================================================
 
 model WorkOrder {
+  details     Json?
   id          String    @id @default(uuid())
   title       String    // e.g. "Clean K1 Bio-Filter", "Harvest NFT Bok Choy"
   domain      String
@@ -517,6 +518,14 @@ model SensorDevice {
   status      String             @default("ONLINE")
   readings    TelemetryReading[]
   createdAt   DateTime           @default(now())
+}
+
+model DispatchPolicy {
+  id                         String @id
+  solarDumpMode              String
+  rainwaterPriority          String
+  batteryFloorReservePercent Float
+  stewardName                String
 }
 
 model TelemetryReading {
@@ -545,4 +554,9 @@ model AiRecommendation {
   actionText String
   isApplied  Boolean  @default(false)
   createdAt  DateTime @default(now())
+}
+
+model NotificationRead {
+  id     String   @id
+  readAt DateTime @default(now())
 }

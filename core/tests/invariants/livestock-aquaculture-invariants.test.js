@@ -12,15 +12,11 @@ async function testLivestockAndAquacultureInvariants() {
   }
   console.log('  ✔ Hen-Day Production % formula verified (87.5%)');
   const livestockService = new livestock_service_1.LivestockService({
-    batch: {
-      findUnique: async () => null
-    },
-    batchOutput: {
-      create: async () => null
-    },
-    batchEvent: {
-      create: async () => null
-    }
+    batch: { findUnique: async () => ({ id: 'batch', domain: 'LIVESTOCK', batchCode: 'BAT-2026-LIV-01' }) },
+    $transaction: async run => run({
+      batchOutput: { create: async () => ({ id: 'output' }) },
+      batchEvent: { create: async () => ({ id: 'event', timestamp: new Date() }) }
+    })
   });
   const eggHarvest = await livestockService.recordEggHarvest({
     batchCode: 'BAT-2026-LIV-01',

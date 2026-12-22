@@ -128,9 +128,14 @@ let CatalogService = class CatalogService {
   async getUnits() {
     return STANDARD_UNITS;
   }
-  async convertUnit(dto) {
-    const src = STANDARD_UNITS.find(u => u.symbol.toLowerCase() === dto.sourceUnit.toLowerCase());
-    const tgt = STANDARD_UNITS.find(u => u.symbol.toLowerCase() === dto.targetUnit.toLowerCase());
+  async convertUnit(dto = {}) {
+    if (!Number.isFinite(dto.quantity) || dto.quantity < 0 ||
+        typeof dto.sourceUnit !== 'string' || !dto.sourceUnit.trim() ||
+        typeof dto.targetUnit !== 'string' || !dto.targetUnit.trim()) {
+      throw new common_1.BadRequestException('Provide a nonnegative quantity and both unit symbols.');
+    }
+    const src = STANDARD_UNITS.find(u => u.symbol.toLowerCase() === dto.sourceUnit.trim().toLowerCase());
+    const tgt = STANDARD_UNITS.find(u => u.symbol.toLowerCase() === dto.targetUnit.trim().toLowerCase());
     if (!src) throw new common_1.NotFoundException(`Source unit '${dto.sourceUnit}' not recognized`);
     if (!tgt) throw new common_1.NotFoundException(`Target unit '${dto.targetUnit}' not recognized`);
     if (src.symbol === tgt.symbol) {
@@ -151,7 +156,7 @@ let CatalogService = class CatalogService {
       };
     }
     if (src.dimension === 'MASS' && tgt.dimension === 'VOLUME' || src.dimension === 'VOLUME' && tgt.dimension === 'MASS') {
-      if (!dto.densityKgPerL || dto.densityKgPerL <= 0) {
+      if (!Number.isFinite(dto.densityKgPerL) || dto.densityKgPerL <= 0) {
         throw new common_1.BadRequestException(`Cross-dimension conversion between ${src.dimension} and ${tgt.dimension} requires calibrated density (densityKgPerL > 0)`);
       }
       if (src.dimension === 'MASS') {
