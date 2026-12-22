@@ -2,7 +2,7 @@
 
 This reference is derived from core/prisma/schema.prisma via the generated Prisma Client metadata. Regenerate the client after schema changes before updating this reference. It describes models and explicit foreign-key relations, not verified deployed migrations.
 
-Current schema: 38 models. PostgreSQL is the configured provider.
+Current schema: 39 models. PostgreSQL is the configured provider.
 
 ## Relationships
 
@@ -163,6 +163,10 @@ erDiagram
 ```
 
 ## Model fields
+
+### NotificationRead
+
+Stores a read marker keyed by notification ID with a `readAt` timestamp.
 
 ### DispatchPolicy
 

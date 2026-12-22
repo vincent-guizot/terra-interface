@@ -270,7 +270,7 @@ Source: [notifications.router.js](../core/src/modules/notifications/notification
 | POST | /api/v1/notifications/read-all | Mark current notifications as read and return marked count |
 | POST | /api/v1/notifications/:id/read | Mark an existing notification as read and return id and read. Unknown IDs return 404 |
 
-Reminders are computed from tasks, the harvest schedule and recent telemetry alerts. The read flags are shared within one Core process and reset when it restarts.
+Reminders are computed from tasks, the harvest schedule and recent telemetry alerts. Read flags are stored in PostgreSQL and survive a Core restart. They are shared across the Console in this single-user deployment. The telemetry alert list itself is currently kept in process memory.
 
 ## Inline aliases
 
