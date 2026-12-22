@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Bell, CalendarClock, CheckCheck, Sprout } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../ui/dropdown-menu.jsx';
@@ -10,7 +10,10 @@ const SEVERITY_TONE = { info: 'bg-secondary text-primary', warning: 'bg-[#FFF1D6
 
 export default function NotificationBell() {
   const navigate = useNavigate();
-  const { items, unreadCount, isError, markRead, markAllRead } = useNotifications();
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const { items, unreadCount, isError, mutationError, saving, markRead, markAllRead } = useNotifications();
+
+  const visibleItems = unreadOnly ? items.filter(item => !item.read) : items;
 
   return (
     <DropdownMenu>
@@ -31,14 +34,19 @@ export default function NotificationBell() {
       <DropdownMenuContent align="end" className="w-[22rem] p-2">
         <div className="flex items-center justify-between px-2 pb-2 pt-1">
           <span className="text-sm font-extrabold text-foreground">Notifikasi & Pengingat</span>
-          <button type="button" disabled={!unreadCount} onClick={() => markAllRead()} className="flex items-center gap-1 text-xs font-bold text-primary disabled:opacity-40">
+          <button type="button" disabled={!unreadCount || saving} onClick={() => markAllRead()} className="flex items-center gap-1 text-xs font-bold text-primary disabled:opacity-40">
             <CheckCheck className="h-3.5 w-3.5" /> Tandai semua dibaca
           </button>
         </div>
+        <label className="flex items-center gap-2 px-2 py-1 text-xs">
+          <input type="checkbox" checked={unreadOnly} onChange={event => setUnreadOnly(event.target.checked)} />
+          Hanya belum dibaca
+        </label>
         {isError && <p className="px-2 py-4 text-center text-sm font-medium text-muted-foreground">Notifikasi tidak dapat dimuat.</p>}
-        {!isError && items.length === 0 && <p className="px-2 py-6 text-center text-sm font-medium text-muted-foreground">Tidak ada notifikasi.</p>}
+        {mutationError && <p role="alert" className="px-2 py-2 text-sm text-red-700">Status baca gagal disimpan.</p>}
+        {!isError && visibleItems.length === 0 && <p className="px-2 py-6 text-center text-sm font-medium text-muted-foreground">{unreadOnly ? 'Tidak ada notifikasi belum dibaca.' : 'Tidak ada notifikasi.'}</p>}
         <ul className="max-h-96 overflow-y-auto">
-          {items.map((n) => {
+          {visibleItems.map((n) => {
             const Icon = TYPE_ICON[n.type] || Bell;
             return (
               <li key={n.id}>

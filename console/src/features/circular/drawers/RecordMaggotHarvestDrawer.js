@@ -13,7 +13,7 @@ import {
   Paper,
 } from '@mui/material';
 import { Close, Loop, CheckCircle, Inventory2Outlined } from '@mui/icons-material';
-import { CircularService } from '../../../services/circularService.js';
+import { ApiClient } from '../../../services/apiClient.js';
 
 export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarvestLogged }) {
   const [prepupaeYieldKg, setPrepupaeYieldKg] = useState(2.4);
@@ -47,6 +47,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!batch) return;
     if (Number(prepupaeYieldKg) <= 0) {
       setError('Live prepupae harvest yield must be greater than zero.');
       return;
@@ -56,7 +57,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
 
     try {
       const payload = {
-        batchCode,
+        batchCode: batch.code,
         trayId,
         prepupaeYieldKg: Number(prepupaeYieldKg),
         frassYieldKg: Number(frassYieldKg),
@@ -65,7 +66,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
         notes: notes || undefined,
       };
 
-      const result = await CircularService.recordMaggotHarvest(payload);
+      const result = await ApiClient.post('/circular/bsf/harvest', payload);
 
       if (onHarvestLogged) {
         await onHarvestLogged(batch ? batch.id || batch.code : batchCode, {
@@ -138,7 +139,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
               size="small"
               label="BSF Batch Code"
               value={batchCode}
-              onChange={(e) => setBatchCode(e.target.value)}
+              InputProps={{ readOnly: true }}
               sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>
@@ -213,7 +214,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
                     label="Zone 3 Poultry (kg)"
                     value={poultryAllocationKg}
                     onChange={(e) => setPoultryAllocationKg(e.target.value)}
-                    inputProps={{ min: 0, step: 0.1 }}
+                    inputProps={{ min: 0, step: 0.01 }}
                     helperText="65% Layer ration"
                     sx={{ bgcolor: 'hsl(var(--background))' }}
                   />
@@ -226,7 +227,7 @@ export default function RecordMaggotHarvestDrawer({ open, onClose, batch, onHarv
                     label="Zone 2 Tilapia (kg)"
                     value={tilapiaAllocationKg}
                     onChange={(e) => setTilapiaAllocationKg(e.target.value)}
-                    inputProps={{ min: 0, step: 0.1 }}
+                    inputProps={{ min: 0, step: 0.01 }}
                     helperText="35% Bio-pond feed"
                     sx={{ bgcolor: 'hsl(var(--background))' }}
                   />

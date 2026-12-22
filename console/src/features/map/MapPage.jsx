@@ -23,7 +23,7 @@ export default function MapPage() {
     }
   };
   const handleFacilityAction = actionName => {
-    setToastMsg(`Dispatched command: "${actionName}" to ${selectedFacility?.name}!`);
+    setToastMsg(`Simulation: "${actionName}" for ${selectedFacility?.name}.`);
   };
   const filteredFacilities = facilities.filter(f => categoryFilter === 'All' || f.category === categoryFilter);
   const getFacilityIcon = id => {
@@ -128,7 +128,7 @@ export default function MapPage() {
           color: 'hsl(var(--muted-foreground))',
           maxWidth: 740
         }}>
-            Spatial layout of the canonical 10 farm buildings and areas, sensor cluster telemetry, and closed-loop ecological connections.
+            Spatial layout of the canonical 10 farm buildings and areas, example sensor readings, and closed-loop ecological connections.
           </Typography>
         </Box>
 
@@ -149,19 +149,19 @@ export default function MapPage() {
           textTransform: 'none'
         }
       }}>
-          <Button onClick={() => setViewMode('3d')} startIcon={<MapOutlined fontSize="small" />} sx={{
+          <Button aria-pressed={viewMode === '3d'} onClick={() => setViewMode('3d')} startIcon={<MapOutlined fontSize="small" />} sx={{
           bgcolor: viewMode === '3d' ? 'hsl(var(--primary)) !important' : 'transparent',
           color: viewMode === '3d' ? 'hsl(var(--card)) !important' : 'hsl(var(--muted-foreground))'
         }}>
             3D Site Map
           </Button>
-          <Button onClick={() => setViewMode('zones')} startIcon={<ViewModuleOutlined fontSize="small" />} sx={{
+          <Button aria-pressed={viewMode === 'zones'} onClick={() => setViewMode('zones')} startIcon={<ViewModuleOutlined fontSize="small" />} sx={{
           bgcolor: viewMode === 'zones' ? 'hsl(var(--primary)) !important' : 'transparent',
           color: viewMode === 'zones' ? 'hsl(var(--card)) !important' : 'hsl(var(--muted-foreground))'
         }}>
             Master Plan Facilities ({facilities.length})
           </Button>
-          <Button onClick={() => setViewMode('flow')} startIcon={<SyncAltOutlined fontSize="small" />} sx={{
+          <Button aria-pressed={viewMode === 'flow'} onClick={() => setViewMode('flow')} startIcon={<SyncAltOutlined fontSize="small" />} sx={{
           bgcolor: viewMode === 'flow' ? 'hsl(var(--primary)) !important' : 'transparent',
           color: viewMode === 'flow' ? 'hsl(var(--card)) !important' : 'hsl(var(--muted-foreground))'
         }}>
@@ -198,7 +198,7 @@ export default function MapPage() {
             letterSpacing: '0.04em',
             textTransform: 'uppercase'
           }}>
-                DIRECT FACILITY INSPECTION • CLICK TO INSPECT LIVE RECORDS
+                MASTER PLAN FACILITIES • SELECT TO INSPECT
               </Typography>
               <Typography variant="caption" sx={{
             color: 'hsl(var(--muted-foreground))',
@@ -213,8 +213,9 @@ export default function MapPage() {
           overflowX: 'auto',
           pb: 0.5
         }}>
-              {facilities.map(f => <Box key={f.id} onClick={() => handleSelectFacility(f.id)} sx={{
+              {facilities.map(f => <Box component="button" type="button" key={f.id} onClick={() => handleSelectFacility(f.id)} sx={{
             minWidth: 175,
+            textAlign: 'left',
             p: 1.5,
             borderRadius: 1.5,
             bgcolor: selectedFacility?.id === f.id ? `color-mix(in srgb, ${f.color} 8.24%, transparent)` : 'hsl(var(--background))',
@@ -748,7 +749,7 @@ export default function MapPage() {
               bgcolor: 'hsl(var(--foreground))'
             }
           }}>
-                Trigger Calibration Routine
+                Simulate Calibration
               </Button>
             </Box>
           </Box>}
@@ -759,7 +760,7 @@ export default function MapPage() {
       vertical: 'bottom',
       horizontal: 'center'
     }}>
-        <Alert onClose={() => setToastMsg('')} severity="success" sx={{
+        <Alert onClose={() => setToastMsg('')} severity="info" sx={{
         borderRadius: 1.5,
         bgcolor: 'hsl(var(--primary))',
         color: 'hsl(var(--primary-foreground))',

@@ -9,12 +9,11 @@ import {
   Grid,
   Divider,
   Alert,
-  MenuItem,
   Paper,
   Chip,
 } from '@mui/material';
 import { Close, Whatshot, CheckCircle, Opacity, Spa } from '@mui/icons-material';
-import { CircularService } from '../../../services/circularService.js';
+import { ApiClient } from '../../../services/apiClient.js';
 
 export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLogged }) {
   const [bayNumber, setBayNumber] = useState('Bay 1');
@@ -36,7 +35,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
       if (batch.bayNumber) setBayNumber(batch.bayNumber);
       if (batch.temperatureC) setCoreTempC(Number(batch.temperatureC));
       if (batch.edgeTempC) setEdgeTempC(Number(batch.edgeTempC));
-      if (batch.turnCount) setTurnCount(Number(batch.turnCount) + 1);
+      if (batch.turnCount !== undefined) setTurnCount(Number(batch.turnCount) + 1);
       if (batch.moisturePercent) setMoisturePercent(Number(batch.moisturePercent));
     }
   }, [batch]);
@@ -45,6 +44,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!batch) return;
     if (Number(coreTempC) <= 0) {
       setError('Core temperature reading is required.');
       return;
@@ -54,7 +54,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
 
     try {
       const payload = {
-        batchCode,
+        batchCode: batch.code,
         bayNumber,
         coreTempC: Number(coreTempC),
         edgeTempC: Number(edgeTempC),
@@ -66,7 +66,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
         notes: notes || undefined,
       };
 
-      const result = await CircularService.recordCompostTurn(payload);
+      const result = await ApiClient.post('/circular/compost/turn', payload);
 
       if (onTurnLogged) {
         await onTurnLogged(batch ? batch.id || batch.code : batchCode, {
@@ -134,19 +134,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
       <form onSubmit={handleSubmit}>
         <Grid container spacing={2.5}>
           <Grid item xs={12} sm={6}>
-            <TextField
-              select
-              fullWidth
-              size="small"
-              label="Compost Bay"
-              value={bayNumber}
-              onChange={(e) => setBayNumber(e.target.value)}
-              sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
-            >
-              <MenuItem value="Bay 1">Bay 1 (Active Hot Pile)</MenuItem>
-              <MenuItem value="Bay 2">Bay 2 (Cooling & Humus)</MenuItem>
-              <MenuItem value="Bay 3">Bay 3 (Curing & Vermicompost)</MenuItem>
-            </TextField>
+            <TextField label="Compost Bay" value={bayNumber} size="small" fullWidth InputProps={{ readOnly: true }} />
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField
@@ -154,7 +142,7 @@ export default function RecordCompostTurnDrawer({ open, onClose, batch, onTurnLo
               size="small"
               label="Batch Code"
               value={batchCode}
-              onChange={(e) => setBatchCode(e.target.value)}
+              InputProps={{ readOnly: true }}
               sx={{ bgcolor: 'hsl(var(--card))', borderRadius: 2 }}
             />
           </Grid>

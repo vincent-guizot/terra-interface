@@ -21,7 +21,7 @@ export async function getWaterQuality(req, res, next) {
     const {
       pondId
     } = req.query;
-    const records = aquacultureService.getWaterQuality(pondId);
+    const records = await aquacultureService.getWaterQuality(pondId);
     return sendSuccess(res, records, 'Water quality records retrieved');
   } catch (err) {
     next(err);
@@ -45,7 +45,7 @@ export async function recordFeeding(req, res, next) {
 }
 export async function getFeedingLogs(req, res, next) {
   try {
-    const logs = aquacultureService.getFishFeedLogs();
+    const logs = await aquacultureService.getFishFeedLogs(req.query.pondId);
     return sendSuccess(res, logs, 'Fish feeding logs retrieved');
   } catch (err) {
     next(err);

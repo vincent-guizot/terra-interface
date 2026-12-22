@@ -49,7 +49,7 @@ export default function AquacultureTab({
           </Typography>
         </Box>
         <Chip
-          label={`${filteredBatches.length} Batches Active`}
+          label={`${filteredBatches.length} Batches`}
           size="small"
           sx={{ bgcolor: 'rgba(2,132,199,0.12)', color: '#0369A1', fontWeight: 800, borderRadius: 1.5 }}
         />
@@ -86,18 +86,15 @@ export default function AquacultureTab({
               </TableCell>
               <TableCell>
                 <Typography variant="caption" sx={{ fontWeight: 700, color: '#0284C7', display: 'block' }}>
-                  pH {b.waterQualityLog.ph} • DO {b.waterQualityLog.do} mg/L
+                  {b.waterQualityLog ? `pH ${b.waterQualityLog.pH} • DO ${b.waterQualityLog.dissolvedOxygenMgL} mg/L` : 'No water test logged'}
                 </Typography>
                 <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))' }}>
-                  Temp {b.waterQualityLog.temp}°C • NO3 {b.waterQualityLog.nitrate} ppm
+                  {b.waterQualityLog && `Temp ${b.waterQualityLog.waterTempC}°C • TAN ${b.waterQualityLog.ammoniaPpm} ppm`}
                 </Typography>
               </TableCell>
               <TableCell>
                 <Typography variant="body2" sx={{ fontWeight: 700, color: 'hsl(var(--foreground))' }}>
-                  {b.currentCount} fish ({b.avgWeightG}g avg)
-                </Typography>
-                <Typography variant="caption" sx={{ color: 'hsl(var(--primary))', fontWeight: 700 }}>
-                  Survival: {b.survivalRate}%
+                  {b.currentCount} {b.unit}
                 </Typography>
               </TableCell>
               <TableCell sx={{ fontSize: '0.8rem', color: 'hsl(var(--muted-foreground))' }}>

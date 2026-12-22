@@ -1,5 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ApiClient } from '../../services/apiClient.js';
 import {
+  Alert,
   Box,
   Typography,
   Paper,
@@ -19,8 +22,74 @@ export default function ConfigTab({
   setNewTypeForm,
   handleAddCustomType
 }) {
+  const catalog = useQuery({
+    queryKey: ['management-catalog'],
+    queryFn: async () => {
+      const [products, units] = await Promise.all([ApiClient.get('/catalog/products'), ApiClient.get('/catalog/units')]);
+      return { products, units };
+    }
+  });
+  const [conversion, setConversion] = useState({ quantity: '2', sourceUnit: 'kg', targetUnit: 'g', density: '' });
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+  const [converting, setConverting] = useState(false);
+  async function convert(event) {
+    event.preventDefault();
+    setConverting(true);
+    setError('');
+    setResult(null);
+    try {
+      const { quantity, sourceUnit, targetUnit, density } = conversion;
+      setResult(await ApiClient.post('/catalog/units/convert', {
+        quantity: Number(quantity), sourceUnit, targetUnit,
+        ...(density !== '' && { densityKgPerL: Number(density) })
+      }));
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setConverting(false);
+    }
+  }
+  const changeConversion = field => event => {
+    setConversion(previous => ({ ...previous, [field]: event.target.value }));
+    setResult(null);
+    setError('');
+  };
+
   return (
     <Grid container spacing={3}>
+      <Grid item xs={12}>
+        <Paper elevation={0} sx={{ p: 3, border: '1px solid hsl(var(--foreground)/0.1)' }}>
+          <Typography variant="h6">Product Catalog</Typography>
+          {catalog.isPending && <Typography role="status">Loading catalog…</Typography>}
+          {catalog.error && <Alert severity="error">{catalog.error.message}</Alert>}
+          <Box component="ul" sx={{ pl: 3 }}>
+            {catalog.data?.products.map(product => (
+              <li key={product.id}>
+                {product.name} · {product.sku} · {product.defaultUnit?.symbol ?? product.defaultUnit ?? '—'}
+              </li>
+            ))}
+          </Box>
+          <Typography variant="subtitle1">Catalog Measurement Units</Typography>
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', my: 2 }}>
+            {catalog.data?.units.map(unit => <Chip key={unit.symbol} label={unit.symbol} />)}
+          </Box>
+          <Typography variant="subtitle1">Unit Conversion</Typography>
+          <Box component="form" onSubmit={convert} sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', my: 1 }}>
+            <TextField label="Conversion quantity" type="number" required inputProps={{ min: 0, step: 'any' }}
+              value={conversion.quantity} onChange={changeConversion('quantity')} size="small" disabled={converting} />
+            <TextField label="Source unit" required value={conversion.sourceUnit}
+              onChange={changeConversion('sourceUnit')} size="small" disabled={converting} />
+            <TextField label="Target unit" required value={conversion.targetUnit}
+              onChange={changeConversion('targetUnit')} size="small" disabled={converting} />
+            <TextField label="Density (kg/L)" type="number" inputProps={{ step: 'any' }} value={conversion.density}
+              onChange={changeConversion('density')} size="small" disabled={converting} />
+            <Button type="submit" variant="contained" disabled={converting}>Convert</Button>
+          </Box>
+          {error && <Alert severity="error">{error}</Alert>}
+          {result && <Typography role="status">{result.convertedQuantity} {result.targetUnit}</Typography>}
+        </Paper>
+      </Grid>
       <Grid item xs={12} lg={7}>
         <Paper elevation={0} sx={{ p: 3, borderRadius: 1.5, bgcolor: 'hsl(var(--card))', border: '1px solid hsl(var(--foreground)/0.1)', boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>

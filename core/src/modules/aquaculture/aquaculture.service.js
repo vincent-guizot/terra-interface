@@ -1,17 +1,17 @@
 "use strict";
 
+import telemetry from './tilapia-telemetry.service.js';
+import { BadRequestException, NotFoundException } from '../../common/errors/http-exceptions.js';
 import { CANONICAL_PONDS } from "../../constants/aquaculture.constants.js";
 import * as prisma_service_1 from "../../prisma/prisma.service.js";
 import * as catfish_schedule_1 from "../../constants/aquaculture/catfish-schedule.constants.js";
 import catfishAerationSchedule from '../../constants/aquaculture/catfish-schedule.constants.js';
 var AquacultureService_1;
 let AquacultureService = AquacultureService_1 = class AquacultureService {
-  constructor(prisma, telemetryService) {
+  constructor(prisma, telemetryService = telemetry) {
     this.prisma = prisma;
     this.telemetryService = telemetryService;
     this.logger = console;
-    this.waterQualityLogs = [];
-    this.fishFeedLogs = [];
   }
   async getPonds() {
     try {
@@ -22,7 +22,8 @@ let AquacultureService = AquacultureService_1 = class AquacultureService {
         },
         include: {
           zone: true,
-          aquacultureDetail: true
+          aquacultureDetail: true,
+          events: { where: { eventType: 'WATER_TEST' }, orderBy: { timestamp: 'desc' }, take: 1 }
         }
       });
       if (batches.length > 0) {
@@ -33,7 +34,7 @@ let AquacultureService = AquacultureService_1 = class AquacultureService {
           const densityKgM3 = Number((totalBiomassKg / (b.aquacultureDetail?.pondVolumeM3 || 4)).toFixed(1));
           return {
             id: b.id,
-            pondCode: 'PND-01',
+            pondCode: b.batchCode,
             name: b.name,
             species: b.aquacultureDetail?.species || 'Nile Tilapia',
             volumeLiters: volLiters,
@@ -41,13 +42,9 @@ let AquacultureService = AquacultureService_1 = class AquacultureService {
             averageWeightGrams: avgWeightGrams,
             totalBiomassKg,
             stockingDensityKgM3: densityKgM3,
-            waterQuality: {
-              dissolvedOxygenMgL: 6.2,
-              pH: 7.2,
-              waterTempC: 26.5,
-              ammoniaPpm: 0.15,
-              status: 'OPTIMAL'
-            },
+            waterQuality: b.events[0] ? {
+              ...b.events[0].data, status: b.events[0].data.evaluation?.status
+            } : null,
             feedingProtocol: 'Pellets & Duckweed'
           };
         });
@@ -57,83 +54,63 @@ let AquacultureService = AquacultureService_1 = class AquacultureService {
     }
     return CANONICAL_PONDS;
   }
-  async recordWaterTest(dto) {
-    const evaluation = this.telemetryService.evaluateWaterQuality({
-      dissolvedOxygenMgL: dto.dissolvedOxygenMgL,
-      pH: dto.pH,
-      waterTempC: dto.waterTempC,
-      ammoniaPpm: dto.ammoniaPpm,
-      nitratePpm: dto.nitratePpm || 10
+  async findPond(pondId) {
+    if (typeof pondId !== 'string' || !pondId.trim()) throw new BadRequestException('Pond ID is required.');
+    const batch = await this.prisma.batch.findFirst({
+      where: { domain: 'AQUACULTURE', OR: [{ id: pondId }, { batchCode: pondId }] }
     });
-    const record = {
-      id: `wtest-${Date.now()}`,
-      pondId: dto.pondId,
-      testedAt: new Date().toISOString(),
-      dissolvedOxygenMgL: dto.dissolvedOxygenMgL,
-      pH: dto.pH,
-      waterTempC: dto.waterTempC,
-      ammoniaPpm: dto.ammoniaPpm,
-      nitritePpm: dto.nitritePpm || 0.05,
-      nitratePpm: dto.nitratePpm || 15.0,
-      evaluation,
-      notes: dto.notes || ''
-    };
-    this.waterQualityLogs.unshift(record);
-    try {
-      const pond = CANONICAL_PONDS.find(p => p.pondCode === dto.pondId || p.id === dto.pondId);
-      if (pond) {
-        pond.waterQuality = {
-          dissolvedOxygenMgL: dto.dissolvedOxygenMgL,
-          pH: dto.pH,
-          waterTempC: dto.waterTempC,
-          ammoniaPpm: dto.ammoniaPpm,
-          status: evaluation.status
-        };
-      }
-    } catch (err) {}
-    return record;
+    if (!batch) throw new NotFoundException('Aquaculture batch not found.');
+    return batch;
   }
-  getWaterQuality(pondId) {
-    let logs = this.waterQualityLogs;
-    if (pondId) {
-      logs = logs.filter(l => l.pondId.toLowerCase() === pondId.toLowerCase());
+  async recordWaterTest(dto = {}) {
+    const { dissolvedOxygenMgL, pH, waterTempC, ammoniaPpm, nitritePpm = 0, nitratePpm } = dto;
+    const nonnegative = [dissolvedOxygenMgL, ammoniaPpm, nitritePpm, ...(nitratePpm === undefined ? [] : [nitratePpm])];
+    if (nonnegative.some(value => !Number.isFinite(value) || value < 0) ||
+        !Number.isFinite(pH) || pH < 0 || pH > 14 || !Number.isFinite(waterTempC) || waterTempC < 0) {
+      throw new BadRequestException('Provide valid water readings and a pH between 0 and 14.');
     }
-    if (logs.length === 0) {
-      return [{
-        id: 'wtest-default-01',
-        pondId: pondId || 'PND-01',
-        testedAt: new Date().toISOString(),
-        dissolvedOxygenMgL: 6.2,
-        pH: 7.2,
-        waterTempC: 26.5,
-        ammoniaPpm: 0.15,
-        nitritePpm: 0.02,
-        nitratePpm: 20.0,
-        evaluation: {
-          status: 'OPTIMAL',
-          alerts: []
-        },
-        notes: 'Optimal nitrification cycle in bio-filter media.'
-      }];
-    }
-    return logs;
-  }
-  async recordFeeding(dto) {
-    const record = {
-      id: `ffeed-${Date.now()}`,
-      pondId: dto.pondId,
-      fedAt: new Date().toISOString(),
-      feedType: dto.feedType,
-      amountGrams: dto.amountGrams,
-      feedingBehavior: dto.feedingBehavior || 'Aggressive',
-      waterTemperatureC: dto.waterTemperatureC || 26.5,
-      notes: dto.notes
+    const batch = await this.findPond(dto.pondId);
+    const evaluation = this.telemetryService.evaluateWaterQuality({ dissolvedOxygenMgL, pH, waterTempC, ammoniaPpm });
+    const data = {
+      dissolvedOxygenMgL, pH, waterTempC, ammoniaPpm, nitritePpm,
+      ...(nitratePpm !== undefined && { nitratePpm }),
+      evaluation: { ...evaluation, evaluatedAt: evaluation.evaluatedAt.toISOString() },
+      notes: typeof dto.notes === 'string' ? dto.notes.trim() : ''
     };
-    this.fishFeedLogs.unshift(record);
-    return record;
+    const event = await this.prisma.batchEvent.create({ data: { batchId: batch.id, eventType: 'WATER_TEST', data } });
+    return { ...data, id: event.id, pondId: batch.id, testedAt: event.timestamp };
   }
-  getFishFeedLogs() {
-    return this.fishFeedLogs;
+  async recordFeeding(dto = {}) {
+    const { amountGrams, waterTemperatureC = 26.5, feedingBehavior = 'Aggressive' } = dto;
+    const feedType = typeof dto.feedType === 'string' ? dto.feedType.trim() : '';
+    if (!feedType || !Number.isFinite(amountGrams) || amountGrams <= 0 ||
+        !Number.isFinite(waterTemperatureC) || waterTemperatureC < 0 || typeof feedingBehavior !== 'string') {
+      throw new BadRequestException('Provide a feed type, positive amount, and valid water temperature.');
+    }
+    const batch = await this.findPond(dto.pondId);
+    const data = {
+      feedType, amountGrams, waterTemperatureC, feedingBehavior,
+      notes: typeof dto.notes === 'string' ? dto.notes.trim() : ''
+    };
+    const event = await this.prisma.batchEvent.create({ data: { batchId: batch.id, eventType: 'FEEDING', data } });
+    return { ...data, id: event.id, pondId: batch.id, fedAt: event.timestamp };
+  }
+  async getPondEvents(eventType, pondId) {
+    const batch = pondId === undefined ? null : await this.findPond(pondId);
+    return this.prisma.batchEvent.findMany({
+      where: { eventType, batch: { domain: 'AQUACULTURE' }, ...(batch && { batchId: batch.id }) },
+      orderBy: { timestamp: 'desc' }
+    });
+  }
+  async getWaterQuality(pondId) {
+    return (await this.getPondEvents('WATER_TEST', pondId)).map(event => ({
+      ...event.data, id: event.id, pondId: event.batchId, testedAt: event.timestamp
+    }));
+  }
+  async getFishFeedLogs(pondId) {
+    return (await this.getPondEvents('FEEDING', pondId)).map(event => ({
+      ...event.data, id: event.id, pondId: event.batchId, fedAt: event.timestamp
+    }));
   }
   getAerationSchedule() {
     return catfish_schedule_1.catfishAerationSchedule;

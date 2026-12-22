@@ -160,7 +160,7 @@ export default function RecordStockMovementDrawer({
           <Grid item xs={12} sm={6}>
             <TextField fullWidth size="small" type="number" label="Quantity" value={quantity} onChange={e => setQuantity(e.target.value)} inputProps={{
             min: 0.01,
-            step: 0.1
+            step: 0.01
           }} required sx={{
             bgcolor: 'hsl(var(--card))',
             borderRadius: 2

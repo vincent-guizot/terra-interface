@@ -27,7 +27,7 @@ export default function LogLivestockFeedDrawer({
     setSubmitting(true);
     try {
       const payload = {
-        batchCode: batch.code || batch.batchCode || 'BAT-2026-LIV-01',
+        batchCode: batch.code || batch.batchCode,
         feedType,
         quantityKg: Number(quantityKg),
         circularPortionPercent: Number(circularPercent),

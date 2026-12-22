@@ -2,7 +2,7 @@ import { SCRAP_TYPES } from "../../../data/circular/substrate.options.js";
 import React, { useState, useEffect } from 'react';
 import { Drawer, Box, Typography, IconButton, TextField, Button, Grid, Divider, Alert, MenuItem, Paper } from '@mui/material';
 import { Close, Loop, CheckCircle, RestaurantMenu } from '@mui/icons-material';
-import { CircularService } from '../../../services/circularService.js';
+import { ApiClient } from '../../../services/apiClient.js';
 export default function RecordBsfFeedDrawer({
   open,
   onClose,
@@ -26,6 +26,7 @@ export default function RecordBsfFeedDrawer({
   }, [batch]);
   const handleSubmit = async e => {
     e.preventDefault();
+    if (!batch) return;
     if (Number(weightKg) <= 0) {
       setError('Biomass scrap weight must be greater than zero.');
       return;
@@ -34,7 +35,7 @@ export default function RecordBsfFeedDrawer({
     setSubmitting(true);
     try {
       const payload = {
-        batchCode,
+        batchCode: batch.code,
         trayId,
         organicScrapType: scrapType,
         feedWeightKg: Number(weightKg),
@@ -42,7 +43,7 @@ export default function RecordBsfFeedDrawer({
         temperatureC: Number(temperatureC),
         notes: notes || undefined
       };
-      const result = await CircularService.recordBsfFeed(payload);
+      const result = await ApiClient.post('/circular/bsf/feed', payload);
       if (onFeedLogged) {
         await onFeedLogged(batch ? batch.id || batch.code : trayId, {
           ...payload,
@@ -135,7 +136,7 @@ export default function RecordBsfFeedDrawer({
           </Grid>
 
           <Grid item xs={12} sm={6}>
-            <TextField fullWidth size="small" label="Batch Code" value={batchCode} onChange={e => setBatchCode(e.target.value)} sx={{
+            <TextField fullWidth size="small" label="Batch Code" value={batchCode} InputProps={{ readOnly: true }} sx={{
             bgcolor: 'hsl(var(--card))',
             borderRadius: 2
           }} />

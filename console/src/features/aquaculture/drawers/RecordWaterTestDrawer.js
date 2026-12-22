@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Drawer,
   Box,
@@ -10,13 +10,12 @@ import {
   Divider,
   Alert,
   Paper,
-  MenuItem,
 } from '@mui/material';
 import { Close, Opacity, CheckCircle, WarningAmber } from '@mui/icons-material';
-import { AquacultureService } from '../../../services/aquacultureService.js';
+import { ApiClient } from '../../../services/apiClient.js';
 
 export default function RecordWaterTestDrawer({ open, onClose, pond, onWaterTestLogged }) {
-  const [pondId, setPondId] = useState('PND-01');
+  const pondId = pond?.id;
   const [doMgL, setDoMgL] = useState(6.2);
   const [pH, setPh] = useState(7.2);
   const [tempC, setTempC] = useState(26.5);
@@ -26,13 +25,7 @@ export default function RecordWaterTestDrawer({ open, onClose, pond, onWaterTest
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    if (pond) {
-      setPondId(pond.pondCode || pond.code || 'PND-01');
-    }
-  }, [pond]);
-
-  if (!pond && !open) return null;
+  if (!pond) return null;
 
   // Real-time warning triggers
   const isDoCritical = Number(doMgL) < 5.0;
@@ -55,7 +48,7 @@ export default function RecordWaterTestDrawer({ open, onClose, pond, onWaterTest
         notes: notes || undefined,
       };
 
-      const result = await AquacultureService.recordWaterTest(payload);
+      const result = await ApiClient.post('/aquaculture/water-test', payload);
 
       if (onWaterTestLogged) {
         await onWaterTestLogged(pondId, {
@@ -123,18 +116,8 @@ export default function RecordWaterTestDrawer({ open, onClose, pond, onWaterTest
       )}
 
       <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-        <TextField
-          select
-          label="Bio-Pond Identifier"
-          value={pondId}
-          onChange={(e) => setPondId(e.target.value)}
-          size="small"
-          fullWidth
-        >
-          <MenuItem value="PND-01">PND-01: Tilapia IBC Bio-Floc Tank Alpha</MenuItem>
-          <MenuItem value="PND-02">PND-02: Catfish High-Density Tarpaulin Tank</MenuItem>
-          <MenuItem value="PND-03">PND-03: Duckweed & Azolla Nursery Basin</MenuItem>
-        </TextField>
+        <TextField label="Bio-Pond Identifier" value={pond.code + ' · ' + pond.name}
+          InputProps={{ readOnly: true }} size="small" fullWidth />
 
         <Grid container spacing={2}>
           <Grid item xs={6}>

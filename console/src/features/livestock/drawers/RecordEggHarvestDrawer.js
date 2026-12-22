@@ -27,7 +27,8 @@ export default function RecordEggHarvestDrawer({ open, onClose, batch, onEggHarv
 
   useEffect(() => {
     if (batch) {
-      if (batch.initialQuantity) setTotalHens(Number(batch.initialQuantity));
+      if (batch.currentCount !== undefined) setTotalHens(Number(batch.currentCount));
+      else if (batch.initialQuantity) setTotalHens(Number(batch.initialQuantity));
       if (batch.headCount) setTotalHens(Number(batch.headCount));
     }
   }, [batch]);
@@ -48,7 +49,7 @@ export default function RecordEggHarvestDrawer({ open, onClose, batch, onEggHarv
 
     try {
       const payload = {
-        batchCode: batch.code || batch.batchCode || 'BAT-2026-LIV-01',
+        batchCode: batch.code || batch.batchCode,
         eggsCollected: Number(eggsCollected),
         totalHens: Number(totalHens),
         gradeACount: Number(gradeACount),
@@ -249,7 +250,7 @@ export default function RecordEggHarvestDrawer({ open, onClose, batch, onEggHarv
               '&:hover': { bgcolor: 'hsl(var(--primary))' },
             }}
           >
-            {submitting ? 'Recording...' : 'Commit Eggs to Pantry'}
+            {submitting ? 'Recording...' : 'Save Egg Harvest'}
           </Button>
         </Box>
       </Box>

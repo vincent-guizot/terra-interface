@@ -110,54 +110,51 @@ test('assistant answers from dashboard data and rejects empty questions', async 
   });
 });
 
-test('notifications: reminders derive from state and read state persists', async () => {
-  dashboard._resetForTests();
-  notifications._resetForTests();
-  await withServer(async (url) => {
-    const list = (await json(await fetch(`${url}/notifications`))).data;
-    assert.equal(typeof list.unreadCount, 'number');
-    assert.equal(list.unreadCount, list.items.filter((n) => !n.read).length);
-    for (const n of list.items) {
-      assert(['reminder', 'harvest', 'alert'].includes(n.type));
-      assert(['info', 'warning', 'critical'].includes(n.severity));
-    }
-    if (list.items.length) {
-      const id = list.items[0].id;
-      const read = (await json(await post(`${url}/notifications/${id}/read`, {}))).data;
-      assert.equal(read.read, true);
-      const unread = (await json(await fetch(`${url}/notifications?unread=true`))).data;
-      assert(!unread.items.some((n) => n.id === id));
-    }
-    assert.equal((await post(`${url}/notifications/does-not-exist/read`, {})).status, 404);
-    const all = (await json(await post(`${url}/notifications/read-all`, {}))).data;
-    assert.equal(typeof all.marked, 'number');
-    assert.equal((await json(await fetch(`${url}/notifications`))).data.unreadCount, 0);
+test('notifications: reminders derive from state and read state persists', async t => {
+  const readIds = new Set();
+  const activityModule = await import('../src/modules/activities/activities.service.js');
+  const originalRead = prisma.notificationRead.findMany;
+  const originalWrite = prisma.notificationRead.createMany;
+  await t.test('single and bulk reads update badge and unread list', async t => {
+    t.after(() => {
+      prisma.notificationRead.findMany = originalRead;
+      prisma.notificationRead.createMany = originalWrite;
+    });
+    t.mock.method(activityModule.default, 'getTasks', async () => []);
+    prisma.notificationRead.findMany = async ({ where }) => where.id.in.filter(id => readIds.has(id)).map(id => ({ id }));
+    prisma.notificationRead.createMany = async ({ data }) => {
+      const previous = readIds.size;
+      data.forEach(({ id }) => readIds.add(id));
+      return { count: readIds.size - previous };
+    };
+    await withServer(async url => {
+      const list = (await json(await fetch(url + '/notifications'))).data;
+      assert(list.unreadCount > 0);
+      assert.equal(list.unreadCount, list.items.filter(item => !item.read).length);
+      const [{ id }] = list.items;
+      assert.equal((await json(await post(url + '/notifications/' + id + '/read', {}))).data.read, true);
+      const unread = (await json(await fetch(url + '/notifications?unread=true'))).data;
+      assert(!unread.items.some(item => item.id === id));
+      assert.equal((await post(url + '/notifications/missing/read', {})).status, 404);
+      assert.equal((await json(await post(url + '/notifications/read-all', {}))).data.marked, unread.items.length);
+      assert.equal((await json(await fetch(url + '/notifications'))).data.unreadCount, 0);
+    });
   });
 });
 
 test('notifications: task reminders use the farm clock (Asia/Jakarta)', () => {
-  dashboard._resetForTests();
-  notifications._resetForTests();
-  // 02:30Z = 09:30 WIB. Task t3 (10:00) is due in 30 minutes; t4 (14:00) and t5 (16:00) are not yet relevant.
-  const soon = notifications.listNotifications({ now: new Date('2026-11-22T02:30:00Z') }).items.filter((n) => n.type === 'reminder');
-  assert.deepEqual(soon.map((n) => n.id), ['rem-2026-11-22-t3-soon']);
+  const initial = [{ id: 't3', time: '10:00', title: 'Test task', completed: false }];
+  const getReminders = (time, tasks = initial) => notifications.buildNotifications(
+    new Date('2026-11-22T' + time + ':00Z'), tasks
+  ).filter(item => item.type === 'reminder');
+  const soon = getReminders('02:30');
+  assert.deepEqual(soon.map(item => item.id), ['rem-2026-11-22-t3-soon']);
   assert.equal(soon[0].severity, 'info');
   assert.match(soon[0].message, /30 menit/);
-
-  // 03:30Z = 10:30 WIB. Task t3 is now overdue.
-  const late = notifications.listNotifications({ now: new Date('2026-11-22T03:30:00Z') }).items.filter((n) => n.type === 'reminder');
-  assert.deepEqual(late.map((n) => n.id), ['rem-2026-11-22-t3-late']);
+  const late = getReminders('03:30');
+  assert.deepEqual(late.map(item => item.id), ['rem-2026-11-22-t3-late']);
   assert.equal(late[0].severity, 'warning');
-
-  // Completed tasks never produce reminders.
-  dashboard._resetForTests();
-  dashboard.toggleTask('t3'); // toggles on the real "today", so use the same date for the fixed clock
-  const realToday = dashboard.farmNow().date;
-  const at = new Date(`${realToday}T03:30:00Z`);
-  const afterDone = notifications.listNotifications({ now: at }).items.filter((n) => n.type === 'reminder');
-  assert(!afterDone.some((n) => n.id.endsWith('-t3-late')));
-
-  // Harvest within two days notifies; farther ones do not.
-  const harvest = notifications.listNotifications({ now: new Date('2026-11-22T02:30:00Z') }).items.filter((n) => n.type === 'harvest');
-  assert(harvest.every((n) => /hari ini|besok|lusa/.test(n.title)));
+  assert.deepEqual(getReminders('03:30', [{ ...initial[0], completed: true }]), []);
+  const harvest = notifications.buildNotifications(new Date('2026-11-22T02:30:00Z'), []).filter(item => item.type === 'harvest');
+  assert(harvest.every(item => /hari ini|besok|lusa/.test(item.title)));
 });

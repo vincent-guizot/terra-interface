@@ -5,8 +5,7 @@ import {
   Paper,
   Chip,
   Button,
-  Grid,
-  LinearProgress
+  Grid
 } from '@mui/material';
 import {
   RestaurantMenu,
@@ -44,41 +43,9 @@ export default function CircularTab({
                 Stacked insect trays converting kitchen waste into 42% protein
               </Typography>
             </Box>
-            <Button
-              size="small"
-              variant="contained"
-              startIcon={<RestaurantMenu />}
-              onClick={() => {
-                setActiveBsfBatch(circular.bsfBatches[0] || null);
-                setBsfFeedDrawerOpen(true);
-              }}
-              sx={{
-                bgcolor: 'hsl(var(--primary))',
-                color: 'hsl(var(--primary-foreground)) !important',
-                borderRadius: 1.5,
-                fontWeight: 700,
-                textTransform: 'none',
-                boxShadow: '0 2px 8px hsl(var(--primary)/0.2)',
-                '&:hover': { bgcolor: 'hsl(var(--foreground))', color: 'hsl(var(--primary-foreground)) !important' },
-              }}
-            >
-              + Feed Tray
-            </Button>
           </Box>
 
-          <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
-            <Chip
-              label="1.8 kg/day Live Protein"
-              size="small"
-              sx={{ bgcolor: 'rgba(245,158,11,0.15)', color: '#D97706', fontWeight: 800, borderRadius: 1.5 }}
-            />
-            <Chip
-              label="96.6% Closed Loop"
-              size="small"
-              sx={{ bgcolor: 'hsl(var(--primary)/0.14)', color: 'hsl(var(--foreground))', fontWeight: 800, borderRadius: 1.5 }}
-            />
-          </Box>
-
+          {circular.bsfBatches.length === 0 && <Typography>No BSF batches available.</Typography>}
           {circular.bsfBatches.map((bsf) => (
             <Box
               key={bsf.id}
@@ -104,7 +71,7 @@ export default function CircularTab({
                 Input: {bsf.initialQuantity} {bsf.unit} &rarr; Output: {bsf.larvaeYieldKg} kg high-protein prepupae
               </Typography>
               <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', display: 'block', mb: 1.5 }}>
-                Efficiency: {bsf.feedConversionEfficiency}
+                {bsf.lastFeed ? `Last feeding: ${bsf.lastFeed.weightKg} kg` : 'No feeding recorded'}
               </Typography>
               <Box sx={{ display: 'flex', gap: 1 }}>
                 <Button
@@ -200,24 +167,12 @@ export default function CircularTab({
                   variant="subtitle2"
                   sx={{ fontWeight: 800, color: cmp.temperatureC >= 55 ? '#EF4444' : 'hsl(var(--primary))' }}
                 >
-                  {cmp.temperatureC}°C
+                  {cmp.temperatureC == null ? 'No reading' : cmp.temperatureC + '°C'}
                 </Typography>
               </Box>
               <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', display: 'block', mb: 1 }}>
-                Stage: {cmp.maturityStage} • Moisture {cmp.moisturePercent}%
-              </Typography>
-              <LinearProgress
-                variant="determinate"
-                value={cmp.maturityIndex}
-                sx={{
-                  height: 6,
-                  borderRadius: 1.5,
-                  mb: 1,
-                  '& .MuiLinearProgress-bar': { bgcolor: 'hsl(var(--primary))', borderRadius: 1.5 },
-                }}
-              />
-              <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', display: 'block', mb: 1.5 }}>
-                Recipe: {cmp.recipe}
+                {cmp.maturityStage ?? 'No turn recorded'} · Turn {cmp.turnCount}
+                {cmp.moisturePercent != null && ` · Moisture ${cmp.moisturePercent}%`}
               </Typography>
               <Box sx={{ display: 'flex', gap: 1 }}>
                 <Button

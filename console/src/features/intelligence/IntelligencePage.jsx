@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Head from '../../components/shared/PageHead.jsx';
 import {
   Box,
@@ -47,113 +48,26 @@ export default function IntelligencePage() {
   const [isTyping, setIsTyping] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
-  // Live Autonomy & Insights State
-  const [autonomy, setAutonomy] = useState({
-    overallAutonomyScore: 91.8,
-    foodScore: 84.0,
-    waterScore: 94.5,
-    energyScore: 96.8,
-    circularityScore: 96.6,
-    rating: 'EXCELLENT',
-    metrics: {
-      dailyCaloriesProduced: 4200,
-      dailyCalorieTarget: 5000,
-      cisternStorageLiters: 6850,
-      waterAutonomyDays: 20.1,
-      solarDailyGenerationKwh: 22.4,
-      batteryAutonomyHours: 18.4,
-      wasteDivertedPercent: 96.6,
-    },
+  const [busyRecommendation, setBusyRecommendation] = useState(null);
+  const queryClient = useQueryClient();
+  const autonomyQuery = useQuery({
+    queryKey: ['intelligence', 'autonomy'],
+    queryFn: () => IntelligenceService.getAutonomyScores(),
   });
-
-  const [insights, setInsights] = useState([
-    {
-      id: 'rec-01',
-      category: 'Soil',
-      priority: 'Immediate',
-      actionTitle: 'Inoculate Keyhole Bed #2 with bush beans post-harvest',
-      targetZone: 'Zone 4: Permaculture Beds',
-      expectedBenefit: 'Natural biological nitrogen fixation +30g N/m² for succeeding brassica crops',
-      automatedDispatchable: false,
-      status: 'PENDING',
-    },
-    {
-      id: 'rec-02',
-      category: 'Energy Storage',
-      priority: 'Suggested',
-      actionTitle: 'Pre-cool mushroom storage chamber with solar surplus',
-      targetZone: 'Zone 7: Eco-Living Quarters & Lab',
-      expectedBenefit: 'Shifts 1.2 kWh of nighttime grid load to daytime solar peak',
-      automatedDispatchable: true,
-      status: 'PENDING',
-    },
-    {
-      id: 'rec-03',
-      category: 'Livestock Feed',
-      priority: 'Suggested',
-      actionTitle: 'Supplement Layer Flock with 2.5 kg live BSF prepupae',
-      targetZone: 'Zone 3: Micro-Livestock Haven',
-      expectedBenefit: 'Boosts crude protein intake to 42% and elevates eggshell calcium assimilation',
-      automatedDispatchable: false,
-      status: 'PENDING',
-    },
-    {
-      id: 'rec-04',
-      category: 'Circular',
-      priority: 'Immediate',
-      actionTitle: 'Aerate Bokashi Pile #1: Turn thermophilic core',
-      targetZone: 'Zone 6: Circular Biomass & Energy Hub',
-      expectedBenefit: 'Prevents anaerobic thermal stall; ensures weed seed destruction at 62°C',
-      automatedDispatchable: false,
-      status: 'PENDING',
-    },
-  ]);
-
-  const [forecast, setForecast] = useState({
-    expectedRainfallMm: 18.0,
-    probabilityOfPrecipitationPercent: 85,
-    peakRainWindow: '17:00 - 18:30',
-    expectedRoofCatchmentLiters: 2142,
-    advisory: 'Tropical orographic monsoon approaching. Secure loose nursery cloches and verify cistern inlet filters.',
+  const insightsQuery = useQuery({
+    queryKey: ['intelligence', 'insights'],
+    queryFn: () => IntelligenceService.getInsights(),
   });
+  const { data: forecast } = useQuery({
+    queryKey: ['intelligence', 'forecast'],
+    queryFn: () => IntelligenceService.getForecast(),
+  });
+  const autonomy = autonomyQuery.data ?? {};
+  const insights = insightsQuery.data ?? [];
 
   // Drawer states
   const [isDiagnosisOpen, setIsDiagnosisOpen] = useState(false);
   const [isAuditOpen, setIsAuditOpen] = useState(false);
-
-  // Load live data from service on mount
-  useEffect(() => {
-    let mounted = true;
-
-    async function loadData() {
-      try {
-        const [autonomyRes, insightsRes, forecastRes] = await Promise.allSettled([
-          IntelligenceService.getAutonomyScores(),
-          IntelligenceService.getInsights(),
-          IntelligenceService.getForecast(),
-        ]);
-
-        if (mounted) {
-          if (autonomyRes.status === 'fulfilled' && autonomyRes.value) {
-            setAutonomy(autonomyRes.value);
-          }
-          if (insightsRes.status === 'fulfilled' && Array.isArray(insightsRes.value) && insightsRes.value.length > 0) {
-            setInsights(insightsRes.value);
-          }
-          if (forecastRes.status === 'fulfilled' && forecastRes.value) {
-            setForecast(forecastRes.value);
-          }
-        }
-      } catch (e) {
-        console.warn('Using baseline intelligence state:', e);
-      }
-    }
-
-    loadData();
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const handleSend = async (textToSend) => {
     const query = textToSend || inputMsg;
@@ -194,28 +108,26 @@ export default function IntelligencePage() {
     }
   };
 
-  const handleApplyRecommendation = async (recId, recTitle) => {
+  const resolveRecommendation = async (rec, action) => {
+    const title = rec.actionTitle || rec.title;
+    setBusyRecommendation(rec.id);
     try {
-      await IntelligenceService.applyRecommendation(recId);
-      setInsights((prev) => prev.filter((r) => r.id !== recId));
-
-      // Refresh autonomy scores to reflect dynamic feedback loop
-      const updatedAutonomy = await IntelligenceService.getAutonomyScores();
-      setAutonomy(updatedAutonomy);
-
-      setToastMsg(`Applied recommendation: "${recTitle}". Task dispatched & autonomy recalculated.`);
+      if (action === 'apply') {
+        await IntelligenceService.applyRecommendation(rec.id);
+        setToastMsg(`Applied recommendation: "${title}".`);
+        void queryClient.invalidateQueries({ queryKey: ['intelligence', 'autonomy'] });
+      } else {
+        await IntelligenceService.dismissRecommendation(rec.id);
+        setToastMsg(`Dismissed recommendation: "${title}".`);
+      }
+      await queryClient.cancelQueries({ queryKey: ['intelligence', 'insights'] });
+      queryClient.setQueryData(['intelligence', 'insights'], (current = []) =>
+        current.filter((item) => item.id !== rec.id)
+      );
     } catch (err) {
-      setToastMsg(`Failed to apply recommendation: ${err.message}`);
-    }
-  };
-
-  const handleDismissRecommendation = async (recId, recTitle) => {
-    try {
-      await IntelligenceService.dismissRecommendation(recId);
-      setInsights((prev) => prev.filter((r) => r.id !== recId));
-      setToastMsg(`Dismissed recommendation: "${recTitle}".`);
-    } catch (err) {
-      setToastMsg(`Failed to dismiss recommendation: ${err.message}`);
+      setToastMsg(`Failed to ${action} recommendation: ${err.message}`);
+    } finally {
+      setBusyRecommendation(null);
     }
   };
 
@@ -233,7 +145,7 @@ export default function IntelligencePage() {
               06. Ecological AI • What should we improve?
             </Typography>
             <Chip
-              label={`Circularity: ${autonomy.circularityScore || 96.6}% Closed Loop`}
+              label={autonomy.circularityScore == null ? 'Circularity unavailable' : `Circularity: ${autonomy.circularityScore}% Closed Loop`}
               size="small"
               sx={{ bgcolor: 'hsl(var(--foreground)/0.12)', color: 'hsl(var(--foreground))', fontWeight: 700, fontSize: '0.72rem' }}
             />
@@ -268,6 +180,7 @@ export default function IntelligencePage() {
           <Button
             variant="contained"
             size="small"
+            disabled={!autonomyQuery.data}
             onClick={() => setIsAuditOpen(true)}
             startIcon={<Calculate sx={{ color: 'hsl(var(--primary-foreground))' }} />}
             sx={{
@@ -343,33 +256,35 @@ export default function IntelligencePage() {
         </Paper>
       )}
 
+      {autonomyQuery.isError && (
+        <Alert severity="error" sx={{ mb: 2 }} action={<Button onClick={() => autonomyQuery.refetch()}>Retry autonomy</Button>}>
+          Could not load autonomy scores.
+        </Alert>
+      )}
+
       {/* PREDICTIVE KPI RIBBON: DYNAMIC FROM AUTONOMY ENGINE */}
       <Grid container spacing={2.5} sx={{ mb: 3.5 }}>
         <Grid item xs={12} sm={6} md={3}>
           <Paper
             elevation={0}
-            onClick={() => setIsAuditOpen(true)}
             sx={{
               p: 2.5,
               borderRadius: 1.5,
               bgcolor: 'hsl(var(--card))',
               border: '1px solid hsl(var(--foreground)/0.1)',
               boxShadow: '0 2px 8px hsl(var(--foreground)/0.03)',
-              cursor: 'pointer',
-              '&:hover': { borderColor: 'hsl(var(--foreground))' },
             }}
           >
             <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600, display: 'block', mb: 0.5 }}>
               Composite Autonomy Index
             </Typography>
             <Typography variant="h4" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', letterSpacing: '-0.02em', mb: 0.5 }}>
-              {autonomy.overallAutonomyScore}%
+              {autonomy.overallAutonomyScore == null ? '—' : `${autonomy.overallAutonomyScore}%`}
             </Typography>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Typography variant="caption" sx={{ color: 'hsl(var(--primary))', fontWeight: 700 }}>
-                Rating: {autonomy.rating}
+                Rating: {autonomy.rating ?? '—'}
               </Typography>
-              <Chip label="Audit &rarr;" size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'hsl(var(--foreground)/0.08)', color: 'hsl(var(--foreground))', borderRadius: 1 }} />
             </Box>
           </Paper>
         </Grid>
@@ -389,11 +304,11 @@ export default function IntelligencePage() {
               Caloric Self-Sufficiency
             </Typography>
             <Typography variant="h4" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', letterSpacing: '-0.02em', mb: 0.5 }}>
-              {autonomy.foodScore}%
+              {autonomy.foodScore == null ? '—' : `${autonomy.foodScore}%`}
             </Typography>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Typography variant="caption" sx={{ color: 'hsl(var(--primary))', fontWeight: 700 }}>
-                {autonomy.metrics?.dailyCaloriesProduced || 4200} / {autonomy.metrics?.dailyCalorieTarget || 5000} kcal/day
+                {autonomy.metrics?.dailyCaloriesProduced ?? '—'} / {autonomy.metrics?.dailyCalorieTarget ?? '—'} kcal/day
               </Typography>
               <Chip label="Food Pillar" size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'hsl(var(--foreground)/0.1)', color: 'hsl(var(--foreground))', borderRadius: 1 }} />
             </Box>
@@ -415,11 +330,11 @@ export default function IntelligencePage() {
               Water Autonomy Buffer
             </Typography>
             <Typography variant="h4" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', letterSpacing: '-0.02em', mb: 0.5 }}>
-              {autonomy.metrics?.waterAutonomyDays || 20.1} Days
+              {autonomy.metrics?.waterAutonomyDays ?? '—'} Days
             </Typography>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Typography variant="caption" sx={{ color: '#0284C7', fontWeight: 700 }}>
-                {autonomy.metrics?.cisternStorageLiters || 6850} L in Cisterns
+                {autonomy.metrics?.cisternStorageLiters ?? '—'} L in Cisterns
               </Typography>
               <Chip label="Water Pillar" size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'rgba(2, 132, 199, 0.1)', color: '#0369A1', borderRadius: 1 }} />
             </Box>
@@ -441,11 +356,11 @@ export default function IntelligencePage() {
               Battery Storage Buffer
             </Typography>
             <Typography variant="h4" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))', letterSpacing: '-0.02em', mb: 0.5 }}>
-              {autonomy.metrics?.batteryAutonomyHours || 18.4} Hours
+              {autonomy.metrics?.batteryAutonomyHours ?? '—'} Hours
             </Typography>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Typography variant="caption" sx={{ color: '#D97706', fontWeight: 700 }}>
-                {autonomy.metrics?.solarDailyGenerationKwh || 22.4} kWh Solar/Day
+                {autonomy.metrics?.solarDailyGenerationKwh ?? '—'} kWh Solar/Day
               </Typography>
               <Chip label="Energy Pillar" size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: 'rgba(217, 119, 6, 0.1)', color: '#B45309', borderRadius: 1 }} />
             </Box>
@@ -659,14 +574,17 @@ export default function IntelligencePage() {
             </Box>
 
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto', flexGrow: 1, pr: 0.5 }}>
-              {insights.length === 0 ? (
+              {insightsQuery.isPending ? (
+                <Typography role="status">Loading recommendations…</Typography>
+              ) : insightsQuery.isError ? (
+                <Alert severity="error" action={<Button onClick={() => insightsQuery.refetch()}>Retry recommendations</Button>}>
+                  Could not load recommendations.
+                </Alert>
+              ) : insights.length === 0 ? (
                 <Box sx={{ textAlign: 'center', py: 8 }}>
                   <CheckCircle sx={{ color: 'hsl(var(--primary))', fontSize: 48, mb: 1.5 }} />
                   <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'hsl(var(--foreground))' }}>
-                    All Recommendations Addressed!
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: 'hsl(var(--muted-foreground))' }}>
-                    Ecosystem across all 7 zones is currently in optimal biological equilibrium.
+                    No pending recommendations.
                   </Typography>
                 </Box>
               ) : (
@@ -714,7 +632,8 @@ export default function IntelligencePage() {
                         <Button
                           size="small"
                           variant="text"
-                          onClick={() => handleDismissRecommendation(rec.id, rec.actionTitle || rec.title)}
+                          disabled={busyRecommendation !== null}
+                          onClick={() => resolveRecommendation(rec, 'dismiss')}
                           startIcon={<DeleteOutline fontSize="small" />}
                           sx={{
                             color: 'hsl(var(--muted-foreground))',
@@ -731,7 +650,8 @@ export default function IntelligencePage() {
                         <Button
                           size="small"
                           variant="contained"
-                          onClick={() => handleApplyRecommendation(rec.id, rec.actionTitle || rec.title)}
+                          disabled={busyRecommendation !== null}
+                          onClick={() => resolveRecommendation(rec, 'apply')}
                           startIcon={<Check fontSize="small" sx={{ color: 'hsl(var(--primary-foreground))' }} />}
                           sx={{
                             borderRadius: 1.5,
@@ -744,7 +664,7 @@ export default function IntelligencePage() {
                             '&:hover': { bgcolor: 'hsl(var(--foreground))', color: 'hsl(var(--primary-foreground)) !important' },
                           }}
                         >
-                          Accept & Dispatch
+                          Apply recommendation
                         </Button>
                       </Box>
                     </Box>
@@ -765,11 +685,13 @@ export default function IntelligencePage() {
         }}
       />
 
-      <AutonomyAuditDrawer
-        open={isAuditOpen}
-        onClose={() => setIsAuditOpen(false)}
-        autonomyData={autonomy}
-      />
+      {autonomyQuery.data && (
+        <AutonomyAuditDrawer
+          open={isAuditOpen}
+          onClose={() => setIsAuditOpen(false)}
+          autonomyData={autonomy}
+        />
+      )}
 
       {/* SNACKBAR NOTIFICATIONS */}
       <Snackbar
@@ -778,7 +700,7 @@ export default function IntelligencePage() {
         onClose={() => setToastMsg('')}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert onClose={() => setToastMsg('')} severity="success" sx={{ borderRadius: 1.5, bgcolor: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', fontWeight: 600 }}>
+        <Alert onClose={() => setToastMsg('')} severity={toastMsg.startsWith('Failed') ? 'error' : 'success'} sx={{ borderRadius: 1.5, bgcolor: toastMsg.startsWith('Failed') ? '#B91C1C' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', fontWeight: 600 }}>
           {toastMsg}
         </Alert>
       </Snackbar>

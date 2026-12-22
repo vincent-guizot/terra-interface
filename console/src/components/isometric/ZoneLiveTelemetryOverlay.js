@@ -1,7 +1,6 @@
 import { ZONE_TELEMETRY_NODES } from "../../data/isometric/telemetry-nodes.data.js";
 import React from 'react';
 import { Box, Chip, Tooltip, Typography } from '@mui/material';
-import { masterPlanFacilities } from '../../data/homestead/master-plan.js';
 export { ZONE_TELEMETRY_NODES };
 export function ZoneLiveTelemetryOverlay({
   onSelectZone,
@@ -37,7 +36,7 @@ export function ZoneLiveTelemetryOverlay({
           color: 'hsl(var(--border))',
           display: 'block'
         }}>
-                  Provenance: {node.dataSource} • Click to inspect facility records
+                  {node.dataSource} • Click to inspect facility
                 </Typography>
               </Box>}>
             <Chip label={<Box sx={{

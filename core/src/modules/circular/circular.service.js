@@ -1,5 +1,6 @@
 "use strict";
 
+import { BadRequestException, NotFoundException } from '../../common/errors/http-exceptions.js';
 import { CANONICAL_COMPOST_BATCHES } from "../../constants/circular.constants.js";
 import * as prisma_service_1 from "../../prisma/prisma.service.js";
 import * as inventory_service_1 from "../inventory/inventory.service.js";
@@ -38,190 +39,97 @@ let CircularService = CircularService_1 = class CircularService {
   async getBsfTrays() {
     return this.bsfTrays;
   }
-  async recordBsfFeed(dto) {
-    let tray = this.bsfTrays.find(t => t.trayId === dto.trayId || t.batchCode === dto.batchCode);
-    if (!tray) {
-      tray = {
-        trayId: dto.trayId,
-        batchCode: dto.batchCode,
-        inoculationDate: new Date().toISOString().split('T')[0],
-        dolWeightGrams: 10.0,
-        organicScrapType: dto.organicScrapType,
-        inputFeedKg: dto.feedWeightKg,
-        currentMoisturePercent: dto.moisturePercent || 68,
-        temperatureC: dto.temperatureC || 36.0,
-        status: 'Feeding'
-      };
-      this.bsfTrays.push(tray);
-    } else {
-      tray.inputFeedKg = Math.round((tray.inputFeedKg + dto.feedWeightKg) * 100) / 100;
-      tray.organicScrapType = dto.organicScrapType;
-      if (dto.moisturePercent) tray.currentMoisturePercent = dto.moisturePercent;
-      if (dto.temperatureC) tray.temperatureC = dto.temperatureC;
-    }
-    try {
-      const batch = await this.prisma.batch.findUnique({
-        where: {
-          batchCode: dto.batchCode
-        }
-      });
-      if (batch) {
-        await this.prisma.batchEvent.create({
-          data: {
-            batchId: batch.id,
-            eventType: 'BSF_FEED_INTAKE',
-            data: {
-              trayId: dto.trayId,
-              scrapType: dto.organicScrapType,
-              weightKg: dto.feedWeightKg,
-              moisturePercent: dto.moisturePercent,
-              temperatureC: dto.temperatureC,
-              notes: dto.notes
-            },
-            recordedBy: 'Vincent'
-          }
-        });
-      }
-    } catch (err) {
-      this.logger.warn(`Prisma recordBsfFeed fallback: ${err.message}`);
-    }
-    return {
-      message: `Successfully fed ${dto.feedWeightKg} kg scraps into BSF ${dto.trayId}`,
-      tray
-    };
+  async findCircularBatch(batchCode, detail) {
+    if (typeof batchCode !== 'string' || !batchCode.trim()) throw new BadRequestException('Batch code is required.');
+    const batch = await this.prisma.batch.findUnique({ where: { batchCode }, include: { zone: true, [detail]: true } });
+    if (batch?.domain !== 'CIRCULAR' || !batch[detail]) throw new NotFoundException('Circular batch not found for this action.');
+    return batch;
   }
-  async recordMaggotHarvest(dto) {
-    const yieldKg = dto.prepupaeYieldKg;
-    const frassKg = dto.frassYieldKg;
-    const harvestRecord = this.maggotHarvestService.logDailyHarvest(dto.trayId, yieldKg, frassKg);
-    if (dto.allocatedToPoultryKg !== undefined || dto.allocatedToTilapiaKg !== undefined) {
-      harvestRecord.allocatedToPoultryKg = dto.allocatedToPoultryKg ?? 0;
-      harvestRecord.allocatedToTilapiaKg = dto.allocatedToTilapiaKg ?? 0;
+  async recordBsfFeed(dto = {}) {
+    const { trayId, organicScrapType, feedWeightKg, moisturePercent = 68, temperatureC = 36, notes = '' } = dto;
+    if (!trayId || !organicScrapType || !Number.isFinite(feedWeightKg) || feedWeightKg <= 0 ||
+        !Number.isFinite(moisturePercent) || moisturePercent < 0 || moisturePercent > 100 ||
+        !Number.isFinite(temperatureC) || temperatureC <= 0) {
+      throw new BadRequestException('Provide a tray, substrate, positive feed weight and valid readings.');
     }
-    this.harvestRecords.unshift(harvestRecord);
-    const tray = this.bsfTrays.find(t => t.trayId === dto.trayId || t.batchCode === dto.batchCode);
-    if (tray) {
-      tray.status = 'Harvest Ready';
+    const batch = await this.findCircularBatch(dto.batchCode, 'bsfDetail');
+    const event = await this.prisma.$transaction(async tx => {
+      await tx.bsfBatchDetail.update({ where: { batchId: batch.id }, data: {
+        substrateType: organicScrapType, substrateWeightKg: { increment: feedWeightKg }
+      } });
+      return tx.batchEvent.create({ data: {
+        batchId: batch.id, eventType: 'BSF_FEED_INTAKE',
+        data: { trayId, scrapType: organicScrapType, weightKg: feedWeightKg, moisturePercent, temperatureC, notes }
+      } });
+    });
+    return { message: 'BSF feed intake recorded', event };
+  }
+  async recordMaggotHarvest(dto = {}) {
+    const { trayId, prepupaeYieldKg: yieldKg, frassYieldKg: frassKg, notes = '' } = dto;
+    if (!trayId || !Number.isFinite(yieldKg) || yieldKg <= 0 || !Number.isFinite(frassKg) || frassKg < 0) {
+      throw new BadRequestException('Provide a tray, positive prepupae yield and nonnegative frass yield.');
     }
-    try {
-      await this.inventoryService.recordMovement({
-        sku: 'SKU-BSF-01',
-        type: client_1.StockMovementType.HARVEST_IN,
-        quantityDelta: yieldKg,
-        unit: 'kg',
-        referenceBatchCode: dto.batchCode,
-        stewardName: 'Vincent',
-        notes: `BSF harvest from ${dto.trayId}: ${yieldKg} kg live prepupae (42.4% protein)`
+    const harvestRecord = this.maggotHarvestService.logDailyHarvest(trayId, yieldKg, frassKg);
+    const poultry = dto.allocatedToPoultryKg ?? harvestRecord.allocatedToPoultryKg;
+    const tilapia = dto.allocatedToTilapiaKg ?? harvestRecord.allocatedToTilapiaKg;
+    if (![poultry, tilapia].every(value => Number.isFinite(value) && value >= 0) || poultry + tilapia > yieldKg + 1e-8) {
+      throw new BadRequestException('Feed allocations must not exceed the prepupae yield.');
+    }
+    Object.assign(harvestRecord, { allocatedToPoultryKg: poultry, allocatedToTilapiaKg: tilapia });
+    const batch = await this.findCircularBatch(dto.batchCode, 'bsfDetail');
+    await this.prisma.$transaction(async tx => {
+      const item = await tx.inventoryItem.findFirst({
+        where: { homesteadId: batch.zone.homesteadId, sku: 'SKU-BSF-01', unit: 'kg' }
       });
-    } catch (err) {
-      this.logger.warn(`Auto inventory intake for live prepupae fallback: ${err.message}`);
-    }
-    try {
-      const batch = await this.prisma.batch.findUnique({
-        where: {
-          batchCode: dto.batchCode
-        }
-      });
-      if (batch) {
-        await this.prisma.batchOutput.create({
-          data: {
-            batchId: batch.id,
-            productName: 'Live BSF Prepupae (42% Protein)',
-            quantity: yieldKg,
-            measurementUnit: 'kg',
-            qualityGrade: 'Grade A Live Feed',
-            destination: `Poultry (${harvestRecord.allocatedToPoultryKg}kg) / Tilapia (${harvestRecord.allocatedToTilapiaKg}kg)`,
-            notes: dto.notes || `Frass yield: ${frassKg} kg`
-          }
-        });
-        if (frassKg > 0) {
-          await this.prisma.batchOutput.create({
-            data: {
-              batchId: batch.id,
-              productName: 'Insect Frass Bio-fertilizer',
-              quantity: frassKg,
-              measurementUnit: 'kg',
-              qualityGrade: 'Standard Organic',
-              destination: 'Zone 4 Bokashi Compost Bays',
-              notes: 'Chitin-rich digested frass for microbial inoculation'
-            }
-          });
-        }
-      }
-    } catch (err) {
-      this.logger.warn(`Prisma recordMaggotHarvest fallback: ${err.message}`);
-    }
-    return {
-      message: `Maggot harvest recorded: ${yieldKg} kg prepupae, ${frassKg} kg frass`,
-      harvestRecord,
-      tray
-    };
+      if (!item) throw new BadRequestException('Configure the kg inventory item SKU-BSF-01 for this farm before harvesting.');
+      const output = await tx.batchOutput.create({ data: {
+        batchId: batch.id, productName: item.name, quantity: yieldKg, measurementUnit: 'kg',
+        destination: item.locationId ? 'Feed storage' : undefined, notes
+      } });
+      if (frassKg > 0) await tx.batchOutput.create({ data: {
+        batchId: batch.id, productName: 'Insect Frass Bio-fertilizer', quantity: frassKg, measurementUnit: 'kg'
+      } });
+      await tx.stockMovement.create({ data: {
+        itemId: item.id, batchOutputId: output.id, referenceBatchCode: batch.batchCode,
+        type: 'HARVEST_IN', quantityDelta: yieldKg, unit: 'kg'
+      } });
+      await tx.inventoryItem.update({ where: { id: item.id }, data: { inStock: { increment: yieldKg } } });
+      await tx.batchEvent.create({ data: {
+        batchId: batch.id, eventType: 'BSF_HARVEST', data: harvestRecord
+      } });
+    });
+    return { message: 'Maggot harvest recorded', harvestRecord };
   }
   async getCompostBatches() {
     return this.compostBatches;
   }
-  async recordCompostTurn(dto) {
+  async recordCompostTurn(dto = {}) {
+    const { turnCount, coreTempC, edgeTempC, ambientTempC, moisturePercent, biocharAddedKg = 0, waterAddedLiters = 0, notes = '' } = dto;
+    if (!Number.isSafeInteger(turnCount) || turnCount < 1 || !Number.isFinite(coreTempC) || coreTempC <= 0 ||
+        ![edgeTempC, ambientTempC, biocharAddedKg, waterAddedLiters].every(value => Number.isFinite(value) && value >= 0) ||
+        !Number.isFinite(moisturePercent) || moisturePercent < 0 || moisturePercent > 100) {
+      throw new BadRequestException('Provide a positive turn number, valid temperatures, and moisture from 0 to 100.');
+    }
+    const batch = await this.findCircularBatch(dto.batchCode, 'compostDetail');
     let phase = 'Mesophilic';
-    if (dto.coreTempC >= 55.0 && dto.coreTempC <= 68.0) {
-      phase = 'Thermophilic (Active Pasteurization)';
-    } else if (dto.coreTempC >= 40.0) {
-      phase = 'Cooling';
-    } else if (dto.turnCount >= 4) {
-      phase = 'Curing';
-    }
-    const tempLog = {
-      batchCode: dto.batchCode,
-      dayOfFermentation: dto.turnCount * 3 + 2,
-      coreTempC: dto.coreTempC,
-      edgeTempC: dto.edgeTempC,
-      ambientTempC: dto.ambientTempC,
-      microbialPhase: phase
-    };
-    this.tempLogs.unshift(tempLog);
-    const batch = this.compostBatches.find(b => b.batchCode === dto.batchCode || b.bayNumber === dto.bayNumber);
-    if (batch) {
-      batch.temperatureC = dto.coreTempC;
-      batch.edgeTempC = dto.edgeTempC;
-      batch.moisturePercent = dto.moisturePercent;
-      batch.turnCount = dto.turnCount;
-      batch.maturityStage = `${phase} (Turn #${dto.turnCount})`;
-      if (dto.biocharAddedKg) {
-        batch.biocharPercent = Math.min(20, Math.round((batch.biocharPercent + dto.biocharAddedKg / 10) * 10) / 10);
-      }
-      batch.maturityIndex = Math.min(100, Math.round(batch.maturityIndex + 5));
-    }
-    try {
-      const dbBatch = await this.prisma.batch.findUnique({
-        where: {
-          batchCode: dto.batchCode
-        }
+    if (coreTempC >= 55 && coreTempC <= 68) phase = 'Thermophilic (Active Pasteurization)';
+    else if (coreTempC >= 40) phase = 'Cooling';
+    else if (turnCount >= 4) phase = 'Curing';
+    const readings = { bayNumber: batch.compostDetail.bayNumber, coreTempC, edgeTempC, ambientTempC, turnCount,
+      moisturePercent, phase, biocharAddedKg, waterAddedLiters, notes };
+    await this.prisma.$transaction(async tx => {
+      const updated = await tx.compostBatchDetail.updateMany({
+        where: { batchId: batch.id, turnCount: { lt: turnCount } },
+        data: { turnCount }
       });
-      if (dbBatch) {
-        await this.prisma.batchEvent.create({
-          data: {
-            batchId: dbBatch.id,
-            eventType: 'COMPOST_TURN',
-            data: {
-              bayNumber: dto.bayNumber,
-              coreTempC: dto.coreTempC,
-              edgeTempC: dto.edgeTempC,
-              turnCount: dto.turnCount,
-              moisturePercent: dto.moisturePercent,
-              phase,
-              biocharAddedKg: dto.biocharAddedKg
-            },
-            recordedBy: 'Vincent'
-          }
-        });
-      }
-    } catch (err) {
-      this.logger.warn(`Prisma recordCompostTurn fallback: ${err.message}`);
-    }
-    return {
-      message: `Compost turn #${dto.turnCount} recorded in ${dto.bayNumber}. Phase: ${phase} (${dto.coreTempC}°C)`,
-      tempLog,
-      batchStatus: batch
-    };
+      if (!updated.count) throw new BadRequestException('Turn number must exceed the last recorded turn.');
+      await tx.compostBatchDetail.updateMany({
+        where: { batchId: batch.id, OR: [{ peakTempC: null }, { peakTempC: { lt: coreTempC } }] },
+        data: { peakTempC: coreTempC }
+      });
+      await tx.batchEvent.create({ data: { batchId: batch.id, eventType: 'COMPOST_TURN', data: readings } });
+    });
+    return { message: 'Compost turn recorded', tempLog: { ...readings, microbialPhase: phase }, batchStatus: { turnCount } };
   }
   async recordCompostHarvest(dto) {
     const batch = this.compostBatches.find(b => b.batchCode === dto.batchCode || b.bayNumber === dto.bayNumber);

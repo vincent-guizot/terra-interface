@@ -3,9 +3,9 @@ import * as service from './notifications.service.js';
 import { sendSuccess } from '../../utils/response.js';
 
 const router = Router();
-const wrap = (fn, message) => (req, res, next) => {
+const wrap = (fn, message) => async (req, res, next) => {
   try {
-    return sendSuccess(res, fn(req), message);
+    return sendSuccess(res, await fn(req), message);
   } catch (err) {
     return next(err);
   }

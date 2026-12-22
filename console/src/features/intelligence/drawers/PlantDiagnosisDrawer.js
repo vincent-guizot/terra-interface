@@ -34,6 +34,7 @@ export default function PlantDiagnosisDrawer({ open, onClose, onDiagnosisComplet
   const handleDiagnose = async () => {
     setLoading(true);
     setError('');
+    setResult(null);
     try {
       const res = await IntelligenceService.diagnosePlant(leafZone, chlorosisType, cropType);
       setResult(res);
