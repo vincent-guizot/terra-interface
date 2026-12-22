@@ -14,7 +14,7 @@ export default function AssetImage({ src, alt = '', fallback = '🌿', className
         role="img"
         aria-label={alt}
         className={cn(
-          'flex select-none items-center justify-center bg-gradient-to-br from-[#EAF6E3] to-[#D3EDC2] text-2xl',
+          'flex select-none items-center justify-center bg-gradient-to-br from-secondary to-secondary text-2xl',
           className
         )}
       >

@@ -28,7 +28,7 @@ export function useDashboard(section) {
     },
     refetchInterval: section === 'activities' ? 60_000 : false,
   });
-  return { data: query.data, isLoading: query.isLoading, error: query.error, refetch: query.refetch };
+  return { data: query.data, isLoading: query.isLoading, isSuccess: query.isSuccess, error: query.error, refetch: query.refetch };
 }
 
 export function useAddTask() {
@@ -88,6 +88,8 @@ export function useNotifications() {
     items: query.data?.items ?? [],
     unreadCount: query.data?.unreadCount ?? 0,
     isError: query.isError,
+    mutationError: markRead.error || markAllRead.error,
+    saving: markRead.isPending || markAllRead.isPending,
     markRead: markRead.mutate,
     markAllRead: markAllRead.mutate,
   };

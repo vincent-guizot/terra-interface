@@ -7,7 +7,7 @@ import { cn } from '../../lib/utils.js';
 export default function MainLayout({ children, className = '' }) {
   return (
     <TiaProvider>
-      <div className="min-h-screen flex flex-col bg-[#FAF9F5] text-[#14281D]">
+      <div className="min-h-screen flex flex-col bg-background text-foreground">
         {/* Horizontal Top Navigation */}
         <TopNavBar />
 
@@ -20,11 +20,11 @@ export default function MainLayout({ children, className = '' }) {
         <TiaAssistant />
 
         {/* Footer - Full Width */}
-        <footer className="border-t border-[rgba(27,67,50,0.08)] bg-white/60 py-4 mt-auto">
-          <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col sm:flex-row items-center justify-between text-xs text-[#748B7D] gap-2">
+        <footer className="border-t border-border bg-background py-4 mt-auto">
+          <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col sm:flex-row items-center justify-between text-xs text-muted-foreground gap-2">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span className="font-semibold text-[#14281D]">TERRA INTERFACE</span>
+              <span className="w-2 h-2 rounded-full bg-primary"></span>
+              <span className="font-semibold text-foreground">TERRA INTERFACE</span>
               <span>— Personal Self-Sustaining Home Operating System</span>
             </div>
             <div className="flex items-center gap-4">

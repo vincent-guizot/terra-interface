@@ -20,30 +20,30 @@ export default function BarChart({ labels = [], values = [], unit = '', classNam
     <svg viewBox={`0 0 ${W} ${H}`} className={className} role="img" aria-label={`Grafik produksi (${unit})`}>
       <defs>
         <linearGradient id="bc-g" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#B7E78A" />
-          <stop offset="100%" stopColor="#D9F2BC" />
+          <stop offset="0%" stopColor="hsl(var(--secondary))" />
+          <stop offset="100%" stopColor="hsl(var(--secondary))" />
         </linearGradient>
         <linearGradient id="bc-gl" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#8BD450" />
-          <stop offset="100%" stopColor="#C4EA9C" />
+          <stop offset="0%" stopColor="hsl(var(--primary))" />
+          <stop offset="100%" stopColor="hsl(var(--secondary))" />
         </linearGradient>
       </defs>
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#E4E9E0" strokeWidth="1" />
-          <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="12" fill="#486253">{t}</text>
+          <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="hsl(var(--border))" strokeWidth="1" />
+          <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="12" fill="hsl(var(--muted-foreground))">{t}</text>
         </g>
       ))}
       {values.map((v, i) => (
         <g key={labels[i]}>
           <rect x={x(i) - bw / 2} y={y(v)} width={bw} height={pad.t + ih - y(v)} rx="8" fill={i === last ? 'url(#bc-gl)' : 'url(#bc-g)'} />
-          <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="12.5" fill="#2B3A30">{labels[i]}</text>
+          <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="12.5" fill="hsl(var(--foreground))">{labels[i]}</text>
         </g>
       ))}
       <g>
-        <circle cx={x(last)} cy={y(values[last])} r="5" fill="#34B03A" stroke="#fff" strokeWidth="2" />
-        <rect x={x(last) - 40} y={y(values[last]) - 34} width="80" height="24" rx="6" fill="#2E8F1D" />
-        <text x={x(last)} y={y(values[last]) - 18} textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff">{values[last]} {unit}</text>
+        <circle cx={x(last)} cy={y(values[last])} r="5" fill="hsl(var(--primary))" stroke="hsl(var(--card))" strokeWidth="2" />
+        <rect x={x(last) - 40} y={y(values[last]) - 34} width="80" height="24" rx="6" fill="hsl(var(--primary))" />
+        <text x={x(last)} y={y(values[last]) - 18} textAnchor="middle" fontSize="13" fontWeight="700" fill="hsl(var(--card))">{values[last]} {unit}</text>
       </g>
     </svg>
   );

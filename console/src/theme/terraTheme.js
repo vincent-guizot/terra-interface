@@ -4,21 +4,22 @@ export const terraTheme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#1B4332',      // Forest Green
-      light: '#2D6A4F',
-      dark: '#0F291E',
-      contrastText: '#FFFFFF',
+      main: '#306D29',      // Leaf Green
+      light: '#306D29',
+      dark: '#0D530E',
+      contrastText: '#FBF5DD',
     },
     secondary: {
-      main: '#10B981',    // Emerald Green
-      light: '#34D399',
-      dark: '#059669',
-      contrastText: '#FFFFFF',
+      main: '#E7E1B1',    // Sand
+      light: '#FBF5DD',
+      dark: '#E7E1B1',
+      contrastText: '#0D530E',
     },
     success: {
-      main: '#65A30D',    // Nature Lime / Leaf Green
-      light: '#84CC16',
-      dark: '#4D7C0F',
+      main: '#306D29',    // Leaf Green
+      light: '#306D29',
+      dark: '#0D530E',
+      contrastText: '#FBF5DD',
     },
     warning: {
       main: '#F59E0B',    // Solar Amber
@@ -31,60 +32,60 @@ export const terraTheme = createTheme({
       dark: '#0369A1',
     },
     background: {
-      default: '#FAF9F5', // Warm White
+      default: '#FFFFFF',
       paper: '#FFFFFF',
     },
     text: {
-      primary: '#14281D',
-      secondary: '#486253',
+      primary: '#0D530E',
+      secondary: '#306D29',
     },
-    divider: 'rgba(27, 67, 50, 0.08)',
+    divider: 'rgba(13, 83, 14, 0.08)',
   },
   typography: {
     fontFamily: "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif",
     h1: {
       fontWeight: 700,
       letterSpacing: '-0.02em',
-      color: '#14281D',
+      color: '#0D530E',
     },
     h2: {
       fontWeight: 700,
       letterSpacing: '-0.02em',
-      color: '#14281D',
+      color: '#0D530E',
     },
     h3: {
       fontWeight: 700,
       letterSpacing: '-0.015em',
-      color: '#14281D',
+      color: '#0D530E',
     },
     h4: {
       fontWeight: 700,
       letterSpacing: '-0.01em',
-      color: '#14281D',
+      color: '#0D530E',
     },
     h5: {
       fontWeight: 600,
       letterSpacing: '-0.01em',
-      color: '#14281D',
+      color: '#0D530E',
     },
     h6: {
       fontWeight: 600,
-      color: '#14281D',
+      color: '#0D530E',
     },
     subtitle1: {
-      color: '#486253',
+      color: '#306D29',
       fontWeight: 500,
     },
     subtitle2: {
-      color: '#748B7D',
+      color: '#306D29',
       fontWeight: 500,
     },
     body1: {
-      color: '#14281D',
+      color: '#0D530E',
       lineHeight: 1.6,
     },
     body2: {
-      color: '#486253',
+      color: '#306D29',
       lineHeight: 1.5,
     },
     button: {
@@ -97,6 +98,17 @@ export const terraTheme = createTheme({
     borderRadius: 8,
   },
   components: {
+    MuiTooltip: {
+      styleOverrides: {
+        tooltip: {
+          backgroundColor: '#0D530E',
+          color: '#FBF5DD',
+        },
+        arrow: {
+          color: '#0D530E',
+        },
+      },
+    },
     MuiButton: {
       styleOverrides: {
         root: {
@@ -104,14 +116,14 @@ export const terraTheme = createTheme({
           padding: '8px 20px',
           boxShadow: 'none',
           '&:hover': {
-            boxShadow: '0 4px 14px rgba(27, 67, 50, 0.12)',
+            boxShadow: '0 4px 14px rgba(13, 83, 14, 0.12)',
           },
         },
         containedPrimary: {
-          background: '#144E36',
-          color: '#FFFFFF',
+          background: '#306D29',
+          color: '#FBF5DD',
           '&:hover': {
-            background: '#0F291E',
+            background: '#0D530E',
           },
         },
       },
@@ -121,8 +133,8 @@ export const terraTheme = createTheme({
         root: {
           backgroundImage: 'none',
           borderRadius: 8,
-          border: '1px solid rgba(27, 67, 50, 0.1)',
-          boxShadow: '0 4px 12px rgba(27, 67, 50, 0.05)',
+          border: '1px solid rgba(13, 83, 14, 0.1)',
+          boxShadow: '0 4px 12px rgba(13, 83, 14, 0.05)',
         },
       },
     },
@@ -130,8 +142,8 @@ export const terraTheme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 8,
-          border: '1px solid rgba(27, 67, 50, 0.1)',
-          boxShadow: '0 4px 12px rgba(27, 67, 50, 0.05)',
+          border: '1px solid rgba(13, 83, 14, 0.1)',
+          boxShadow: '0 4px 12px rgba(13, 83, 14, 0.05)',
         },
       },
     },

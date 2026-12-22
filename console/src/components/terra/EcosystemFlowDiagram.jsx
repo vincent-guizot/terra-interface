@@ -9,7 +9,7 @@ const POS = {
   energy: [285, 10], cultivation: [285, 372],
   home: [550, 50], water: [550, 170], aquaculture: [550, 290],
 };
-const COLORS = { amber: '#F5B301', orange: '#E08A1E', brown: '#A8531A', tan: '#C9A77A', green: '#4CAF2A', blue: '#1C8FE8' };
+const COLORS = { amber: '#F5B301', orange: '#E08A1E', brown: '#A8531A', tan: '#C9A77A', green: 'hsl(var(--primary))', blue: '#1C8FE8' };
 
 // [path, colour, doubleArrow?]
 const ARROWS = [
@@ -39,11 +39,11 @@ export default function EcosystemFlowDiagram({ className }) {
           </marker>
         ))}
         <radialGradient id="ef-center" cx="50%" cy="45%" r="60%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#E4F4DA" />
+          <stop offset="0%" stopColor="hsl(var(--card))" />
+          <stop offset="100%" stopColor="hsl(var(--secondary))" />
         </radialGradient>
         <filter id="ef-shadow" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="4" stdDeviation="5" floodColor="#1F5A14" floodOpacity="0.14" />
+          <feDropShadow dx="0" dy="4" stdDeviation="5" floodColor="hsl(var(--foreground))" floodOpacity="0.14" />
         </filter>
       </defs>
 
@@ -61,19 +61,19 @@ export default function EcosystemFlowDiagram({ className }) {
         />
       ))}
 
-      <circle cx="390" cy="225" r="84" fill="url(#ef-center)" stroke="#8AD36A" strokeWidth="3" filter="url(#ef-shadow)" />
+      <circle cx="390" cy="225" r="84" fill="url(#ef-center)" stroke="hsl(var(--primary))" strokeWidth="3" filter="url(#ef-shadow)" />
       <text x="390" y="212" textAnchor="middle" fontSize="40">🏡</text>
-      <text x="390" y="246" textAnchor="middle" fontSize="16" fontWeight="800" fill="#14281D">Vincent's Farm</text>
-      <text x="390" y="266" textAnchor="middle" fontSize="13" fontWeight="600" fill="#486253">Ecosystem</text>
+      <text x="390" y="246" textAnchor="middle" fontSize="16" fontWeight="800" fill="hsl(var(--foreground))">Vincent's Farm</text>
+      <text x="390" y="266" textAnchor="middle" fontSize="13" fontWeight="600" fill="hsl(var(--muted-foreground))">Ecosystem</text>
 
       {nodes.map((n) => {
         const [x, y] = POS[n.id] || [0, 0];
         return (
           <g key={n.id} transform={`translate(${x} ${y})`} filter="url(#ef-shadow)">
-            <rect width={NODE_W} height={NODE_H} rx="16" fill="#FFFFFF" stroke="#E3EBDD" />
+            <rect width={NODE_W} height={NODE_H} rx="16" fill="hsl(var(--card))" stroke="hsl(var(--border))" />
             <text x="16" y="38" fontSize="28">{EMOJI[n.id]}</text>
-            <text x="58" y="26" fontSize="15" fontWeight="800" fill="#14281D">{n.label}</text>
-            <text x="58" y="44" fontSize="12" fontWeight="600" fill="#486253">{n.sub}</text>
+            <text x="58" y="26" fontSize="15" fontWeight="800" fill="hsl(var(--foreground))">{n.label}</text>
+            <text x="58" y="44" fontSize="12" fontWeight="600" fill="hsl(var(--muted-foreground))">{n.sub}</text>
           </g>
         );
       })}

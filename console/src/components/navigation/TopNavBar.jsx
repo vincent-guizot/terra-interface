@@ -1,3 +1,4 @@
+import NotificationBell from './NotificationBell.jsx';
 import React, { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -12,7 +13,6 @@ import {
   Sun,
   Zap,
   Search,
-  Bell,
   User,
   Menu,
   X,
@@ -100,29 +100,29 @@ export default function TopNavBar() {
   const isManagementActive = location.pathname.startsWith('/management') || location.pathname.startsWith('/operations');
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[rgba(27,67,50,0.08)] bg-[#FAF9F5]/90 backdrop-blur-md">
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 h-18 flex items-center justify-between">
+    <header className="sticky top-0 z-40 w-full border-b border-[hsl(var(--foreground)/0.08)] bg-background/90 backdrop-blur-md">
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 h-18 flex items-center justify-between gap-4">
         {/* Brand / Logo */}
         <div
           onClick={() => navigate(PATHS.HOME)}
-          className="flex items-center gap-3 cursor-pointer group select-none"
+          className="flex shrink-0 items-center gap-3 cursor-pointer group select-none"
         >
-          <div className="w-10 h-10 rounded-md bg-gradient-to-br from-[#1B4332] to-[#059669] flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105">
-            <Sprout className="w-5 h-5 text-emerald-300" />
+          <div className="w-10 h-10 rounded-md bg-gradient-to-br from-primary to-foreground flex items-center justify-center text-primary-foreground shadow-sm transition-transform group-hover:scale-105">
+            <Sprout className="w-5 h-5 text-primary-foreground" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-extrabold text-base tracking-tight text-[#14281D]">TERRA</span>
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
+              <span className="font-extrabold text-base tracking-tight text-foreground">TERRA</span>
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-secondary text-foreground">
                 HOME OS
               </span>
             </div>
-            <p className="text-[11px] font-medium text-[#486253]">Vincent's Farm • 300 m² (ID)</p>
+            <p className="hidden sm:block text-[11px] font-medium text-muted-foreground">Vincent's Farm • 300 m² (ID)</p>
           </div>
         </div>
 
         {/* Central Horizontal Navigation (7 items) */}
-        <nav className="hidden md:flex items-center gap-1 bg-[#EDF4EE]/80 p-1.5 rounded-md border border-[rgba(27,67,50,0.08)] shadow-sm">
+        <nav aria-label="Main navigation" className="hidden min-w-0 flex-1 xl:flex items-center justify-between gap-1 bg-card p-1.5 rounded-md border border-[hsl(var(--foreground)/0.08)] shadow-sm">
           {navLinks.map((item) => {
             const Icon = item.icon;
             const isActive = item.path === PATHS.HOME
@@ -137,14 +137,14 @@ export default function TopNavBar() {
                   const active = item.path === PATHS.HOME
                     ? (location.pathname === '/' || location.pathname === '/overview')
                     : isMatch;
-                  return `flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                  return `flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-semibold transition-all ${
                     active
-                      ? 'bg-white text-[#1B4332] shadow-sm border border-[rgba(27,67,50,0.08)]'
-                      : 'text-[#486253] hover:text-[#1B4332] hover:bg-white/50'
+                      ? 'bg-primary text-primary-foreground shadow-sm border border-primary'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-card/50'
                   }`;
                 }}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-emerald-600' : 'text-[#6A8774]'}`} />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`} />
                 <span>{item.name}</span>
               </NavLink>
             );
@@ -155,21 +155,21 @@ export default function TopNavBar() {
             <div className="flex items-center">
               <NavLink
                 to={PATHS.MANAGEMENT.ROOT}
-                className={`flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-l-md text-xs font-semibold transition-all ${
+                className={`flex items-center gap-1.5 pl-2 pr-1.5 py-1.5 rounded-l-md text-xs font-semibold transition-all ${
                   isManagementActive
-                    ? 'bg-white text-[#1B4332] shadow-sm border-l border-y border-[rgba(27,67,50,0.08)]'
-                    : 'text-[#486253] hover:text-[#1B4332] hover:bg-white/50'
+                    ? 'bg-primary text-primary-foreground shadow-sm border-l border-y border-primary'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-card/50'
                 }`}
               >
-                <SlidersHorizontal className={`w-3.5 h-3.5 ${isManagementActive ? 'text-emerald-600' : 'text-[#6A8774]'}`} />
+                <SlidersHorizontal className={`w-3.5 h-3.5 ${isManagementActive ? 'text-primary-foreground' : 'text-muted-foreground'}`} />
                 <span>Management</span>
               </NavLink>
               <DropdownMenuTrigger asChild>
                 <button
                   className={`p-1.5 rounded-r-md text-xs font-semibold transition-all ${
                     isManagementActive
-                      ? 'bg-white text-emerald-600 shadow-sm border-r border-y border-[rgba(27,67,50,0.08)]'
-                      : 'text-[#486253] hover:text-[#1B4332] hover:bg-white/50'
+                      ? 'bg-primary text-primary-foreground shadow-sm border-r border-y border-primary'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-card/50'
                   }`}
                   aria-label="Management Submenu"
                 >
@@ -179,11 +179,11 @@ export default function TopNavBar() {
             </div>
 
             <DropdownMenuContent align="end" className="w-72 p-2 rounded-md">
-              <DropdownMenuLabel className="flex items-center justify-between text-xs font-bold text-[#14281D]">
+              <DropdownMenuLabel className="flex items-center justify-between text-xs font-bold text-foreground">
                 <span>Management Modules</span>
                 <Badge variant="secondary" className="text-[10px] rounded-md">7 Domains</Badge>
               </DropdownMenuLabel>
-              <p className="px-3 pb-2 text-[11px] text-[#486253]">
+              <p className="px-3 pb-2 text-[11px] text-muted-foreground">
                 Contextual operations embedded within each module.
               </p>
               <DropdownMenuSeparator />
@@ -193,14 +193,14 @@ export default function TopNavBar() {
                   <DropdownMenuItem
                     key={sub.name}
                     onClick={() => navigate(sub.path)}
-                    className="flex items-start gap-2.5 p-2 rounded-md cursor-pointer hover:bg-[#EDF4EE]"
+                    className="flex items-start gap-2.5 p-2 rounded-md cursor-pointer hover:bg-secondary"
                   >
-                    <div className="p-1.5 rounded-md bg-[#EDF4EE] text-emerald-700 mt-0.5">
+                    <div className="p-1.5 rounded-md bg-secondary text-foreground mt-0.5">
                       <SubIcon className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-[#14281D]">{sub.name}</p>
-                      <p className="text-[11px] text-[#486253]">{sub.desc}</p>
+                      <p className="text-xs font-bold text-foreground">{sub.name}</p>
+                      <p className="text-[11px] text-muted-foreground">{sub.desc}</p>
                     </div>
                   </DropdownMenuItem>
                 );
@@ -208,7 +208,7 @@ export default function TopNavBar() {
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => navigate(PATHS.MANAGEMENT.ROOT)}
-                className="justify-center font-bold text-xs text-emerald-700 py-2 hover:bg-emerald-50 rounded-md"
+                className="justify-center font-bold text-xs text-foreground py-2 hover:bg-secondary rounded-md"
               >
                 Open All Management Modules →
               </DropdownMenuItem>
@@ -217,15 +217,15 @@ export default function TopNavBar() {
         </nav>
 
         {/* Right Accessories (Weather, Power, Profile) */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {/* Weather & Power */}
-          <div className="hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-md bg-white border border-[rgba(27,67,50,0.08)] shadow-sm text-xs font-semibold text-[#1B4332]">
+          <div className="hidden 2xl:flex items-center gap-3 px-3 py-1.5 rounded-md bg-card border border-[hsl(var(--foreground)/0.08)] shadow-sm text-xs font-semibold text-foreground">
             <div className="flex items-center gap-1.5 text-amber-600">
               <Sun className="w-4 h-4" />
               <span>28°C</span>
             </div>
             <div className="w-px h-3.5 bg-gray-200" />
-            <div className="flex items-center gap-1.5 text-emerald-600">
+            <div className="flex items-center gap-1.5 text-primary">
               <Zap className="w-4 h-4" />
               <span>4.8 kW</span>
             </div>
@@ -236,7 +236,7 @@ export default function TopNavBar() {
             variant="outline"
             size="icon"
             onClick={() => navigate(PATHS.MAP)}
-            className="rounded-md border-[rgba(27,67,50,0.1)] text-[#486253] hover:text-[#1B4332]"
+            className="hidden sm:inline-flex rounded-md border-[hsl(var(--foreground)/0.1)] text-muted-foreground hover:text-foreground"
             title="Search Facilities & Batches"
           >
             <Search className="w-4 h-4" />
@@ -245,39 +245,32 @@ export default function TopNavBar() {
           {/* Ask Tia AI Button */}
           <button
             onClick={() => openTia()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#144E36] text-white text-xs font-bold shadow-sm hover:bg-[#0F3827] transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-bold shadow-sm hover:bg-foreground transition-all cursor-pointer"
             title="Ask Tia (Terra Interface AI)"
           >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
+            <Sparkles className="w-3.5 h-3.5 text-primary-foreground" />
             <span className="hidden sm:inline">Ask Tia</span>
           </button>
 
-          {/* Notifications */}
-          <Button
-            variant="outline"
-            size="icon"
-            className="relative rounded-md border-[rgba(27,67,50,0.1)] text-[#486253] hover:text-[#1B4332]"
-            title="Operational Notifications"
-          >
-            <Bell className="w-4 h-4" />
-            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>
-          </Button>
+          <NotificationBell />
 
           {/* User Profile */}
-          <div className="flex items-center gap-2 pl-1 cursor-pointer">
-            <div className="w-9 h-9 rounded-md bg-[#1B4332] text-white flex items-center justify-center font-bold text-xs shadow-sm">
+          <div className="hidden sm:flex items-center gap-2 pl-1 cursor-pointer">
+            <div className="w-9 h-9 rounded-md bg-foreground text-primary-foreground flex items-center justify-center font-bold text-xs shadow-sm">
               V
             </div>
-            <div className="hidden xl:block text-left">
-              <p className="text-xs font-bold text-[#14281D] leading-tight">Vincent</p>
-              <p className="text-[10px] text-[#486253]">Owner</p>
+            <div className="hidden 2xl:block text-left">
+              <p className="text-xs font-bold text-foreground leading-tight">Vincent</p>
+              <p className="text-[10px] text-muted-foreground">Owner</p>
             </div>
           </div>
 
           {/* Mobile menu trigger */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-md text-[#1B4332] hover:bg-gray-100"
+            className="xl:hidden p-2 rounded-md text-foreground hover:bg-secondary"
+            aria-label={mobileMenuOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -286,28 +279,28 @@ export default function TopNavBar() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-gray-200 bg-[#FAF9F5] p-4 space-y-2">
+        <div className="xl:hidden border-t border-border bg-background p-4 space-y-2">
           {navLinks.map((item) => (
             <NavLink
               key={item.name}
               to={item.path}
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2 p-2.5 rounded-xl text-sm font-semibold text-[#14281D] hover:bg-emerald-50"
+              className="flex items-center gap-2 p-2.5 rounded-xl text-sm font-semibold text-foreground hover:bg-secondary"
             >
-              <item.icon className="w-4 h-4 text-emerald-600" />
+              <item.icon className="w-4 h-4 text-primary" />
               <span>{item.name}</span>
             </NavLink>
           ))}
           <div className="pt-2 border-t border-gray-200">
-            <p className="text-xs font-bold text-[#486253] uppercase px-2 mb-1">Management</p>
+            <p className="text-xs font-bold text-muted-foreground uppercase px-2 mb-1">Management</p>
             {managementSubmodules.map((sub) => (
               <NavLink
                 key={sub.name}
                 to={sub.path}
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 p-2 rounded-xl text-xs font-medium text-[#14281D] hover:bg-emerald-50"
+                className="flex items-center gap-2 p-2 rounded-xl text-xs font-medium text-foreground hover:bg-secondary"
               >
-                <sub.icon className="w-3.5 h-3.5 text-emerald-600" />
+                <sub.icon className="w-3.5 h-3.5 text-primary" />
                 <span>{sub.name}</span>
               </NavLink>
             ))}

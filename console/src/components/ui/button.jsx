@@ -4,26 +4,26 @@ import { cva } from 'class-variance-authority';
 import { cn } from '../../lib/utils.js';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         default:
-          'bg-[#144E36] text-white shadow-sm hover:bg-[#0F291E] active:scale-[0.98]',
+          'bg-primary text-primary-foreground shadow-sm hover:bg-foreground active:scale-[0.98]',
         destructive:
-          'bg-red-600 text-white shadow-sm hover:bg-red-700 active:scale-[0.98]',
+          'bg-red-600 text-primary-foreground shadow-sm hover:bg-red-700 active:scale-[0.98]',
         outline:
-          'border border-[rgba(27,67,50,0.15)] bg-white text-[#1B4332] hover:bg-[#EDF4EE] hover:text-[#0F291E]',
+          'border border-[hsl(var(--foreground)/0.15)] bg-card text-foreground hover:bg-secondary hover:text-foreground',
         secondary:
-          'bg-[#EDF4EE] text-[#1B4332] hover:bg-[#D8F3DC]',
+          'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost:
-          'text-[#2D6A4F] hover:bg-[#EDF4EE] hover:text-[#1B4332]',
+          'text-primary hover:bg-secondary hover:text-foreground',
         link:
-          'text-[#10B981] underline-offset-4 hover:underline',
+          'text-primary underline-offset-4 hover:underline',
         emerald:
-          'bg-[#10B981] text-white shadow-sm hover:bg-[#059669] active:scale-[0.98]',
+          'bg-primary text-primary-foreground shadow-sm hover:bg-foreground active:scale-[0.98]',
         nature:
-          'bg-[#144E36] text-white shadow-sm hover:bg-[#0F291E]',
+          'bg-primary text-primary-foreground shadow-sm hover:bg-foreground',
       },
       size: {
         default: 'h-10 px-4 py-2',

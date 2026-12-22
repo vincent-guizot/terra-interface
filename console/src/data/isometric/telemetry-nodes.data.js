@@ -3,7 +3,7 @@ export const ZONE_TELEMETRY_NODES = [{
   name: 'Gudang & Utilitas',
   code: 'FAC-GUD-01',
   telemetry: '2 Lvls • 420W Base',
-  dataSource: 'LIVE',
+  dataSource: 'DEMO',
   color: '#4B5563',
   left: '68%',
   top: '28%'
@@ -12,7 +12,7 @@ export const ZONE_TELEMETRY_NODES = [{
   name: 'Mushroom House',
   code: 'FAC-MSH-01',
   telemetry: '24.2°C • 88% RH',
-  dataSource: 'LIVE',
+  dataSource: 'DEMO',
   color: '#10B981',
   left: '76%',
   top: '36%'
@@ -21,7 +21,7 @@ export const ZONE_TELEMETRY_NODES = [{
   name: 'Chicken Coop',
   code: 'FAC-CHK-01',
   telemetry: '21 Eggs/d • 54 Birds',
-  dataSource: 'MANUAL',
+  dataSource: 'DEMO',
   color: '#F59E0B',
   left: '64%',
   top: '52%'
@@ -30,7 +30,7 @@ export const ZONE_TELEMETRY_NODES = [{
   name: 'Goat Barn',
   code: 'FAC-GT-01',
   telemetry: '4 Head • Boer Cross',
-  dataSource: 'MANUAL',
+  dataSource: 'DEMO',
   color: '#D97706',
   left: '46%',
   top: '22%'
@@ -39,7 +39,7 @@ export const ZONE_TELEMETRY_NODES = [{
   name: 'Sheep Barn',
   code: 'FAC-SHP-01',
   telemetry: '4 Head • Garut Sheep',
-  dataSource: 'MANUAL',
+  dataSource: 'DEMO',
   color: '#B45309',
   left: '32%',
   top: '26%'
@@ -48,7 +48,7 @@ export const ZONE_TELEMETRY_NODES = [{
   name: 'BSF / Maggot House',
   code: 'FAC-BSF-01',
   telemetry: '2.4 kg Prepupae • 36°C',
-  dataSource: 'MANUAL',
+  dataSource: 'DEMO',
   color: '#059669',
   left: '74%',
   top: '58%'
@@ -57,7 +57,7 @@ export const ZONE_TELEMETRY_NODES = [{
   name: 'Hydroponic / Vertical Garden',
   code: 'FAC-HYD-01',
   telemetry: '1.6 EC • 6.2 pH',
-  dataSource: 'LIVE',
+  dataSource: 'DEMO',
   color: '#10B981',
   left: '26%',
   top: '44%'
@@ -66,7 +66,7 @@ export const ZONE_TELEMETRY_NODES = [{
   name: 'Carport Rooftop Greenhouse',
   code: 'FAC-CRG-01',
   telemetry: '27.4°C • 48 Trays',
-  dataSource: 'LIVE',
+  dataSource: 'DEMO',
   color: '#0284C7',
   left: '38%',
   top: '72%'
@@ -75,7 +75,7 @@ export const ZONE_TELEMETRY_NODES = [{
   name: 'TOGA Garden',
   code: 'FAC-TOG-01',
   telemetry: '36% Moist • 9.4% OM',
-  dataSource: 'MANUAL',
+  dataSource: 'DEMO',
   color: '#65A30D',
   left: '58%',
   top: '74%'
@@ -84,7 +84,7 @@ export const ZONE_TELEMETRY_NODES = [{
   name: 'Perimeter Fruit Trees',
   code: 'FAC-PFT-01',
   telemetry: '8 Papaya • 4 Bananas',
-  dataSource: 'MANUAL',
+  dataSource: 'DEMO',
   color: '#4D7C0F',
   left: '14%',
   top: '48%'

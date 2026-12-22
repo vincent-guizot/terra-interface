@@ -146,26 +146,26 @@ export default function TiaChatDialog() {
           p: 1.2,
           px: 2,
           borderRadius: 1.5,
-          bgcolor: '#144E36',
-          color: '#FFFFFF',
+          bgcolor: 'hsl(var(--primary))',
+          color: 'hsl(var(--primary-foreground))',
           display: 'flex',
           alignItems: 'center',
           gap: 1.5,
           cursor: 'pointer',
-          boxShadow: '0 8px 24px rgba(20,78,54,0.3)',
+          boxShadow: '0 8px 24px hsl(var(--primary)/0.3)',
           transition: 'all 0.2s ease',
           '&:hover': {
-            bgcolor: '#0F3827',
+            bgcolor: 'hsl(var(--foreground))',
             transform: 'translateY(-2px)',
           },
         }}
       >
         <TiaCharacterAvatar size="xs" mood={mood} />
         <Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#FFFFFF', fontSize: '0.84rem' }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--primary-foreground))', fontSize: '0.84rem' }}>
             Tia AI • Vincent's Farm
           </Typography>
-          <Typography variant="caption" sx={{ color: '#A7F3D0', fontSize: '0.7rem' }}>
+          <Typography variant="caption" sx={{ color: 'hsl(var(--secondary))', fontSize: '0.7rem' }}>
             Klik untuk membuka percakapan
           </Typography>
         </Box>
@@ -186,9 +186,9 @@ export default function TiaChatDialog() {
         height: { xs: 'calc(100vh - 100px)', sm: 560 },
         maxHeight: '85vh',
         borderRadius: 1.5,
-        bgcolor: '#FFFFFF',
-        border: '1px solid rgba(27,67,50,0.15)',
-        boxShadow: '0 16px 40px -8px rgba(20, 78, 54, 0.28)',
+        bgcolor: 'hsl(var(--card))',
+        border: '1px solid hsl(var(--foreground)/0.15)',
+        boxShadow: '0 16px 40px -8px hsl(var(--primary)/0.28)',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -200,19 +200,19 @@ export default function TiaChatDialog() {
         sx={{
           p: 1.8,
           px: 2,
-          bgcolor: '#144E36',
-          color: '#FFFFFF',
+          bgcolor: 'hsl(var(--primary))',
+          color: 'hsl(var(--primary-foreground))',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid rgba(255,255,255,0.1)',
+          borderBottom: '1px solid hsl(var(--card)/0.1)',
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <TiaCharacterAvatar size="sm" mood={mood} />
           <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#FFFFFF', fontSize: '0.92rem' }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'hsl(var(--primary-foreground))', fontSize: '0.92rem' }}>
                 Tia
               </Typography>
               <Chip
@@ -222,14 +222,14 @@ export default function TiaChatDialog() {
                   height: 18,
                   fontSize: '0.65rem',
                   fontWeight: 700,
-                  bgcolor: 'rgba(255,255,255,0.2)',
-                  color: '#FFFFFF',
+                  bgcolor: 'hsl(var(--card)/0.2)',
+                  color: 'hsl(var(--primary-foreground))',
                   borderRadius: 1,
                 }}
               />
             </Box>
-            <Typography variant="caption" sx={{ color: '#D1FAE5', fontSize: '0.72rem', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse" />
+            <Typography variant="caption" sx={{ color: 'hsl(var(--secondary))', fontSize: '0.72rem', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block animate-pulse" />
               Online • Vincent's Farm (300 m²)
             </Typography>
           </Box>
@@ -240,10 +240,10 @@ export default function TiaChatDialog() {
             size="small"
             onClick={minimizeTia}
             sx={{
-              color: '#D1FAE5',
+              color: 'hsl(var(--secondary))',
               p: 0.6,
               borderRadius: 1,
-              '&:hover': { bgcolor: 'rgba(255,255,255,0.15)', color: '#FFFFFF' },
+              '&:hover': { bgcolor: 'hsl(var(--card)/0.15)', color: 'hsl(var(--primary-foreground))' },
             }}
             title="Minimize"
           >
@@ -253,10 +253,10 @@ export default function TiaChatDialog() {
             size="small"
             onClick={closeTia}
             sx={{
-              color: '#D1FAE5',
+              color: 'hsl(var(--secondary))',
               p: 0.6,
               borderRadius: 1,
-              '&:hover': { bgcolor: 'rgba(255,255,255,0.15)', color: '#FFFFFF' },
+              '&:hover': { bgcolor: 'hsl(var(--card)/0.15)', color: 'hsl(var(--primary-foreground))' },
             }}
             title="Close Tia"
           >
@@ -270,14 +270,14 @@ export default function TiaChatDialog() {
         sx={{
           px: 1.5,
           py: 1,
-          bgcolor: '#FAF9F5',
-          borderBottom: '1px solid rgba(27,67,50,0.06)',
+          bgcolor: 'hsl(var(--background))',
+          borderBottom: '1px solid hsl(var(--foreground)/0.06)',
           display: 'flex',
           gap: 0.8,
           overflowX: 'auto',
           whiteSpace: 'nowrap',
           '&::-webkit-scrollbar': { height: 4 },
-          '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(27,67,50,0.15)', borderRadius: 2 },
+          '&::-webkit-scrollbar-thumb': { bgcolor: 'hsl(var(--foreground)/0.15)', borderRadius: 2 },
         }}
       >
         {QUICK_PROMPTS.map((p, idx) => (
@@ -290,14 +290,14 @@ export default function TiaChatDialog() {
               borderRadius: 1.5,
               fontSize: '0.72rem',
               fontWeight: 700,
-              bgcolor: '#FFFFFF',
-              color: '#144E36',
-              border: '1px solid rgba(27,67,50,0.12)',
+              bgcolor: 'hsl(var(--card))',
+              color: 'hsl(var(--primary))',
+              border: '1px solid hsl(var(--foreground)/0.12)',
               cursor: 'pointer',
               flexShrink: 0,
               '&:hover': {
-                bgcolor: '#E8F3EC',
-                borderColor: '#144E36',
+                bgcolor: 'hsl(var(--secondary))',
+                borderColor: 'hsl(var(--primary))',
               },
             }}
           />
@@ -313,7 +313,7 @@ export default function TiaChatDialog() {
           display: 'flex',
           flexDirection: 'column',
           gap: 1.5,
-          bgcolor: '#FAF9F5',
+          bgcolor: 'hsl(var(--background))',
         }}
       >
         {messages.map((m) => {
@@ -332,7 +332,7 @@ export default function TiaChatDialog() {
               {!isUser && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.4 }}>
                   <TiaCharacterAvatar size="xs" mood={mood} animate={false} />
-                  <Typography variant="caption" sx={{ fontWeight: 800, color: '#144E36', fontSize: '0.72rem' }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: 'hsl(var(--primary))', fontSize: '0.72rem' }}>
                     Tia
                   </Typography>
                   {m.intentCategory && (
@@ -343,8 +343,8 @@ export default function TiaChatDialog() {
                         height: 16,
                         fontSize: '0.62rem',
                         fontWeight: 700,
-                        bgcolor: 'rgba(20,78,54,0.08)',
-                        color: '#144E36',
+                        bgcolor: 'hsl(var(--primary)/0.08)',
+                        color: 'hsl(var(--primary))',
                         borderRadius: 1,
                       }}
                     />
@@ -356,10 +356,10 @@ export default function TiaChatDialog() {
                 sx={{
                   p: 1.5,
                   borderRadius: 1.5,
-                  bgcolor: isUser ? '#144E36' : '#FFFFFF',
-                  color: isUser ? '#FFFFFF !important' : '#14281D',
-                  border: isUser ? 'none' : '1px solid rgba(27,67,50,0.1)',
-                  boxShadow: isUser ? '0 2px 8px rgba(20,78,54,0.2)' : '0 2px 8px rgba(27,67,50,0.04)',
+                  bgcolor: isUser ? 'hsl(var(--primary))' : 'hsl(var(--card))',
+                  color: isUser ? 'hsl(var(--card)) !important' : 'hsl(var(--foreground))',
+                  border: isUser ? 'none' : '1px solid hsl(var(--foreground)/0.1)',
+                  boxShadow: isUser ? '0 2px 8px hsl(var(--primary)/0.2)' : '0 2px 8px hsl(var(--foreground)/0.04)',
                 }}
               >
                 <Typography
@@ -367,14 +367,14 @@ export default function TiaChatDialog() {
                   sx={{
                     fontSize: '0.82rem',
                     lineHeight: 1.5,
-                    color: isUser ? '#FFFFFF !important' : '#14281D',
+                    color: isUser ? 'hsl(var(--card)) !important' : 'hsl(var(--foreground))',
                   }}
                 >
                   {m.text}
                 </Typography>
 
                 {m.relatedZones && m.relatedZones.length > 0 && (
-                  <Box sx={{ mt: 1, pt: 0.8, borderTop: '1px dashed rgba(27,67,50,0.12)', display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                  <Box sx={{ mt: 1, pt: 0.8, borderTop: '1px dashed hsl(var(--foreground)/0.12)', display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                     {m.relatedZones.map((z, i) => (
                       <Chip
                         key={i}
@@ -383,8 +383,8 @@ export default function TiaChatDialog() {
                         sx={{
                           height: 18,
                           fontSize: '0.65rem',
-                          bgcolor: 'rgba(16,185,129,0.1)',
-                          color: '#065F46',
+                          bgcolor: 'hsl(var(--primary)/0.1)',
+                          color: 'hsl(var(--foreground))',
                           borderRadius: 1,
                           fontWeight: 700,
                         }}
@@ -394,7 +394,7 @@ export default function TiaChatDialog() {
                 )}
               </Box>
 
-              <Typography variant="caption" sx={{ color: '#748B7D', fontSize: '0.65rem', mt: 0.3, px: 0.5 }}>
+              <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontSize: '0.65rem', mt: 0.3, px: 0.5 }}>
                 {m.time}
               </Typography>
             </Box>
@@ -409,20 +409,20 @@ export default function TiaChatDialog() {
                 p: 1.2,
                 px: 1.8,
                 borderRadius: 1.5,
-                bgcolor: '#FFFFFF',
-                border: '1px solid rgba(27,67,50,0.1)',
+                bgcolor: 'hsl(var(--card))',
+                border: '1px solid hsl(var(--foreground)/0.1)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 0.6,
               }}
             >
-              <Typography variant="caption" sx={{ color: '#5A7565', fontWeight: 600 }}>
+              <Typography variant="caption" sx={{ color: 'hsl(var(--muted-foreground))', fontWeight: 600 }}>
                 Tia sedang menganalisis ekosistem
               </Typography>
               <span className="flex gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-bounce" />
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-bounce [animation-delay:0.2s]" />
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-bounce [animation-delay:0.4s]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:0.2s]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:0.4s]" />
               </span>
             </Box>
           </Box>
@@ -435,8 +435,8 @@ export default function TiaChatDialog() {
       <Box
         sx={{
           p: 1.5,
-          bgcolor: '#FFFFFF',
-          borderTop: '1px solid rgba(27,67,50,0.1)',
+          bgcolor: 'hsl(var(--card))',
+          borderTop: '1px solid hsl(var(--foreground)/0.1)',
           display: 'flex',
           gap: 1,
           alignItems: 'center',
@@ -454,15 +454,15 @@ export default function TiaChatDialog() {
             '& .MuiOutlinedInput-root': {
               borderRadius: 1.5,
               fontSize: '0.84rem',
-              bgcolor: '#FAF9F5',
+              bgcolor: 'hsl(var(--background))',
               '& fieldset': {
-                borderColor: 'rgba(27,67,50,0.15)',
+                borderColor: 'hsl(var(--foreground)/0.15)',
               },
               '&:hover fieldset': {
-                borderColor: '#144E36',
+                borderColor: 'hsl(var(--primary))',
               },
               '&.Mui-focused fieldset': {
-                borderColor: '#144E36',
+                borderColor: 'hsl(var(--primary))',
               },
             },
           }}
@@ -478,21 +478,21 @@ export default function TiaChatDialog() {
             height: 40,
             p: 0,
             borderRadius: 1.5,
-            bgcolor: '#144E36',
-            color: '#FFFFFF !important',
+            bgcolor: 'hsl(var(--primary))',
+            color: 'hsl(var(--primary-foreground)) !important',
             boxShadow: 'none',
             '&:hover': {
-              bgcolor: '#0F3827',
-              color: '#FFFFFF !important',
+              bgcolor: 'hsl(var(--foreground))',
+              color: 'hsl(var(--primary-foreground)) !important',
             },
             '&.Mui-disabled': {
-              bgcolor: 'rgba(20,78,54,0.3)',
-              color: 'rgba(255,255,255,0.7) !important',
+              bgcolor: 'hsl(var(--primary)/0.3)',
+              color: 'hsl(var(--primary-foreground)/0.7) !important',
             },
           }}
           title="Kirim ke Tia"
         >
-          <Send sx={{ fontSize: 18, color: '#FFFFFF' }} />
+          <Send sx={{ fontSize: 18, color: 'hsl(var(--primary-foreground))' }} />
         </Button>
       </Box>
     </Paper>
