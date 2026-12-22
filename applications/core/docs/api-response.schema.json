@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:terra:api:v1:response",
+  "title": "Terra Interface API 6-Key JSON Response Envelope",
+  "description": "Standardized 6-key JSON response envelope for REST endpoints. SSE streams and CSV/audit downloads use their respective media types.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["success", "message", "data", "meta", "error", "requestId"],
+      "properties": {
+        "success": { "const": true },
+        "message": { "type": "string" },
+        "data": {},
+        "meta": { "type": ["object", "null"] },
+        "error": { "const": null },
+        "requestId": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": ["success", "message", "data", "meta", "error", "requestId"],
+      "properties": {
+        "success": { "const": false },
+        "message": { "type": "string" },
+        "data": { "const": null },
+        "meta": { "const": null },
+        "error": {
+          "type": "object",
+          "required": ["code", "details"],
+          "properties": {
+            "code": { "type": "string", "minLength": 1 },
+            "details": { "type": ["object", "array", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "requestId": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    }
+  ]
+}
