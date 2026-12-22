@@ -1,0 +1,17 @@
+[
+  {
+    "key": "system-bootstrap",
+    "demo": true,
+    "match": { "action": "SYSTEM_BOOTSTRAP", "resource": "homestead" },
+    "data": {
+      "actorId": { "$ref": { "table": "user", "key": "vincent-owner" } },
+      "actorEmail": "vincent@owner.com",
+      "action": "SYSTEM_BOOTSTRAP",
+      "resource": "homestead",
+      "method": "SYSTEM",
+      "path": "/api/health",
+      "statusCode": 200,
+      "metadata": { "homestead": "Vincent's Farm", "areaSqm": 300 }
+    }
+  }
+]

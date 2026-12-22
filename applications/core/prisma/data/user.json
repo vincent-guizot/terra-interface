@@ -1,0 +1,67 @@
+[
+  {
+    "key": "vincent-owner",
+    "demo": true,
+    "match": { "email": "vincent@owner.com" },
+    "data": {
+      "name": "Vincent Owner",
+      "username": "vincent",
+      "email": "vincent@owner.com",
+      "passwordHash": "$2b$10$Qvk5j58OoUITUV2EMDEiAO8jg331Q6iQhx4eNUwuDO6tLOL2xGk4y",
+      "role": "ADMIN",
+      "isActive": true
+    }
+  },
+  {
+    "key": "admin-steward",
+    "demo": true,
+    "match": { "email": "admin@mail.com" },
+    "data": {
+      "name": "System Admin",
+      "username": "admin",
+      "email": "admin@mail.com",
+      "passwordHash": "$2b$10$Qvk5j58OoUITUV2EMDEiAO8jg331Q6iQhx4eNUwuDO6tLOL2xGk4y",
+      "role": "ADMIN",
+      "isActive": true
+    }
+  },
+  {
+    "key": "tests-admin",
+    "demo": true,
+    "match": { "email": "tests@mail.com" },
+    "data": {
+      "name": "QA Admin",
+      "username": "tests",
+      "email": "tests@mail.com",
+      "passwordHash": "$2b$10$Qvk5j58OoUITUV2EMDEiAO8jg331Q6iQhx4eNUwuDO6tLOL2xGk4y",
+      "role": "ADMIN",
+      "isActive": true
+    }
+  },
+  {
+    "key": "dino-member",
+    "demo": true,
+    "match": { "email": "dino@mail.com" },
+    "data": {
+      "name": "Dino Steward",
+      "username": "dino",
+      "email": "dino@mail.com",
+      "passwordHash": "$2b$10$Qvk5j58OoUITUV2EMDEiAO8jg331Q6iQhx4eNUwuDO6tLOL2xGk4y",
+      "role": "MEMBER",
+      "isActive": true
+    }
+  },
+  {
+    "key": "dina-member",
+    "demo": true,
+    "match": { "email": "dina@mail.com" },
+    "data": {
+      "name": "Dina Observer",
+      "username": "dina",
+      "email": "dina@mail.com",
+      "passwordHash": "$2b$10$Qvk5j58OoUITUV2EMDEiAO8jg331Q6iQhx4eNUwuDO6tLOL2xGk4y",
+      "role": "MEMBER",
+      "isActive": true
+    }
+  }
+]
