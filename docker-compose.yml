@@ -1,20 +1,18 @@
-version: '3.8'
-
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     container_name: terra-postgres
     restart: unless-stopped
     ports:
-      - '5432:5432'
+      - '1000:5432'
     environment:
-      POSTGRES_USER: terra
-      POSTGRES_PASSWORD: terra_secret
-      POSTGRES_DB: terra_interface
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PGPASSWORD:-admin}
+      POSTGRES_DB: ${PGDATABASE:-terra_interface}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U terra -d terra_interface']
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d ${PGDATABASE:-terra_interface}']
       interval: 10s
       timeout: 5s
       retries: 5
