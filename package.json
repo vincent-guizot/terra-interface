@@ -4,23 +4,30 @@
   "private": true,
   "description": "Terra Interface — Personal Self-Sustaining Home Operating System (Home OS)",
   "workspaces": [
-    "console",
-    "core"
+    "applications/console",
+    "applications/core"
   ],
   "scripts": {
-    "test": "npm run test --prefix core",
-    "test:core": "npm run test --prefix core",
-    "test:invariants": "npm run test:invariants --prefix core",
-    "lint": "npm run lint --prefix console",
-    "dev": "npm run dev --prefix console",
-    "build": "npm run build --prefix console",
-    "start": "npm run preview --prefix console",
-    "dev:console": "npm run dev --prefix console",
-    "build:console": "npm run build --prefix console",
-    "start:console": "npm run preview --prefix console",
-    "dev:core": "npm run start:dev --prefix core",
-    "build:core": "npm run build --prefix core",
-    "prisma:studio": "npm run prisma:studio --prefix core",
-    "db:setup": "npm run db:setup --prefix core"
+    "test": "npm run test --prefix applications/core",
+    "test:core": "npm run test --prefix applications/core",
+    "test:console": "npm run test --prefix applications/console",
+    "test:invariants": "npm run test:invariants --prefix applications/core",
+    "lint": "npm run lint --prefix applications/console && npm run lint --prefix applications/core",
+    "dev": "npm run dev --prefix applications/console",
+    "build": "npm run build --prefix applications/console",
+    "start": "npm run preview --prefix applications/console",
+    "dev:console": "npm run dev --prefix applications/console",
+    "build:console": "npm run build --prefix applications/console",
+    "start:console": "npm run preview --prefix applications/console",
+    "dev:core": "npm run start:dev --prefix applications/core",
+    "build:core": "npm run build --prefix applications/core",
+    "prisma:studio": "npm run prisma:studio --prefix applications/core",
+    "db:create": "npm run db:create --prefix applications/core",
+    "db:migrate": "npm run db:migrate --prefix applications/core",
+    "db:seed": "npm run db:seed --prefix applications/core",
+    "db:setup": "npm run db:setup --prefix applications/core"
+  },
+  "overrides": {
+    "minimatch": "^11.0.21"
   }
 }
