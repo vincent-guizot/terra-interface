@@ -13,7 +13,7 @@ let IntelligenceService = IntelligenceService_1 = class IntelligenceService {
   constructor(prisma) {
     this.prisma = prisma;
     this.logger = console;
-    this.recommendations = [...recommendations_engine_1.defaultRecommendationsQueue];
+    this.recommendations = recommendations_engine_1.defaultRecommendationsQueue.map(rec => ({ ...rec }));
     this.chatHistory = [];
     this.dynamicModifiers = {
       bonusCaloricDailyKcal: 0,
@@ -91,7 +91,20 @@ let IntelligenceService = IntelligenceService_1 = class IntelligenceService {
     if (!rec) {
       throw new common_1.NotFoundException(`Recommendation with ID "${id}" not found.`);
     }
+    if (rec.status === 'APPLIED') return rec;
+    if (rec.status !== 'PENDING') {
+      throw new common_1.HttpException(`Recommendation with ID "${id}" is already ${rec.status.toLowerCase()}.`, 409);
+    }
     rec.status = 'APPLIED';
+    if (rec.category === 'Soil' || rec.category === 'Livestock Feed') {
+      this.dynamicModifiers.bonusCaloricDailyKcal += 150;
+    } else if (rec.category === 'Irrigation') {
+      this.dynamicModifiers.cisternLitersDelta += 450;
+    } else if (rec.category === 'Energy Storage') {
+      this.dynamicModifiers.solarSurplusKw += 0.8;
+    } else if (rec.category === 'Circular') {
+      this.dynamicModifiers.compostEfficiencyDelta += 0.8;
+    }
     try {
       await this.prisma.aiRecommendation.updateMany({
         where: {
@@ -102,15 +115,6 @@ let IntelligenceService = IntelligenceService_1 = class IntelligenceService {
         }
       });
     } catch {}
-    if (rec.category === 'Soil' || rec.category === 'Livestock Feed') {
-      this.dynamicModifiers.bonusCaloricDailyKcal += 150;
-    } else if (rec.category === 'Irrigation') {
-      this.dynamicModifiers.cisternLitersDelta += 450;
-    } else if (rec.category === 'Energy Storage') {
-      this.dynamicModifiers.solarSurplusKw += 0.8;
-    } else if (rec.category === 'Circular') {
-      this.dynamicModifiers.compostEfficiencyDelta += 0.8;
-    }
     this.logger.log(`Recommendation "${rec.actionTitle}" [${id}] accepted. Notes: ${notes || 'None'}`);
     return rec;
   }
@@ -118,6 +122,10 @@ let IntelligenceService = IntelligenceService_1 = class IntelligenceService {
     const rec = this.recommendations.find(r => r.id === id);
     if (!rec) {
       throw new common_1.NotFoundException(`Recommendation with ID "${id}" not found.`);
+    }
+    if (rec.status === 'DISMISSED') return rec;
+    if (rec.status !== 'PENDING') {
+      throw new common_1.HttpException(`Recommendation with ID "${id}" is already ${rec.status.toLowerCase()}.`, 409);
     }
     rec.status = 'DISMISSED';
     try {

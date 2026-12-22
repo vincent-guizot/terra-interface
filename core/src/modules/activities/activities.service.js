@@ -9,8 +9,8 @@ const present = row => ({
 });
 
 export class ActivitiesService {
-  async getTasks(domain, completed) {
-    const start = new Date(farmNow().date + 'T00:00:00+07:00');
+  async getTasks(domain, completed, now = new Date()) {
+    const start = new Date(farmNow(now).date + 'T00:00:00+07:00');
     const rows = await prisma.workOrder.findMany({
       where: {
         dueDate: { gte: start, lt: new Date(start.getTime() + 86400000) },

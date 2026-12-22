@@ -97,7 +97,26 @@ async function testCircularAndInventoryInvariants() {
     }
   }
   console.log('  ✔ Overdraft protection invariant verified (cannot exceed inStock balance)');
-  const circularService = new circular_service_1.CircularService(mockPrisma, maggotService, inventoryService);
+  const circularStore = { ...mockPrisma };
+  circularStore.batch = {
+    findUnique: async ({ where }) => ({
+      id: where.batchCode, batchCode: where.batchCode, domain: 'CIRCULAR', zone: { homesteadId: 'farm' },
+      bsfDetail: {}, compostDetail: { bayNumber: 'Bay 1' }
+    })
+  };
+  circularStore.$transaction = async run => run({
+    inventoryItem: {
+      findFirst: async () => ({ id: 'bsf', name: 'Live BSF Prepupae' }),
+      update: ({ data }) => inventoryService.recordMovement({
+        sku: 'SKU-BSF-01', type: 'HARVEST_IN', quantityDelta: data.inStock.increment, unit: 'kg'
+      })
+    },
+    batchOutput: { create: async () => ({ id: 'output' }) },
+    stockMovement: { create: async () => ({ id: 'movement' }) },
+    compostBatchDetail: { updateMany: async () => ({ count: 1 }) },
+    batchEvent: { create: async () => ({ id: 'event' }) }
+  });
+  const circularService = new circular_service_1.CircularService(circularStore, maggotService, inventoryService);
   const bsfStockBefore = (await inventoryService.getItems()).find(i => i.sku === 'SKU-BSF-01')?.inStock || 0;
   const harvestResult = await circularService.recordMaggotHarvest({
     batchCode: 'BAT-2026-BSF-08',
@@ -132,7 +151,7 @@ async function testCircularAndInventoryInvariants() {
   }
   console.log('  ✔ Bokashi thermophilic stage (64°C active pasteurization) & turn logging verified');
   const humusStockBefore = (await inventoryService.getItems()).find(i => i.sku === 'SKU-FER-01')?.inStock || 0;
-  await circularService.recordCompostHarvest({
+  await new circular_service_1.CircularService(mockPrisma, maggotService, inventoryService).recordCompostHarvest({
     batchCode: 'BAT-2026-CMP-12',
     bayNumber: 'Bay 1',
     curedHumusKg: 80.0,

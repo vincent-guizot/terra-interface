@@ -1,5 +1,6 @@
 "use strict";
 
+import { BadRequestException, NotFoundException } from '../../common/errors/http-exceptions.js';
 import { CANONICAL_LIVESTOCK } from "../../constants/livestock.constants.js";
 import * as prisma_service_1 from "../../prisma/prisma.service.js";
 import * as joper_growth_model_1 from "../../constants/livestock/joper-growth.constants.js";
@@ -9,8 +10,6 @@ let LivestockService = LivestockService_1 = class LivestockService {
   constructor(prisma) {
     this.prisma = prisma;
     this.logger = console;
-    this.eggHarvestLogs = [];
-    this.feedingLogs = [];
     this.mortalityLogs = [];
   }
   async getAnimals(breed, housingSystem) {
@@ -53,89 +52,54 @@ let LivestockService = LivestockService_1 = class LivestockService {
     }
     return items;
   }
-  async recordEggHarvest(dto) {
-    const totalHens = dto.totalHens || 24;
-    const hdp = Math.round(dto.eggsCollected / totalHens * 1000) / 10;
-    const gradeA = dto.gradeACount ?? Math.max(0, dto.eggsCollected - (dto.crackedCount ?? 0));
-    const cracked = dto.crackedCount ?? 0;
-    const avgWeight = dto.averageEggWeightGrams || 45.2;
-    const totalWeightKg = Number((dto.eggsCollected * avgWeight / 1000).toFixed(2));
-    const record = {
-      id: `egg-${Date.now()}`,
-      batchCode: dto.batchCode,
-      date: new Date().toISOString(),
-      eggsCollected: dto.eggsCollected,
-      gradeACount: gradeA,
-      crackedCount: cracked,
-      totalHens,
-      henDayProductionPercent: hdp,
-      averageEggWeightGrams: avgWeight,
-      totalWeightKg,
-      notes: dto.notes || 'Normal daily egg collection'
-    };
-    this.eggHarvestLogs.unshift(record);
-    try {
-      const batch = await this.prisma.batch.findUnique({
-        where: {
-          batchCode: dto.batchCode
-        }
-      });
-      if (batch) {
-        await this.prisma.batchOutput.create({
-          data: {
-            batchId: batch.id,
-            productName: 'Fresh Pastured Eggs',
-            quantity: dto.eggsCollected,
-            measurementUnit: 'pcs',
-            qualityGrade: gradeA > 0 ? 'Grade A' : 'Cracked/Culinary',
-            destination: 'Homestead Pantry / Daily Kitchen',
-            notes: `HDP: ${hdp}%. Total weight: ${totalWeightKg} kg`
-          }
-        });
-      }
-    } catch (err) {
-      this.logger.warn(`Prisma recordEggHarvest output fallback: ${err.message}`);
-    }
-    return record;
+  async findLivestockBatch(batchCode) {
+    if (typeof batchCode !== 'string' || !batchCode.trim()) throw new BadRequestException('Batch code is required.');
+    const batch = await this.prisma.batch.findUnique({ where: { batchCode } });
+    if (batch?.domain !== 'LIVESTOCK') throw new NotFoundException('Livestock batch not found.');
+    return batch;
   }
-  async recordFeeding(dto) {
-    const record = {
-      id: `feed-${Date.now()}`,
-      batchCode: dto.batchCode,
-      fedAt: new Date().toISOString(),
-      feedType: dto.feedType,
-      quantityKg: dto.quantityKg,
-      circularPortionPercent: dto.circularPortionPercent ?? 50,
-      feedTime: dto.feedTime || 'Ration',
-      notes: dto.notes || 'Normal feeding intake'
-    };
-    this.feedingLogs.unshift(record);
-    try {
-      const batch = await this.prisma.batch.findUnique({
-        where: {
-          batchCode: dto.batchCode
-        }
-      });
-      if (batch) {
-        await this.prisma.batchEvent.create({
-          data: {
-            batchId: batch.id,
-            eventType: 'FEEDING',
-            data: {
-              feedType: dto.feedType,
-              quantityKg: dto.quantityKg,
-              circularPortionPercent: dto.circularPortionPercent ?? 50,
-              feedTime: dto.feedTime || 'Ration',
-              notes: dto.notes || ''
-            },
-            recordedBy: 'Vincent'
-          }
-        });
-      }
-    } catch (err) {
-      this.logger.warn(`Prisma recordFeeding fallback: ${err.message}`);
+  async recordEggHarvest(dto = {}) {
+    const { eggsCollected, crackedCount = 0, averageEggWeightGrams = 45.2 } = dto;
+    const gradeACount = dto.gradeACount ?? eggsCollected - crackedCount;
+    if (!Number.isSafeInteger(eggsCollected) || eggsCollected < 1 ||
+        !Number.isSafeInteger(gradeACount) || gradeACount < 0 ||
+        !Number.isSafeInteger(crackedCount) || crackedCount < 0 ||
+        gradeACount + crackedCount > eggsCollected ||
+        !Number.isFinite(averageEggWeightGrams) || averageEggWeightGrams <= 0) {
+      throw new BadRequestException('Provide a valid egg count, grading totals, and average weight.');
     }
-    return record;
+    const batch = await this.findLivestockBatch(dto.batchCode);
+    const totalHens = dto.totalHens ?? batch.currentQuantity;
+    if (!Number.isSafeInteger(totalHens) || totalHens < 1) throw new BadRequestException('Active hen count must be a positive integer.');
+    const henDayProductionPercent = Math.round(eggsCollected / totalHens * 1000) / 10;
+    const totalWeightKg = Number((eggsCollected * averageEggWeightGrams / 1000).toFixed(2));
+    const notes = typeof dto.notes === 'string' ? dto.notes.trim() : '';
+    const data = { eggsCollected, gradeACount, crackedCount, totalHens, henDayProductionPercent, averageEggWeightGrams, totalWeightKg, notes };
+    return this.prisma.$transaction(async tx => {
+      const output = await tx.batchOutput.create({ data: {
+        batchId: batch.id, productName: 'Fresh Pastured Eggs', quantity: eggsCollected, measurementUnit: 'pcs',
+        qualityGrade: gradeACount === eggsCollected ? 'Grade A' : 'Mixed',
+        destination: 'Homestead Pantry / Daily Kitchen', notes
+      } });
+      const event = await tx.batchEvent.create({ data: {
+        batchId: batch.id, eventType: 'EGG_HARVEST', data: { ...data, outputId: output.id }
+      } });
+      return { id: event.id, batchCode: batch.batchCode, date: event.timestamp, ...data };
+    });
+  }
+  async recordFeeding(dto = {}) {
+    const { quantityKg, circularPortionPercent = 50, feedTime = 'Ration' } = dto;
+    const feedType = typeof dto.feedType === 'string' ? dto.feedType.trim() : '';
+    if (!feedType || !Number.isFinite(quantityKg) || quantityKg <= 0 ||
+        !Number.isFinite(circularPortionPercent) || circularPortionPercent < 0 || circularPortionPercent > 100 ||
+        typeof feedTime !== 'string' || !feedTime.trim()) {
+      throw new BadRequestException('Provide a feed type, positive quantity, feeding window, and circular percentage from 0 to 100.');
+    }
+    const batch = await this.findLivestockBatch(dto.batchCode);
+    const notes = typeof dto.notes === 'string' ? dto.notes.trim() : '';
+    const data = { feedType, quantityKg, circularPortionPercent, feedTime, notes };
+    const event = await this.prisma.batchEvent.create({ data: { batchId: batch.id, eventType: 'FEEDING', data } });
+    return { id: event.id, batchCode: batch.batchCode, fedAt: event.timestamp, ...data };
   }
   async recordMortality(dto) {
     const record = {
@@ -169,11 +133,16 @@ let LivestockService = LivestockService_1 = class LivestockService {
     }
     return record;
   }
-  getEggHarvestLogs() {
-    return this.eggHarvestLogs;
-  }
-  getFeedingLogs() {
-    return this.feedingLogs;
+  async getEggHarvestLogs() {
+    const events = await this.prisma.batchEvent.findMany({
+      where: { eventType: 'EGG_HARVEST', batch: { domain: 'LIVESTOCK' } },
+      include: { batch: { select: { batchCode: true } } },
+      orderBy: { timestamp: 'desc' }
+    });
+    return events.map(event => {
+      const { outputId, ...data } = event.data;
+      return { ...data, id: event.id, date: event.timestamp, batchCode: event.batch.batchCode };
+    });
   }
   getGrowthBenchmarks() {
     return joper_growth_model_1.joperStandardBenchmarks;

@@ -24,7 +24,7 @@ universalBatchRouter.get('/form-options', async (req, res, next) => {
     const db = prisma_service_1.prisma;
     const [zones, items] = await Promise.all([
       db.zone.findMany({ select: { id: true, name: true, homesteadId: true }, orderBy: { name: 'asc' } }),
-      db.inventoryItem.findMany({ select: { id: true, name: true, sku: true, unit: true, homesteadId: true }, orderBy: { name: 'asc' } })
+      db.inventoryItem.findMany({ select: { id: true, name: true, sku: true, unit: true, homesteadId: true, location: { select: { name: true } } }, orderBy: { name: 'asc' } })
     ]);
     sendSuccess(res, { zones, items });
   } catch (error) { next(error); }

@@ -1,5 +1,7 @@
 "use strict";
 
+import { rejects } from "node:assert/strict";
+
 import * as intelligence_service_1 from "../../src/modules/intelligence/intelligence.service.js";
 import * as plant_diagnosis_engine_1 from "../../src/modules/intelligence/plant-diagnosis.engine.js";
 import * as weather_forecast_dto_1 from "../../src/modules/intelligence/weather-forecast.dto.js";
@@ -47,14 +49,24 @@ async function runTests() {
   console.log(`  ✔ Microclimate catchment formula verified: 18mm -> ${catchment} Liters`);
   const activeInsights = await service.getInsights();
   assert(activeInsights.length >= 3, `Expected at least 3 active recommendations, got ${activeInsights.length}`);
-  const appliedRec = await service.applyRecommendation('rec-01', 'Scheduled post-harvest bed seeding');
+  const [appliedRec, replayedRec] = await Promise.all([
+    service.applyRecommendation('rec-01', 'Scheduled post-harvest bed seeding'),
+    service.applyRecommendation('rec-01')
+  ]);
+  assert(replayedRec.status === 'APPLIED', 'Expected repeated apply to return the applied recommendation');
   assert(appliedRec.status === 'APPLIED', `Expected applied status, got ${appliedRec.status}`);
   const updatedAutonomy = await service.getAutonomyScores();
-  assert(updatedAutonomy.foodScore > initialAutonomy.foodScore, `Expected foodScore to increase from ${initialAutonomy.foodScore} to ${updatedAutonomy.foodScore}`);
+  assert(updatedAutonomy.metrics.dailyCaloriesProduced === initialAutonomy.metrics.dailyCaloriesProduced + 150, `Expected foodScore to increase from ${initialAutonomy.foodScore} to ${updatedAutonomy.foodScore}`);
   assert(updatedAutonomy.overallAutonomyScore >= initialAutonomy.overallAutonomyScore, `Expected overall score to increase or stay equal: ${updatedAutonomy.overallAutonomyScore} vs ${initialAutonomy.overallAutonomyScore}`);
   console.log(`  ✔ Dynamic Autonomy Recalculation Verified: Food Score rose from ${initialAutonomy.foodScore}% to ${updatedAutonomy.foodScore}%`);
   const dismissedRec = await service.dismissRecommendation('rec-02');
   assert(dismissedRec.status === 'DISMISSED', `Expected dismissed status, got ${dismissedRec.status}`);
+  const repeatedDismissal = await service.dismissRecommendation('rec-02');
+  assert(repeatedDismissal.status === 'DISMISSED', 'Expected repeated dismissal to return the dismissed recommendation');
+  await rejects(() => service.applyRecommendation('rec-02'), { status: 409 });
+  await rejects(() => service.dismissRecommendation('rec-01'), { status: 409 });
+  const freshInsights = await new intelligence_service_1.IntelligenceService(mockPrisma).getInsights();
+  assert(freshInsights.some(r => r.id === 'rec-01'), 'Expected service instances to have independent state');
   const remainingInsights = await service.getInsights();
   const foundRec01 = remainingInsights.some(r => r.id === 'rec-01');
   const foundRec02 = remainingInsights.some(r => r.id === 'rec-02');

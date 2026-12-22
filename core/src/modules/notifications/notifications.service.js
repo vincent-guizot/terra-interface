@@ -1,10 +1,11 @@
 import { telemetryAlertHistory } from '../../common/events/listeners/telemetry-alert.listener.js';
 import { AppError } from '../../middlewares/errorHandler.js';
-import { addDays, farmNow, getActivities, getProduction } from '../dashboard/dashboard.service.js';
+import prisma from '../../prisma/prisma.service.js';
+import activities from '../activities/activities.service.js';
+import { farmNow, getProduction } from '../dashboard/dashboard.service.js';
 
 const SEVERITY_RANK = { critical: 0, warning: 1, info: 2 };
 const SOON_MINUTES = 60;
-const readIds = new Set();
 
 const minutes = (hhmm) => {
   const [h, m] = hhmm.split(':').map(Number);
@@ -12,13 +13,13 @@ const minutes = (hhmm) => {
 };
 
 /** Task reminders, harvest reminders and telemetry alerts, derived from current state. */
-function buildNotifications(now = new Date()) {
+export function buildNotifications(now, tasks) {
   const { date, time } = farmNow(now);
   const createdAt = now.toISOString();
   const items = [];
 
-  for (const task of getActivities(now).tasks) {
-    if (task.done) continue;
+  for (const task of tasks) {
+    if (task.completed) continue;
     const diff = minutes(task.time) - minutes(time);
     if (diff < 0) {
       items.push({ id: `rem-${date}-${task.id}-late`, type: 'reminder', severity: 'warning', title: `Tugas terlambat: ${task.title}`, message: `Dijadwalkan pukul ${task.time}.`, link: '/activities', createdAt });
@@ -49,24 +50,35 @@ function buildNotifications(now = new Date()) {
   return items.sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || b.createdAt.localeCompare(a.createdAt));
 }
 
-export function listNotifications({ unreadOnly = false, now = new Date() } = {}) {
-  const all = buildNotifications(now).map((n) => ({ ...n, read: readIds.has(n.id) }));
-  const unreadCount = all.filter((n) => !n.read).length;
-  return { items: unreadOnly ? all.filter((n) => !n.read) : all, unreadCount, total: all.length };
+async function currentNotifications(now = new Date()) {
+  return buildNotifications(now, await activities.getTasks(undefined, undefined, now));
 }
 
-export function markRead(id) {
-  if (!buildNotifications().some((n) => n.id === id)) throw new AppError(`Notification '${id}' not found`, 404, 'NOT_FOUND');
-  readIds.add(id);
+export async function listNotifications({ unreadOnly = false, now = new Date() } = {}) {
+  const notifications = await currentNotifications(now);
+  const reads = await prisma.notificationRead.findMany({
+    where: { id: { in: notifications.map(notification => notification.id) } },
+    select: { id: true }
+  });
+  const readIds = new Set(reads.map(read => read.id));
+  const all = notifications.map(notification => ({ ...notification, read: readIds.has(notification.id) }));
+  const unread = all.filter(notification => !notification.read);
+  return { items: unreadOnly ? unread : all, unreadCount: unread.length, total: all.length };
+}
+
+export async function markRead(id) {
+  if (!(await currentNotifications()).some(notification => notification.id === id)) {
+    throw new AppError(`Notification '${id}' not found`, 404, 'NOT_FOUND');
+  }
+  await prisma.notificationRead.createMany({ data: [{ id }], skipDuplicates: true });
   return { id, read: true };
 }
 
-export function markAllRead() {
-  const ids = buildNotifications().map((n) => n.id);
-  ids.forEach((id) => readIds.add(id));
-  return { marked: ids.length };
-}
-
-export function _resetForTests() {
-  readIds.clear();
+export async function markAllRead() {
+  const notifications = await currentNotifications();
+  if (!notifications.length) return { marked: 0 };
+  const result = await prisma.notificationRead.createMany({
+    data: notifications.map(({ id }) => ({ id })), skipDuplicates: true
+  });
+  return { marked: result.count };
 }

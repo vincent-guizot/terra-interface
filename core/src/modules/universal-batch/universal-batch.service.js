@@ -86,6 +86,13 @@ let UniversalBatchService = class UniversalBatchService {
         typeof data.name !== 'string' || !data.name.trim()) {
       throw new common_1.BadRequestException('Provide a batch name, positive initial quantity, and measurement unit.');
     }
+    const detail = data.cultivationDetail;
+    if (detail !== undefined && (!detail || data.domain !== 'CULTIVATION' ||
+        !['NFT_SOLUTION', 'LIVING_SOIL', 'SAWDUST_BAGLOG', 'DWC'].includes(detail.growingMedium) ||
+        (detail.ecTarget !== undefined && (!Number.isFinite(detail.ecTarget) || detail.ecTarget < 0)) ||
+        (detail.phTarget !== undefined && (!Number.isFinite(detail.phTarget) || detail.phTarget < 0 || detail.phTarget > 14)))) {
+      throw new common_1.BadRequestException('Invalid growing medium, EC, or pH target.');
+    }
     return this.prisma.batch.create({
       data: {
         batchCode: data.batchCode,
@@ -100,6 +107,9 @@ let UniversalBatchService = class UniversalBatchService {
         measurementUnit,
         status: client_1.BatchStatus.ACTIVE,
         notes: data.notes,
+        ...(detail && { cultivationDetail: { create: {
+          growingMedium: detail.growingMedium, ecTarget: detail.ecTarget, phTarget: detail.phTarget
+        } } }),
         statusHistory: {
           create: {
             fromStatus: client_1.BatchStatus.PLANNED,
