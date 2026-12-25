@@ -28,7 +28,6 @@ yarn-error.log*
 .pnpm-debug.log*
 coverage/
 **/coverage/
-.forgeguard/
 
 # OS / Editor
 .DS_Store
