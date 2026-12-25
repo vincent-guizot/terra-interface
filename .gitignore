@@ -1,36 +1,41 @@
 # Dependencies
-node_modules
-/node_modules
-console/node_modules
-core/node_modules
+node_modules/
+**/node_modules/
 .pnp
 .pnp.js
 
 # Build outputs
-.next
-console/.next
-core/dist
-build
-dist
-out
+.next/
+**/.next/
+dist/
+**/dist/
+build/
+**/build/
+out/
 
 # Environment variables
 .env
+**/.env
 .env.local
 .env.*.local
+!**/.env.example
 
-# Logs
+# Logs, Coverage & Tool Caches
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+coverage/
+**/coverage/
+.forgeguard/
 
 # OS / Editor
 .DS_Store
 Thumbs.db
 *.pem
-.vscode
-.idea
+.vscode/
+.idea/
 
 # Typescript
 *.tsbuildinfo
