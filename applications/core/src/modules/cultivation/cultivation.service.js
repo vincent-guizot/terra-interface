@@ -1,6 +1,6 @@
 "use strict";
 
-import { CANONICAL_CROP_CATALOG } from "../../constants/cultivation.constants.js";
+import { CANONICAL_CROP_CATALOG } from "../../constants/cultivation/cultivation.constants.js";
 import * as prisma_service_1 from "../../prisma/prisma.service.js";
 import * as pest_scouting_dto_1 from "../../constants/cultivation/pest-control.constants.js";
 import * as microgreen_yield_model_1 from "../../constants/cultivation/microgreen-yield.constants.js";

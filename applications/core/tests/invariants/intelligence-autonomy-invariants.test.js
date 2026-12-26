@@ -5,7 +5,7 @@ import { rejects } from "node:assert/strict";
 import * as intelligence_service_1 from "../../src/modules/intelligence/intelligence.service.js";
 import * as plant_diagnosis_engine_1 from "../../src/modules/intelligence/plant-diagnosis.engine.js";
 import * as weather_forecast_dto_1 from "../../src/modules/intelligence/weather-forecast.dto.js";
-import * as ecological_calculator_helper_1 from "../../src/helpers/ecological-calculator.helper.js";
+import * as ecological_calculator_helper_1 from "../../src/utils/ecological-calculator.js";
 function assert(condition, message) {
   if (!condition) {
     console.error(`❌ Assertion Failed: ${message}`);
