@@ -1,4 +1,4 @@
-import { getWaterQualityAlerts } from '../helpers/aquaculture.js';
+import { getWaterQualityAlerts } from '../lib/aquaculture.js';
 import { ApiClient } from './apiClient.js';
 export class AquacultureService {
   static async getPonds() {

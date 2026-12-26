@@ -1,6 +1,6 @@
 import React from 'react';
-import { FARM_IMAGE } from '../../data/homestead/farm-zones.js';
-import { cn } from '../../lib/utils.js';
+import { FARM_IMAGE } from '../../../data/homestead/farm-zones.js';
+import { cn } from '../../../lib/utils.js';
 
 /** Frame for the (portrait) master-plan image: a blurred copy fills the free space around it. */
 export default function FarmImageStage({ className, stageRef, children }) {

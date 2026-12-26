@@ -1,4 +1,4 @@
-import { ZONE_TELEMETRY_NODES } from "../../data/isometric/telemetry-nodes.data.js";
+import { ZONE_TELEMETRY_NODES } from "../../../../data/isometric/telemetry-nodes.data.js";
 import React from 'react';
 import { Box, Chip, Tooltip, Typography } from '@mui/material';
 export { ZONE_TELEMETRY_NODES };

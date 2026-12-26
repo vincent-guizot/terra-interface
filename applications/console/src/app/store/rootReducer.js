@@ -1,9 +1,9 @@
 import { combineReducers } from '@reduxjs/toolkit';
-import homesteadReducer from '../redux/slices/homesteadSlice.js';
-import facilitiesReducer from '../redux/slices/facilitiesSlice.js';
-import resourceFlowReducer from '../redux/slices/resourceFlowSlice.js';
-import managementReducer from '../redux/slices/managementSlice.js';
-import uiReducer from '../redux/slices/uiSlice.js';
+import homesteadReducer from './slices/homesteadSlice.js';
+import facilitiesReducer from './slices/facilitiesSlice.js';
+import resourceFlowReducer from './slices/resourceFlowSlice.js';
+import managementReducer from './slices/managementSlice.js';
+import uiReducer from './slices/uiSlice.js';
 
 const rootReducer = combineReducers({
   homestead: homesteadReducer,

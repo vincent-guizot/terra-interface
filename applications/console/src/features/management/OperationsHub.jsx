@@ -1,4 +1,4 @@
-import { getStatusColor } from "@/helpers/presentation.js";
+import { getStatusColor } from "@/lib/presentation.js";
 import { useQuery } from '@tanstack/react-query';
 import { ApiClient } from '../../services/apiClient.js';
 import { Link } from 'react-router-dom';
@@ -14,7 +14,7 @@ import { RecordWaterTestDrawer, LogFishFeedingDrawer } from '../aquaculture/inde
 import { RecordBsfFeedDrawer, RecordMaggotHarvestDrawer, RecordCompostTurnDrawer } from '../circular/index.js';
 import { RecordStockMovementDrawer, InventoryLedgerHistoryDrawer } from '../inventory/index.js';
 import { ConfigureDispatchPolicyDrawer, ManualTelemetryIngestDrawer } from '../microgrid/index.js';
-import { CultivationTab, LivestockTab, AquacultureTab, CircularTab, InventoryTab, EnergyWaterTab, ConfigTab } from '../../components/operations/index.js';
+import { CultivationTab, LivestockTab, AquacultureTab, CircularTab, InventoryTab, EnergyWaterTab, ConfigTab } from './components/index.js';
 function formatLivestockBatch(batch) {
   const history = batch.events.flatMap(event => {
     const { quantityKg, feedType, eggsCollected, henDayProductionPercent, notes } = event.data ?? {};

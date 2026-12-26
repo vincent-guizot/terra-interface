@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useDashboard } from '../../hooks/useDashboard.js';
 import Head from '../../components/shared/PageHead.jsx';
 import Link from '../../components/shared/AppLink.jsx';
-import { useTia } from '../../context/TiaContext.jsx';
+import { useTia } from '../tia/index.js';
 
 import {
   Box,
@@ -32,9 +32,9 @@ import {
   WbSunny,
   Thermostat
 } from '@mui/icons-material';
-import IsometricHomesteadHero from '../../components/isometric/IsometricHomesteadHero.js';
+import IsometricHomesteadHero from '../map/components/isometric/IsometricHomesteadHero.jsx';
 import { homesteadProfile, homesteadZones, productionData, resourcesData, intelligenceData } from '../../data/homestead/index.js';
-import DataSourceBadge from '../../components/ui/DataSourceBadge.js';
+import DataSourceBadge from '../../components/ui/DataSourceBadge.jsx';
 
 export default function OverviewPage() {
   const { openTia } = useTia();

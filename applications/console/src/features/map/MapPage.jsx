@@ -3,10 +3,10 @@ import React, { useState } from 'react';
 import Head from '../../components/shared/PageHead.jsx';
 import { Box, Typography, Paper, Chip, Button, Grid, ButtonGroup, Drawer, IconButton, Divider, LinearProgress, Snackbar, Alert } from '@mui/material';
 import { MapOutlined, ViewModuleOutlined, SyncAltOutlined, Close, Thermostat, Opacity, WbSunny, Bolt, Grass, PlayArrow, CheckCircle, Spa, Layers, Warehouse, Pets, Egg, Loop, Agriculture, Yard, Park, HelpOutline, ArrowForward } from '@mui/icons-material';
-import IsometricHomesteadHero from '../../components/isometric/IsometricHomesteadHero.js';
-import IsometricResourceFlow from '../../components/isometric/IsometricResourceFlow.js';
-import AnimatedResourceStream from '../../components/isometric/AnimatedResourceStream.js';
-import DataSourceBadge from '../../components/ui/DataSourceBadge.js';
+import IsometricHomesteadHero from './components/isometric/IsometricHomesteadHero.jsx';
+import IsometricResourceFlow from './components/isometric/IsometricResourceFlow.jsx';
+import AnimatedResourceStream from './components/isometric/AnimatedResourceStream.jsx';
+import DataSourceBadge from '../../components/ui/DataSourceBadge.jsx';
 import { masterPlanFacilities, MASTER_PLAN_SPECS, MASTER_PLAN_CLARIFICATIONS_NEEDED } from '../../data/homestead/master-plan.js';
 export default function MapPage() {
   const [viewMode, setViewMode] = useState('3d'); // '3d' | 'zones' | 'flow'

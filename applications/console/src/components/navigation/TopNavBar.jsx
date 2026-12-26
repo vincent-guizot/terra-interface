@@ -24,7 +24,7 @@ import {
   Settings,
   Sparkles,
 } from 'lucide-react';
-import { useTia } from '../../context/TiaContext.jsx';
+import { useTia } from '../../features/tia/index.js';
 import { Button } from '../ui/button.jsx';
 import {
   DropdownMenu,
