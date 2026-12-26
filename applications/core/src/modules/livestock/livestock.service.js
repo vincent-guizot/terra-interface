@@ -1,7 +1,7 @@
 "use strict";
 
 import { BadRequestException, NotFoundException } from '../../common/errors/http-exceptions.js';
-import { CANONICAL_LIVESTOCK } from "../../constants/livestock.constants.js";
+import { CANONICAL_LIVESTOCK } from "../../constants/livestock/livestock.constants.js";
 import * as prisma_service_1 from "../../prisma/prisma.service.js";
 import * as joper_growth_model_1 from "../../constants/livestock/joper-growth.constants.js";
 import * as ruminant_paddock_1 from "../../constants/livestock/ruminant-paddock.constants.js";

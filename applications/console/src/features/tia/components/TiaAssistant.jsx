@@ -3,7 +3,7 @@ import { Box, Button, Typography, IconButton } from '@mui/material';
 import { Close } from '@mui/icons-material';
 import TiaCharacterAvatar from './TiaCharacterAvatar.jsx';
 import TiaChatDialog from './TiaChatDialog.jsx';
-import { useTia } from '../../context/TiaContext.jsx';
+import { useTia } from '../context/TiaContext.jsx';
 
 export default function TiaAssistant() {
   const {

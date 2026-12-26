@@ -1,7 +1,6 @@
 import React from 'react';
 import TopNavBar from '../navigation/TopNavBar.jsx';
-import TiaAssistant from '../tia/TiaAssistant.jsx';
-import { TiaProvider } from '../../context/TiaContext.jsx';
+import { TiaAssistant, TiaProvider } from '../../features/tia/index.js';
 import { cn } from '../../lib/utils.js';
 
 export default function MainLayout({ children, className = '' }) {

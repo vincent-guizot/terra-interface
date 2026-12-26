@@ -2,11 +2,11 @@ import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { X } from 'lucide-react';
-import ZoneThumb from '../terra/ZoneThumb.jsx';
-import StatusPill from '../terra/StatusPill.jsx';
-import { getCategory } from '../../data/homestead/farm-zones.js';
-import { masterPlanFacilities } from '../../data/homestead/master-plan.js';
-import { PATHS } from '../../app/router/paths.js';
+import ZoneThumb from '../../../components/terra/ZoneThumb.jsx';
+import StatusPill from '../../../components/terra/StatusPill.jsx';
+import { getCategory } from '../../../data/homestead/farm-zones.js';
+import { masterPlanFacilities } from '../../../data/homestead/master-plan.js';
+import { PATHS } from '../../../app/router/paths.js';
 
 const MODULE_PATHS = {
   Cultivation: PATHS.MANAGEMENT.CULTIVATION,

@@ -1,27 +1,17 @@
-import { sendSuccess, sendCreated } from "../../utils/response.js";
 import { Router } from 'express';
 import catalogController from './catalog.controller.js';
+
 const router = Router();
 router.get('/units', catalogController.getMeasurementUnits);
+router.post('/units/convert', catalogController.convertUnit);
 router.get('/products', catalogController.getProducts);
+router.post('/products', catalogController.createProduct);
 router.get('/', catalogController.getProducts);
-"use strict";
-import * as catalog_service_1 from './catalog.service.js';
-const service = catalog_service_1.default;
-router.post('/products', async (req, res, next) => {
-  try {
-    const product = await service.createProduct(req.body);
-    sendCreated(res, product);
-  } catch (err) {
-    next(err);
-  }
-});
-router.post('/units/convert', async (req, res, next) => {
-  try {
-    const result = await service.convertUnit(req.body);
-    sendSuccess(res, result);
-  } catch (err) {
-    next(err);
-  }
-});
+
+export const productsRouter = Router();
+productsRouter.get('/', catalogController.getProducts);
+
+export const unitsRouter = Router();
+unitsRouter.get('/', catalogController.getMeasurementUnits);
+
 export default router;
