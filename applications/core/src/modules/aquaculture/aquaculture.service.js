@@ -2,7 +2,7 @@
 
 import telemetry from './tilapia-telemetry.service.js';
 import { BadRequestException, NotFoundException } from '../../common/errors/http-exceptions.js';
-import { CANONICAL_PONDS } from "../../constants/aquaculture.constants.js";
+import { CANONICAL_PONDS } from "../../constants/aquaculture/aquaculture.constants.js";
 import * as prisma_service_1 from "../../prisma/prisma.service.js";
 import * as catfish_schedule_1 from "../../constants/aquaculture/catfish-schedule.constants.js";
 import catfishAerationSchedule from '../../constants/aquaculture/catfish-schedule.constants.js';

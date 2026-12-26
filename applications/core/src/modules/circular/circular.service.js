@@ -1,7 +1,7 @@
 "use strict";
 
 import { BadRequestException, NotFoundException } from '../../common/errors/http-exceptions.js';
-import { CANONICAL_COMPOST_BATCHES } from "../../constants/circular.constants.js";
+import { CANONICAL_COMPOST_BATCHES } from "../../constants/circular/circular.constants.js";
 import * as prisma_service_1 from "../../prisma/prisma.service.js";
 import * as inventory_service_1 from "../inventory/inventory.service.js";
 import * as bsf_bioconversion_model_1 from "../../constants/circular/bsf-bioconversion.constants.js";

@@ -3,21 +3,38 @@
 Core is an Express JavaScript ES-module modular backend using Prisma and PostgreSQL.
 
 ```text
-core/
+applications/core/
   src/
     app.js
     server.js
-    routes/v1/index.js
+    routes/
+      index.js
+      v1/index.js
+    observability/
+      health.controller.js
+      observability.controller.js
+      observability.router.js
     modules/
+      <domain>/
+        <domain>.router.js
+        <domain>.controller.js
+        <domain>.service.js
+        <domain>.repository.js   (where Prisma queries are isolated)
+        <domain>.validator.js    (where payload validation is isolated)
     constants/
-    common/events/
+    common/
+      errors/
+      events/
     config/
-    controllers/
+    docs/
     middlewares/
     prisma/prisma.service.js
-    utils/response.js
+    utils/
+      response.js
+      ecological-calculator.js
   prisma/
     schema.prisma
+    migrations/
     data/
     seeders/
       tables/
@@ -32,7 +49,7 @@ core/
 
 ## Request flow
 
-app.js configures Helmet, CORS, JSON parsing, logging and API rate limiting, then mounts routes and the final not-found/error handlers. server.js owns listening. Domain routers delegate to controllers or services; repository modules exist for some domains, not every domain.
+`app.js` configures Helmet, CORS, JSON parsing, logging and API rate limiting, then mounts routes and the final not-found/error handlers. `server.js` owns listening. `routes/v1/index.js` mounts domain routers exclusively without importing controllers directly. Each domain module delegates from router to controller to service (and repository/validator where present).
 
 The actual mount is /api/v1 in routes/index.js. API_PREFIX exists in environment configuration but does not currently change that mount. Do not assume setting it relocates the API.
 
