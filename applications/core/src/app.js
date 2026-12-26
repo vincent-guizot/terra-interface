@@ -9,7 +9,7 @@ import requestIdMiddleware from './middlewares/requestId.js';
 import apiRateLimiter from './middlewares/rateLimiter.js';
 import notFoundHandler from './middlewares/notFoundHandler.js';
 import errorHandler from './middlewares/errorHandler.js';
-import healthController from './controllers/healthController.js';
+import healthController from './observability/health.controller.js';
 import apiRoutes from './routes/index.js';
 import { buildOpenApi } from './docs/openapi.js';
 import { registerInventoryEventListener } from './common/events/listeners/inventory-event.listener.js';
