@@ -5,27 +5,52 @@ Console uses Vite, React 18, React Router and JavaScript/JSX. It no longer uses 
 ## Source layout
 
 ```text
-console/
+applications/console/
   index.html
   src/
     app/
       main.jsx
       App.jsx
       providers/
-      redux/
       router/
+        index.jsx
+        paths.js
+        routes.jsx
       store/
+        index.js
+        rootReducer.js
+        middleware/
+        slices/
     components/
       ui/
       layout/
       navigation/
       shared/
-      isometric/
-      operations/
+      terra/
     features/
+      activities/
+      aquaculture/
+      circular/
+      cultivation/
+      intelligence/
+      inventory/
+      livestock/
+      management/
+        components/
+      map/
+        components/
+          isometric/
+      microgrid/
+      overview/
+      production/
+      resources/
+      tia/
+        components/
+        context/
+    constants/
     data/
-    helpers/
     hooks/
+    lib/
     services/
     styles/
     theme/
@@ -33,13 +58,13 @@ console/
   scripts/check-imports.cjs
 ```
 
-app/ owns startup, providers, global state and routing. features/ owns domain pages and drawers. data/ groups static fixtures and options by domain; helpers/ holds reusable functions. Keep component-specific behavior next to its feature and reusable primitives under components/ui/.
+`app/` owns startup, providers, global Redux store (`store/slices/`, `store/middleware/`), and routing (`router/`). `features/` owns domain pages, drawers, and domain-specific components (including `map/components/`, `management/components/`, and `tia/`). `components/` holds reusable cross-feature layout, navigation, shared, and `ui/` primitives. `data/` groups static fixtures and options by domain; `lib/` holds reusable utilities (`utils.js`, `presentation.js`, `aquaculture.js`). All React component files use `.jsx` extensions.
 
 ## Routing and state
 
-The route definitions are in src/app/router/routes.js. Views are lazy loaded. The home route renders Overview; /overview redirects to home. Management routes render a shared layout with a domain tab; /operations is a compatibility redirect. Host production builds with a history fallback to index.html so direct navigation to nested routes works.
+The route definitions live in `src/app/router/routes.jsx` and the browser router shell lives in `src/app/router/index.jsx`. Views are lazy loaded. The home route renders Overview; `/overview` redirects to home. Management routes render a shared layout with a domain tab; `/operations` is a compatibility redirect. Host production builds with a history fallback to `index.html` so direct navigation to nested routes works.
 
-Redux slices and middleware live under app/redux/; store creation and rootReducer are in app/store/. Use the existing feature hooks and service clients rather than introducing a second global store.
+Redux slices, middleware, `rootReducer.js`, and store configuration are consolidated under `src/app/store/`. Use the existing feature hooks and service clients rather than introducing a second global store.
 
 ## UI
 
