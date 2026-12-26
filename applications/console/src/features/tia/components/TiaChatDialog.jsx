@@ -21,8 +21,8 @@ import {
   AutoAwesome,
 } from '@mui/icons-material';
 import TiaCharacterAvatar from './TiaCharacterAvatar.jsx';
-import { useTia } from '../../context/TiaContext.jsx';
-import { IntelligenceService } from '../../services/intelligenceService.js';
+import { useTia } from '../context/TiaContext.jsx';
+import { IntelligenceService } from '../../../services/intelligenceService.js';
 
 const QUICK_PROMPTS = [
   { label: '🌾 Panen Siap Petik', query: 'Apa saja hasil panen yang siap petik minggu ini?' },

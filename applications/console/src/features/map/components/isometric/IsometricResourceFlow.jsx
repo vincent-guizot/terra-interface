@@ -1,10 +1,10 @@
-import { getFlowTypeColor } from "@/helpers/presentation.js";
-import { ecologicalLoops } from "../../data/isometric/ecological-loops.data.js";
+import { getFlowTypeColor } from "@/lib/presentation.js";
+import { ecologicalLoops } from "../../../../data/isometric/ecological-loops.data.js";
 import React, { useState } from 'react';
 import { Box, Typography, Paper, Chip, Grid, Table, TableHead, TableBody, TableRow, TableCell, ButtonGroup, Button, TablePagination } from '@mui/material';
 import { Sync, Bolt, Opacity, Grass, Loop, CheckCircle, ArrowForward, SwapHoriz, FilterList, Egg, Pets, Yard, Park, Warehouse } from '@mui/icons-material';
-import { masterPlanResourceFlows } from '../../data/homestead/master-plan.js';
-import DataSourceBadge from '../ui/DataSourceBadge.js';
+import { masterPlanResourceFlows } from '../../../../data/homestead/master-plan.js';
+import DataSourceBadge from '../../../../components/ui/DataSourceBadge.jsx';
 export default function IsometricResourceFlow() {
   const [activeCycle, setActiveCycle] = useState('all');
   const [flowTypeFilter, setFlowTypeFilter] = useState('all'); // 'all' | 'ACTUAL' | 'PLANNED' | 'ESTIMATED'

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ApiClient } from '../../services/apiClient.js';
+import { ApiClient } from '../../../services/apiClient.js';
 import {
   Alert,
   Box,

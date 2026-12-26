@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { FARM_IMAGE, farmZones } from '../../data/homestead/farm-zones.js';
-import { cn } from '../../lib/utils.js';
+import { FARM_IMAGE, farmZones } from '../../../data/homestead/farm-zones.js';
+import { cn } from '../../../lib/utils.js';
 
 const pct = (value, total) => `${(value / total) * 100}%`;
 

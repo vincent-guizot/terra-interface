@@ -1,5 +1,5 @@
 import React from 'react';
-import { FARM_IMAGE, FLOW_COLORS, getZoneById, zoneCenter, zoneFlows } from '../../data/homestead/farm-zones.js';
+import { FARM_IMAGE, FLOW_COLORS, getZoneById, zoneCenter, zoneFlows } from '../../../data/homestead/farm-zones.js';
 
 const ICON = { energy: '⚡', water: '💧', food: '🌿', waste: '♻️' };
 
