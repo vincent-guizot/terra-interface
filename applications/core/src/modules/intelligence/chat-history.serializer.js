@@ -1,5 +1,3 @@
-"use strict";
-
 function serializeChatAudit(records) {
   return JSON.stringify({
     homestead: "Vincent's Farm (300 m²)",

@@ -1,20 +1,27 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Box, Button, Typography, IconButton } from '@mui/material';
 import { Close } from '@mui/icons-material';
 import TiaCharacterAvatar from './TiaCharacterAvatar.jsx';
 import TiaChatDialog from './TiaChatDialog.jsx';
-import { useTia } from '../context/TiaContext.jsx';
+import { useTia } from '../hooks/useTia.js';
 
 export default function TiaAssistant() {
   const {
     isOpen,
-    isMinimized,
     openTia,
     mood,
     peekMessage,
     showPeek,
     dismissPeek,
   } = useTia();
+
+  // Auto-hide initial peek after 12 seconds so it's not distracting
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      dismissPeek();
+    }, 12000);
+    return () => clearTimeout(timer);
+  }, [dismissPeek]);
 
   return (
     <>

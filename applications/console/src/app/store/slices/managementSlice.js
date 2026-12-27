@@ -81,5 +81,10 @@ export const managementSlice = createSlice({
   },
 });
 
-export const { setActiveTab, setSearchQuery, addBatch } = managementSlice.actions;
+export const {
+  setActiveTab,
+  setSearchQuery,
+  addBatch,
+} = managementSlice.actions;
+
 export default managementSlice.reducer;

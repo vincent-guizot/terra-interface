@@ -1,5 +1,3 @@
-"use strict";
-
 export const joperStandardBenchmarks = [{
   week: 2,
   sampleCount: 10,

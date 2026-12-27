@@ -1,32 +1,38 @@
-"use strict";
+import { StockMovementType } from '@prisma/client';
+import { domainEventBus } from '../domain-event-bus.js';
+import { inventoryService } from '../../../modules/inventory/inventory.service.js';
 
-import * as domain_event_bus_1 from "../domain-event-bus.js";
-import * as inventory_service_1 from "../../../modules/inventory/inventory.service.js";
-import * as client_1 from "@prisma/client";
-function registerInventoryEventListener() {
-  domain_event_bus_1.domainEventBus.on('HARVEST_COMPLETED', async payload => {
+export function registerInventoryEventListener() {
+  domainEventBus.on('HARVEST_COMPLETED', async (payload) => {
     try {
-      console.log(`[EventBus:InventoryListener] Harvest completed for batch ${payload.batchId}: ${payload.quantity} ${payload.unit} of ${payload.productName}`);
-      const items = await inventory_service_1.inventoryService.getItems();
-      const matched = items.find(i => i.name.toLowerCase().includes(payload.productName.toLowerCase()) || payload.productName.toLowerCase().includes(i.name.toLowerCase()));
-      const targetItem = matched || items.find(i => i.id === 'inv-5') || items[0];
+      console.log(
+        `[EventBus:InventoryListener] Harvest completed for batch ${payload.batchId}: ${payload.quantity} ${payload.unit} of ${payload.productName}`,
+      );
+      const items = await inventoryService.getItems();
+      const matched = items.find(
+        (i) =>
+          i.name.toLowerCase().includes(payload.productName.toLowerCase()) ||
+          payload.productName.toLowerCase().includes(i.name.toLowerCase()),
+      );
+      const targetItem = matched || items.find((i) => i.id === 'inv-5') || items[0];
       if (!targetItem) {
         console.warn(`[EventBus:InventoryListener] No target inventory item found for ${payload.productName}`);
         return;
       }
-      const movement = await inventory_service_1.inventoryService.recordMovement({
+      const movement = await inventoryService.recordMovement({
         itemId: targetItem.id,
-        type: client_1.StockMovementType.HARVEST_IN,
+        type: StockMovementType.HARVEST_IN,
         quantityDelta: payload.quantity,
         unit: payload.unit,
         referenceBatchCode: payload.batchId,
         stewardName: payload.stewardName || 'Vincent',
-        notes: `Automated intake from harvested batch ${payload.batchId} (${payload.domain}) to ${payload.destination}`
+        notes: `Automated intake from harvested batch ${payload.batchId} (${payload.domain}) to ${payload.destination}`,
       });
-      console.log(`[EventBus:InventoryListener] Automated stock intake recorded (MovID: ${movement.id}, Item: ${targetItem.name}, NewBalance: ${movement.balanceAfter})`);
+      console.log(
+        `[EventBus:InventoryListener] Automated stock intake recorded (MovID: ${movement.id}, Item: ${targetItem.name}, NewBalance: ${movement.balanceAfter})`,
+      );
     } catch (err) {
       console.error(`[EventBus:InventoryListener] Failed to process HARVEST_COMPLETED: ${err.message}`);
     }
   });
 }
-export { registerInventoryEventListener };

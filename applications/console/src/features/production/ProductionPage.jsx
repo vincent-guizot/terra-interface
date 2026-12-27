@@ -40,19 +40,62 @@ import { productionData } from '../../data/homestead/index.js';
 
 export default function ProductionPage() {
   const [activeCategoryTab, setActiveCategoryTab] = useState('all');
-  const records = useQuery({ queryKey: ['production-batches'], queryFn: () => ApiClient.get('/universal-batches') });
-  const options = useQuery({ queryKey: ['production-options'], queryFn: () => ApiClient.get('/universal-batches/form-options') });
+  const records = useQuery({
+    queryKey: ['production-batches'],
+    queryFn: async () => {
+      try {
+        return await ApiClient.get('/universal-batches');
+      } catch (err) {
+        if (ApiClient.isDemoMode()) return [];
+        throw err;
+      }
+    },
+  });
+  const options = useQuery({
+    queryKey: ['production-options'],
+    queryFn: async () => {
+      try {
+        return await ApiClient.get('/universal-batches/form-options');
+      } catch (err) {
+        if (ApiClient.isDemoMode()) return { zones: [], items: [] };
+        throw err;
+      }
+    },
+  });
   const zones = options.data?.zones ?? [];
   const items = options.data?.items ?? [];
-  const batches = (records.data ?? []).map(b => ({
-    id: b.id, code: b.batchCode, crop: b.name, category: b.domain, stage: b.status,
-    plantedDate: b.startDate.slice(0, 10), estimatedHarvest: b.expectedEndDate?.slice(0, 10) ?? '—',
-    status: b.status, initialQuantity: b.initialQuantity, unit: b.measurementUnit, targetYield: b.notes ?? '—', zone: b.zone.name, farm: b.zone.homesteadId
-  }));
-  const harvests = (records.data ?? []).flatMap(b => b.outputs.map(h => ({
-    id: h.id, date: h.harvestDate, item: h.productName, qty: h.quantity + ' ' + h.measurementUnit,
-    quality: h.qualityGrade, zone: b.zone.name
-  }))).sort((a, b) => b.date.localeCompare(a.date));
+  const isDemoFallback = ApiClient.isDemoMode() && (!records.data || records.data.length === 0);
+  const batches = isDemoFallback
+    ? productionData.activeBatches
+    : (records.data ?? []).map(b => ({
+        id: b.id,
+        code: b.batchCode,
+        crop: b.name,
+        category: b.domain,
+        stage: b.status,
+        plantedDate: b.startDate?.slice?.(0, 10) ?? '—',
+        estimatedHarvest: b.expectedEndDate?.slice?.(0, 10) ?? '—',
+        status: b.status,
+        initialQuantity: b.initialQuantity,
+        unit: b.measurementUnit,
+        targetYield: b.notes ?? '—',
+        zone: b.zone?.name ?? '—',
+        farm: b.zone?.homesteadId ?? '',
+      }));
+  const harvests = isDemoFallback
+    ? productionData.recentHarvests
+    : (records.data ?? [])
+        .flatMap(b =>
+          (b.outputs ?? []).map(h => ({
+            id: h.id,
+            date: h.harvestDate ?? '',
+            item: h.productName,
+            qty: `${h.quantity} ${h.measurementUnit}`,
+            quality: h.qualityGrade,
+            zone: b.zone?.name ?? '—',
+          })),
+        )
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());

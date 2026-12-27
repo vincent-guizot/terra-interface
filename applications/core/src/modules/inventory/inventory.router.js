@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import inventoryController from './inventory.controller.js';
+
 const router = Router();
 router.get('/summary', inventoryController.getSummary);
 router.get('/items', inventoryController.getItems);
@@ -9,7 +10,5 @@ router.get('/locations', inventoryController.getLocations);
 router.post('/movements', inventoryController.recordStockMovement);
 router.get('/movements', inventoryController.getMovements);
 router.get('/', inventoryController.getItems);
-"use strict";
-import * as inventory_service_1 from './inventory.service.js';
-const service = inventory_service_1.default;
+
 export default router;

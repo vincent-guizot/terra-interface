@@ -3,9 +3,9 @@ import { Provider as ReduxProvider } from 'react-redux';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
-import { TooltipProvider } from '../../components/ui/tooltip.jsx';
-import store from '../store/index.js';
-import terraTheme from '../../theme/terraTheme.js';
+import store from '@/app/store/index.js';
+import { TooltipProvider } from '@/components/ui/tooltip.jsx';
+import terraTheme from '@/theme/terraTheme.js';
 
 // Instantiate TanStack Query client with homestead defaults
 const queryClient = new QueryClient({

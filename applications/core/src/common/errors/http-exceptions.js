@@ -1,6 +1,4 @@
-"use strict";
-
-class HttpException extends Error {
+export class HttpException extends Error {
   constructor(message, status = 500) {
     super(message);
     this.message = message;
@@ -8,16 +6,15 @@ class HttpException extends Error {
     this.name = this.constructor.name;
   }
 }
-class NotFoundException extends HttpException {
+
+export class NotFoundException extends HttpException {
   constructor(message = 'Resource Not Found') {
     super(message, 404);
   }
 }
-class BadRequestException extends HttpException {
+
+export class BadRequestException extends HttpException {
   constructor(message = 'Bad Request') {
     super(message, 400);
   }
 }
-export { HttpException };
-export { NotFoundException };
-export { BadRequestException };

@@ -1,5 +1,3 @@
-"use strict";
-
 export const activePaddockPlan = [{
   paddockId: 'pad-1',
   name: 'Orchard Understory Paddock A',

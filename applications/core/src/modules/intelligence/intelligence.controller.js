@@ -42,8 +42,12 @@ export async function dismissRecommendation(req, res, next) {
 
 export async function diagnosePlant(req, res, next) {
   try {
-    const { leafZone, chlorosisType } = req.query;
-    const diagnosis = await intelligenceService.diagnosePlant(leafZone || 'lower', chlorosisType || 'uniform');
+    const { leafZone, chlorosisType, cropType } = req.query;
+    const diagnosis = await intelligenceService.diagnosePlant({
+      leafZone: leafZone || 'lower',
+      chlorosisType: chlorosisType || 'uniform',
+      cropType,
+    });
     return sendSuccess(res, diagnosis, 'Plant diagnosis generated');
   } catch (err) {
     return next(err);

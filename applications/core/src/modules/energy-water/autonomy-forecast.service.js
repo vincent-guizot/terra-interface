@@ -1,5 +1,3 @@
-"use strict";
-
 let AutonomyForecastService = class AutonomyForecastService {
   calculateWaterAutonomyDays(currentLiters, dailyConsumptionLiters, rainfallForecastLiters = 0) {
     const effectiveReserve = currentLiters + rainfallForecastLiters;

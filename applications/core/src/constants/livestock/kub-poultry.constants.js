@@ -1,5 +1,3 @@
-"use strict";
-
 function calculateHenDayProduction(hens, eggs, feedKg) {
   return {
     date: new Date().toISOString().split('T')[0],

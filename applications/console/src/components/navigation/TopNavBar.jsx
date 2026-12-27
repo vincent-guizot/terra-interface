@@ -1,5 +1,5 @@
 import NotificationBell from './NotificationBell.jsx';
-import React, { useState } from 'react';
+import React from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Sprout,
@@ -24,7 +24,10 @@ import {
   Settings,
   Sparkles,
 } from 'lucide-react';
-import { useTia } from '../../features/tia/index.js';
+import { useTia } from '@/features/tia/index.js';
+import { useAppDispatch, useAppSelector } from '@/app/store/hooks.js';
+import { selectIsMobileNavOpen } from '@/app/store/selectors/uiSelectors.js';
+import { toggleMobileNav } from '@/app/store/slices/uiSlice.js';
 import { Button } from '../ui/button.jsx';
 import {
   DropdownMenu,
@@ -39,9 +42,11 @@ import { PATHS } from '../../app/router/paths.js';
 
 export default function TopNavBar() {
   const { openTia } = useTia();
+  const dispatch = useAppDispatch();
+  const mobileMenuOpen = useAppSelector(selectIsMobileNavOpen);
+  const setMobileMenuOpen = (next) => dispatch(toggleMobileNav(next));
   const location = useLocation();
   const navigate = useNavigate();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
     { name: 'Overview', path: PATHS.HOME, icon: Sprout },

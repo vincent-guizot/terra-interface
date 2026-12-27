@@ -1,77 +1,46 @@
 import circularService from './circular.service.js';
 import { sendSuccess, sendCreated } from '../../utils/response.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
 
-export async function getOverview(_req, res, next) {
-  try {
-    const data = await circularService.getCircularOverview();
-    return sendSuccess(res, data, 'Circular economy overview retrieved');
-  } catch (err) {
-    return next(err);
-  }
-}
+export const getOverview = asyncHandler(async (_req, res) => {
+  const data = await circularService.getCircularOverview();
+  return sendSuccess(res, data, 'Circular economy overview retrieved');
+});
 
-export async function getBsfTrays(_req, res, next) {
-  try {
-    const trays = await circularService.getBsfTrays();
-    return sendSuccess(res, trays, 'BSF trays retrieved');
-  } catch (err) {
-    return next(err);
-  }
-}
+export const getBsfTrays = asyncHandler(async (_req, res) => {
+  const trays = await circularService.getBsfTrays();
+  return sendSuccess(res, trays, 'BSF trays retrieved');
+});
 
-export async function recordBsfFeed(req, res, next) {
-  try {
-    const result = await circularService.recordBsfFeed(req.body);
-    return sendCreated(res, result, 'BSF feed intake recorded');
-  } catch (err) {
-    return next(err);
-  }
-}
+export const recordBsfFeed = asyncHandler(async (req, res) => {
+  const result = await circularService.recordBsfFeed(req.body);
+  return sendCreated(res, result, 'BSF feed intake recorded');
+});
 
-export async function recordMaggotHarvest(req, res, next) {
-  try {
-    const result = await circularService.recordMaggotHarvest(req.body);
-    return sendCreated(res, result, 'Maggot harvest recorded');
-  } catch (err) {
-    return next(err);
-  }
-}
+export const recordMaggotHarvest = asyncHandler(async (req, res) => {
+  const result = await circularService.recordMaggotHarvest(req.body);
+  return sendCreated(res, result, 'Maggot harvest recorded');
+});
 
-export async function getCompostBatches(_req, res, next) {
-  try {
-    const batches = await circularService.getCompostBatches();
-    return sendSuccess(res, batches, 'Compost batches retrieved');
-  } catch (err) {
-    return next(err);
-  }
-}
+export const getCompostBatches = asyncHandler(async (_req, res) => {
+  const batches = await circularService.getCompostBatches();
+  return sendSuccess(res, batches, 'Compost batches retrieved');
+});
 
-export async function getThermophilicProfile(_req, res, next) {
-  try {
-    const profile = await circularService.getThermophilicProfile();
-    return sendSuccess(res, profile, 'Bokashi thermophilic temperature profile retrieved');
-  } catch (err) {
-    return next(err);
-  }
-}
+export const getThermophilicProfile = asyncHandler(async (_req, res) => {
+  const profile = await circularService.getThermophilicProfile();
+  return sendSuccess(res, profile, 'Bokashi thermophilic temperature profile retrieved');
+});
 
-export async function recordCompostTurn(req, res, next) {
-  try {
-    const result = await circularService.recordCompostTurn(req.body);
-    return sendSuccess(res, result);
-  } catch (err) {
-    return next(err);
-  }
-}
+export const recordCompostTurn = asyncHandler(async (req, res) => {
+  const result = await circularService.recordCompostTurn(req.body);
+  return sendSuccess(res, result);
+});
 
-export async function recordCompostHarvest(req, res, next) {
-  try {
-    const result = await circularService.recordCompostHarvest(req.body);
-    return sendSuccess(res, result);
-  } catch (err) {
-    return next(err);
-  }
-}
+export const recordCompostHarvest = asyncHandler(async (req, res) => {
+  const result = await circularService.recordCompostHarvest(req.body);
+  return sendSuccess(res, result);
+});
 
 export default {
   getOverview,

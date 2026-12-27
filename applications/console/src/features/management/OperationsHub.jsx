@@ -1,20 +1,20 @@
-import { getStatusColor } from "@/lib/presentation.js";
+import { getStatusColor } from '@/lib/presentation.js';
 import { useQuery } from '@tanstack/react-query';
-import { ApiClient } from '../../services/apiClient.js';
+import { ApiClient } from '@/services/apiClient.js';
 import { Link } from 'react-router-dom';
-import { PATHS } from '../../app/router/paths.js';
-import React, { useState } from 'react';
-import Head from '../../components/shared/PageHead.jsx';
-import { Box, Typography, Paper, Chip, Button, Grid, TextField, InputAdornment, IconButton, Divider, Drawer, Dialog, DialogTitle, DialogContent, DialogActions, MenuItem, Snackbar, Alert } from '@mui/material';
-import { Grass, Pets, SetMeal, Loop, Inventory2Outlined, Bolt, SettingsSuggest, Search, Add, FilterList, Close, Spa, Egg, Opacity, RestaurantMenu } from '@mui/icons-material';
-import { initialProductionConfig, initialInventoryData, initialEnergyWaterData } from '../../data/operations/index.js';
-import { AddCultivationBatchDrawer, RecordCultivationHarvestDrawer } from '../cultivation/index.js';
-import { RecordEggHarvestDrawer, LogLivestockFeedDrawer } from '../livestock/index.js';
-import { RecordWaterTestDrawer, LogFishFeedingDrawer } from '../aquaculture/index.js';
-import { RecordBsfFeedDrawer, RecordMaggotHarvestDrawer, RecordCompostTurnDrawer } from '../circular/index.js';
-import { RecordStockMovementDrawer, InventoryLedgerHistoryDrawer } from '../inventory/index.js';
-import { ConfigureDispatchPolicyDrawer, ManualTelemetryIngestDrawer } from '../microgrid/index.js';
+import { PATHS } from '@/app/router/paths.js';
+import React, { useState, useEffect } from 'react';
+import Head from '@/components/shared/PageHead.jsx';
+import { useAppDispatch, useAppSelector } from '@/app/store/hooks.js';
+import { selectManagementSearchQuery } from '@/app/store/selectors/managementSelectors.js';
+import { setActiveTab, setSearchQuery as setSearchQueryAction } from '@/app/store/slices/managementSlice.js';
+import { Box, Typography, Paper, Chip, Button, TextField, InputAdornment, Snackbar, Alert } from '@mui/material';
+import { Grass, Pets, SetMeal, Loop, Inventory2Outlined, Bolt, SettingsSuggest, Search, Add, FilterList } from '@mui/icons-material';
+import { initialProductionConfig, initialInventoryData, initialEnergyWaterData } from '@/data/operations/index.js';
 import { CultivationTab, LivestockTab, AquacultureTab, CircularTab, InventoryTab, EnergyWaterTab, ConfigTab } from './components/index.js';
+import RecordDetailDrawer from './components/RecordDetailDrawer.jsx';
+import CreateBatchModal from './components/CreateBatchModal.jsx';
+import OperationsDrawers from './components/OperationsDrawers.jsx';
 function formatLivestockBatch(batch) {
   const history = batch.events.flatMap(event => {
     const { quantityKg, feedType, eggsCollected, henDayProductionPercent, notes } = event.data ?? {};
@@ -61,10 +61,16 @@ function formatAquacultureBatch(batch, waterQuality) {
 export default function OperationsHub({
   forcedTab = null
 }) {
+  const dispatch = useAppDispatch();
   const activeModule = forcedTab || 'cultivation';
-  const [searchQuery, setSearchQuery] = useState('');
+  const searchQuery = useAppSelector(selectManagementSearchQuery);
+  const setSearchQuery = (query) => dispatch(setSearchQueryAction(query));
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+
+  useEffect(() => {
+    dispatch(setActiveTab(activeModule));
+  }, [dispatch, activeModule]);
 
   // Data States
   const [config, setConfig] = useState(initialProductionConfig);
@@ -680,529 +686,152 @@ export default function OperationsHub({
       )}
 
       {/* CONTEXTUAL DETAIL DRAWER */}
-      <Drawer anchor="right" open={detailDrawerOpen} onClose={() => setDetailDrawerOpen(false)} PaperProps={{
-      sx: {
-        width: {
-          xs: '100%',
-          sm: 460
-        },
-        p: 3,
-        bgcolor: 'hsl(var(--card))',
-        borderLeft: '1px solid hsl(var(--foreground)/0.1)'
-      }
-    }}>
-        {selectedRecord && <Box sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%'
-      }}>
-            <Box sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          mb: 1.5
-        }}>
-              <Chip label={selectedRecord.code || 'RECORD'} size="small" sx={{
-            bgcolor: 'hsl(var(--foreground)/0.08)',
-            color: 'hsl(var(--foreground))',
-            fontWeight: 800
-          }} />
-              <IconButton onClick={() => setDetailDrawerOpen(false)} size="small">
-                <Close fontSize="small" />
-              </IconButton>
-            </Box>
-
-            <Typography variant="h5" sx={{
-          fontWeight: 800,
-          color: 'hsl(var(--foreground))',
-          mb: 0.5
-        }}>
-              {selectedRecord.name || selectedRecord.breed}
-            </Typography>
-            <Typography variant="caption" sx={{
-          color: 'hsl(var(--muted-foreground))',
-          fontWeight: 600,
-          display: 'block',
-          mb: 2
-        }}>
-              Location: {selectedRecord.zone || selectedRecord.location || "Vincent's Farm"}
-            </Typography>
-
-            <Divider sx={{
-          mb: 2
-        }} />
-
-            {/* Lifecycle Status Pill */}
-            {selectedRecord.status && <Box sx={{
-          p: 1.5,
-          borderRadius: 2.5,
-          bgcolor: 'hsl(var(--background))',
-          mb: 2
-        }}>
-                <Typography variant="caption" sx={{
-            color: 'hsl(var(--muted-foreground))',
-            display: 'block'
-          }}>Universal Batch State</Typography>
-                <Typography variant="subtitle1" sx={{
-            fontWeight: 800,
-            color: 'hsl(var(--foreground))'
-          }}>
-                  {selectedRecord.status}
-                </Typography>
-                <Typography variant="caption" sx={{
-            color: 'hsl(var(--muted-foreground))'
-          }}>
-                  Timeline: {selectedRecord.startDate} &rarr; {selectedRecord.expectedEndDate}
-                </Typography>
-              </Box>}
-
-            {/* Quick Action: Log Harvest Output (Cultivation) */}
-            {selectedRecord.harvests && activeModule === 'cultivation' && <Button fullWidth variant="outlined" size="small" startIcon={<Spa />} onClick={() => {
+      <RecordDetailDrawer
+        open={detailDrawerOpen}
+        onClose={() => setDetailDrawerOpen(false)}
+        selectedRecord={selectedRecord}
+        activeModule={activeModule}
+        onOpenHarvest={(rec) => {
           setDetailDrawerOpen(false);
-          setHarvestBatch(selectedRecord);
+          setHarvestBatch(rec);
           setHarvestDrawerOpen(true);
-        }} sx={{
-          borderRadius: 2.5,
-          textTransform: 'none',
-          fontWeight: 700,
-          color: 'hsl(var(--primary))',
-          borderColor: 'hsl(var(--primary))',
-          '&:hover': {
-            bgcolor: 'hsl(var(--primary)/0.08)',
-            borderColor: 'hsl(var(--foreground))'
-          },
-          mb: 2.5
-        }}>
-                + Log Harvest Output
-              </Button>}
-
-            {/* Quick Actions: Livestock (Egg Harvest & Feed) */}
-            {activeModule === 'livestock' && <Box sx={{
-          display: 'flex',
-          gap: 1,
-          mb: 2.5
-        }}>
-                <Button fullWidth variant="outlined" size="small" startIcon={<Egg />} onClick={() => {
-            setDetailDrawerOpen(false);
-            setActiveLivestockBatch(selectedRecord);
-            setEggHarvestDrawerOpen(true);
-          }} sx={{
-            borderRadius: 2.5,
-            textTransform: 'none',
-            fontWeight: 700,
-            color: '#D97706',
-            borderColor: '#D97706',
-            '&:hover': {
-              bgcolor: 'rgba(217, 119, 6, 0.08)',
-              borderColor: '#B45309'
-            }
-          }}>
-                  Record Eggs
-                </Button>
-                <Button fullWidth variant="outlined" size="small" startIcon={<RestaurantMenu />} onClick={() => {
-            setDetailDrawerOpen(false);
-            setActiveLivestockBatch(selectedRecord);
-            setLivestockFeedDrawerOpen(true);
-          }} sx={{
-            borderRadius: 2.5,
-            textTransform: 'none',
-            fontWeight: 700,
-            color: 'hsl(var(--primary))',
-            borderColor: 'hsl(var(--primary))',
-            '&:hover': {
-              bgcolor: 'hsl(var(--primary)/0.08)',
-              borderColor: 'hsl(var(--foreground))'
-            }
-          }}>
-                  Log Feed
-                </Button>
-              </Box>}
-
-            {/* Quick Actions: Aquaculture (Water Test & Fish Feed) */}
-            {activeModule === 'aquaculture' && <Box sx={{
-          display: 'flex',
-          gap: 1,
-          mb: 2.5
-        }}>
-                <Button fullWidth variant="outlined" size="small" startIcon={<Opacity />} onClick={() => {
-            setDetailDrawerOpen(false);
-            setActiveAquaPond(selectedRecord);
-            setWaterTestDrawerOpen(true);
-          }} sx={{
-            borderRadius: 2.5,
-            textTransform: 'none',
-            fontWeight: 700,
-            color: '#2563EB',
-            borderColor: '#2563EB',
-            '&:hover': {
-              bgcolor: 'rgba(37, 99, 235, 0.08)',
-              borderColor: '#1D4ED8'
-            }
-          }}>
-                  Water Test
-                </Button>
-                <Button fullWidth variant="outlined" size="small" startIcon={<SetMeal />} onClick={() => {
-            setDetailDrawerOpen(false);
-            setActiveAquaPond(selectedRecord);
-            setFishFeedDrawerOpen(true);
-          }} sx={{
-            borderRadius: 2.5,
-            textTransform: 'none',
-            fontWeight: 700,
-            color: 'hsl(var(--primary))',
-            borderColor: 'hsl(var(--primary))',
-            '&:hover': {
-              bgcolor: 'hsl(var(--primary)/0.08)',
-              borderColor: 'hsl(var(--foreground))'
-            }
-          }}>
-                  Fish Feed
-                </Button>
-              </Box>}
-
-            {/* Output / Harvest Records */}
-            {selectedRecord.harvests && selectedRecord.harvests.length > 0 && <Box sx={{
-          mb: 2.5
-        }}>
-                <Typography variant="subtitle2" sx={{
-            fontWeight: 800,
-            color: 'hsl(var(--foreground))',
-            mb: 1
-          }}>
-                  Recorded Batch Outputs ({selectedRecord.harvests.length})
-                </Typography>
-                <Box sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 1
-          }}>
-                  {selectedRecord.harvests.map((h, idx) => <Box key={idx} sx={{
-              p: 1.2,
-              borderRadius: 2,
-              bgcolor: 'hsl(var(--secondary))',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center'
-            }}>
-                      <Box>
-                        <Typography variant="caption" sx={{
-                  fontWeight: 700,
-                  color: 'hsl(var(--foreground))'
-                }}>{h.date}</Typography>
-                        <Typography variant="caption" sx={{
-                  color: 'hsl(var(--muted-foreground))',
-                  display: 'block'
-                }}>Grade: {h.grade || 'Prime'}</Typography>
-                      </Box>
-                      <Typography variant="subtitle2" sx={{
-                fontWeight: 800,
-                color: 'hsl(var(--primary))'
-              }}>
-                        {h.quantity} {h.unit}
-                      </Typography>
-                    </Box>)}
-                </Box>
-              </Box>}
-
-            {/* Audit History Log */}
-            <Typography variant="subtitle2" sx={{
-          fontWeight: 800,
-          color: 'hsl(var(--foreground))',
-          mb: 1
-        }}>
-              Operational Audit History
-            </Typography>
-            <Box sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1,
-          overflowY: 'auto',
-          flexGrow: 1
-        }}>
-              {(selectedRecord.history || [{
-            date: '2026-11-12',
-            action: 'Record initialized by steward Vincent',
-            user: 'Vincent'
-          }]).map((h, idx) => <Box key={idx} sx={{
-            p: 1.2,
-            borderRadius: 2,
-            bgcolor: 'hsl(var(--background))',
-            borderLeft: '3px solid hsl(var(--primary))'
-          }}>
-                  <Typography variant="caption" sx={{
-              fontWeight: 700,
-              color: 'hsl(var(--foreground))'
-            }}>{h.action}{h.notes && ` · ${h.notes}`}</Typography>
-                  <Typography variant="caption" sx={{
-              color: 'hsl(var(--muted-foreground))',
-              display: 'block'
-            }}>{h.date} • {h.user}</Typography>
-                </Box>)}
-            </Box>
-
-            <Box sx={{
-          pt: 2,
-          mt: 'auto',
-          borderTop: '1px solid hsl(var(--foreground)/0.08)'
-        }}>
-              <Button fullWidth variant="outlined" onClick={() => setDetailDrawerOpen(false)} sx={{
-            borderRadius: 1.5,
-            textTransform: 'none',
-            fontWeight: 700,
-            borderColor: 'hsl(var(--foreground)/0.2)',
-            color: 'hsl(var(--foreground))'
-          }}>
-                Close Console
-              </Button>
-            </Box>
-          </Box>}
-      </Drawer>
+        }}
+        onOpenEggHarvest={(rec) => {
+          setDetailDrawerOpen(false);
+          setActiveLivestockBatch(rec);
+          setEggHarvestDrawerOpen(true);
+        }}
+        onOpenLivestockFeed={(rec) => {
+          setDetailDrawerOpen(false);
+          setActiveLivestockBatch(rec);
+          setLivestockFeedDrawerOpen(true);
+        }}
+        onOpenWaterTest={(rec) => {
+          setDetailDrawerOpen(false);
+          setActiveAquaPond(rec);
+          setWaterTestDrawerOpen(true);
+        }}
+        onOpenFishFeed={(rec) => {
+          setDetailDrawerOpen(false);
+          setActiveAquaPond(rec);
+          setFishFeedDrawerOpen(true);
+        }}
+      />
 
       {/* CONTEXTUAL ADD UNIVERSAL BATCH MODAL */}
-      <Dialog open={addModalOpen} onClose={() => setAddModalOpen(false)} maxWidth="sm" fullWidth PaperProps={{
-      sx: {
-        borderRadius: 1.5,
-        p: 1.5,
-        bgcolor: 'hsl(var(--card))'
-      }
-    }}>
-        <DialogTitle>
-          <Typography variant="h6" sx={{
-          fontWeight: 800,
-          color: 'hsl(var(--foreground))'
-        }}>
-            Register New Universal Batch
-          </Typography>
-          <Typography variant="caption" sx={{
-          color: 'hsl(var(--muted-foreground))'
-        }}>
-            Lifecycle: Draft &rarr; Planned &rarr; Active &rarr; On Hold &rarr; Completed
-          </Typography>
-        </DialogTitle>
-        <form onSubmit={handleCreateUniversalBatch}>
-          <DialogContent>
-            {(batchFormError || batchOptions.error) && <Alert severity="error">{batchFormError || batchOptions.error.message}</Alert>}
-            <Grid container spacing={2}>
-              <Grid item xs={12}>
-                <TextField fullWidth required label="Batch Name" placeholder="e.g. Winter Romanesco Hydroponic NFT, Joper Broiler Cycle 5" value={batchForm.name} onChange={e => setBatchForm({
-                ...batchForm,
-                name: e.target.value
-              })} size="small" sx={{
-                '& fieldset': {
-                  borderRadius: 1.5
-                }
-              }} />
-              </Grid>
-              {!persistedBatchTab && <>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth select label="Production Domain" value={batchForm.domain} onChange={e => setBatchForm({
-                ...batchForm,
-                domain: e.target.value
-              })} size="small" sx={{
-                '& fieldset': {
-                  borderRadius: 1.5
-                }
-              }}>
-                  <MenuItem value="Cultivation">Cultivation</MenuItem>
-                  <MenuItem value="Livestock">Livestock</MenuItem>
-                  <MenuItem value="Aquaculture">Aquaculture</MenuItem>
-                  <MenuItem value="Circular">Circular</MenuItem>
-                </TextField>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth select label="Lifecycle Status" value={batchForm.status} onChange={e => setBatchForm({
-                ...batchForm,
-                status: e.target.value
-              })} size="small" sx={{
-                '& fieldset': {
-                  borderRadius: 1.5
-                }
-              }}>
-                  <MenuItem value="Draft">Draft</MenuItem>
-                  <MenuItem value="Planned">Planned</MenuItem>
-                  <MenuItem value="Active">Active</MenuItem>
-                  <MenuItem value="On Hold">On Hold</MenuItem>
-                  <MenuItem value="Completed">Completed</MenuItem>
-                </TextField>
-              </Grid>
-              </>}
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth required type="number" label="Initial Quantity" value={batchForm.initialQuantity} onChange={e => setBatchForm({
-                ...batchForm,
-                initialQuantity: e.target.value
-              })} size="small" sx={{
-                '& fieldset': {
-                  borderRadius: 1.5
-                }
-              }} />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth select label="Measurement Unit" value={batchForm.unit} onChange={e => setBatchForm({
-                ...batchForm,
-                unit: e.target.value
-              })} size="small" sx={{
-                '& fieldset': {
-                  borderRadius: 1.5
-                }
-              }}>
-                  {config.measurementUnits.map(u => <MenuItem key={u} value={u}>{u}</MenuItem>)}
-                </TextField>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth required type="date" label="Start Date" InputLabelProps={{
-                shrink: true
-              }} value={batchForm.startDate} onChange={e => setBatchForm({
-                ...batchForm,
-                startDate: e.target.value
-              })} size="small" sx={{
-                '& fieldset': {
-                  borderRadius: 1.5
-                }
-              }} />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth type="date" label="Expected End Date" InputLabelProps={{
-                shrink: true
-              }} value={batchForm.expectedEndDate} onChange={e => setBatchForm({
-                ...batchForm,
-                expectedEndDate: e.target.value
-              })} size="small" sx={{
-                '& fieldset': {
-                  borderRadius: 1.5
-                }
-              }} />
-              </Grid>
-              <Grid item xs={12}>
-                <TextField fullWidth required select label="Homestead Zone / Location" value={batchForm.zone} onChange={e => setBatchForm({
-                ...batchForm,
-                zone: e.target.value
-              })} size="small" sx={{
-                '& fieldset': {
-                  borderRadius: 1.5
-                }
-              }}>
-                  {persistedBatchTab
-                    ? batchOptions.data?.zones.map(zone => <MenuItem key={zone.id} value={zone.id}>{zone.name}</MenuItem>)
-                    : <>
-                  <MenuItem value="Zone 1: Micro-Greenhouse">Zone 1: Micro-Greenhouse</MenuItem>
-                  <MenuItem value="Zone 2: Aquaponics">Zone 2: Aquaponics & Tilapia Pond</MenuItem>
-                  <MenuItem value="Zone 3: Poultry Hub">Zone 3: Poultry & BSF Hub</MenuItem>
-                  <MenuItem value="Zone 4: Permaculture Beds">Zone 4: Permaculture Beds</MenuItem>
-                  <MenuItem value="Zone 5: Solar Array">Zone 5: Solar Array & Battery</MenuItem>
-                  <MenuItem value="Zone 6: Water Catchment">Zone 6: Water Catchment</MenuItem>
-                    </>}
-                </TextField>
-              </Grid>
-              <Grid item xs={12}>
-                <TextField fullWidth multiline rows={2} label="Operational Instructions / Notes" placeholder="Feed type, seed provenance, nursery chamber..." value={batchForm.notes} onChange={e => setBatchForm({
-                ...batchForm,
-                notes: e.target.value
-              })} size="small" sx={{
-                '& fieldset': {
-                  borderRadius: 1.5
-                }
-              }} />
-              </Grid>
-            </Grid>
-          </DialogContent>
-          <DialogActions sx={{
-          px: 3,
-          pb: 2.5
-        }}>
-            <Button onClick={() => setAddModalOpen(false)} sx={{
-            color: 'hsl(var(--muted-foreground))',
-            textTransform: 'none',
-            fontWeight: 600
-          }}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={savingBatch || (persistedBatchTab && !batchForm.zone)} variant="contained" sx={{
-            bgcolor: 'hsl(var(--primary))',
-            color: 'hsl(var(--primary-foreground)) !important',
-            borderRadius: 1.5,
-            px: 3,
-            textTransform: 'none',
-            fontWeight: 700,
-            boxShadow: '0 2px 8px hsl(var(--primary)/0.2)',
-            '&:hover': {
-              bgcolor: 'hsl(var(--foreground))',
-              color: 'hsl(var(--primary-foreground)) !important'
-            }
-          }}>
-              Create Universal Batch
-            </Button>
-          </DialogActions>
-        </form>
-      </Dialog>
+      <CreateBatchModal
+        open={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        onSubmit={handleCreateUniversalBatch}
+        batchForm={batchForm}
+        setBatchForm={setBatchForm}
+        batchFormError={batchFormError}
+        batchOptions={batchOptions}
+        persistedBatchTab={persistedBatchTab}
+        measurementUnits={config.measurementUnits}
+        savingBatch={savingBatch}
+      />
 
       {/* SNACKBAR */}
-      <Snackbar open={Boolean(toastMsg)} autoHideDuration={4000} onClose={() => setToastMsg('')} anchorOrigin={{
-      vertical: 'bottom',
-      horizontal: 'center'
-    }}>
-        <Alert onClose={() => setToastMsg('')} severity="success" sx={{
-        borderRadius: 1.5,
-        bgcolor: 'hsl(var(--primary))',
-        color: 'hsl(var(--primary-foreground))',
-        fontWeight: 600
-      }}>
+      <Snackbar
+        open={Boolean(toastMsg)}
+        autoHideDuration={4000}
+        onClose={() => setToastMsg('')}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          onClose={() => setToastMsg('')}
+          severity="success"
+          sx={{
+            borderRadius: 1.5,
+            bgcolor: 'hsl(var(--primary))',
+            color: 'hsl(var(--primary-foreground))',
+            fontWeight: 600,
+          }}
+        >
           {toastMsg}
         </Alert>
       </Snackbar>
 
-      {/* CULTIVATION FEATURE DRAWERS */}
-      <AddCultivationBatchDrawer open={cultivationDrawerOpen} onClose={() => setCultivationDrawerOpen(false)} onBatchCreated={handleCultivationBatchCreated} />
-      <RecordCultivationHarvestDrawer open={harvestDrawerOpen} onClose={() => {
-      setHarvestDrawerOpen(false);
-      setHarvestBatch(null);
-    }} batch={harvestBatch} onHarvestLogged={handleHarvestLogged} />
-
-      {/* LIVESTOCK FEATURE DRAWERS */}
-      <RecordEggHarvestDrawer open={eggHarvestDrawerOpen} onClose={() => {
-      setEggHarvestDrawerOpen(false);
-      setActiveLivestockBatch(null);
-    }} batch={activeLivestockBatch} onEggHarvestLogged={handleEggHarvestLogged} />
-      <LogLivestockFeedDrawer open={livestockFeedDrawerOpen} onClose={() => {
-      setLivestockFeedDrawerOpen(false);
-      setActiveLivestockBatch(null);
-    }} batch={activeLivestockBatch} onFeedLogged={handleLivestockFeedLogged} />
-
-      {/* AQUACULTURE FEATURE DRAWERS */}
-      <RecordWaterTestDrawer open={waterTestDrawerOpen} onClose={() => {
-      setWaterTestDrawerOpen(false);
-      setActiveAquaPond(null);
-    }} pond={activeAquaPond} onWaterTestLogged={handleWaterTestLogged} />
-      <LogFishFeedingDrawer open={fishFeedDrawerOpen} onClose={() => {
-      setFishFeedDrawerOpen(false);
-      setActiveAquaPond(null);
-    }} pond={activeAquaPond} onFeedingLogged={handleFishFeedLogged} />
-
-      {/* CIRCULAR SYSTEMS FEATURE DRAWERS */}
-      <RecordBsfFeedDrawer open={bsfFeedDrawerOpen} onClose={() => {
-      setBsfFeedDrawerOpen(false);
-      setActiveBsfBatch(null);
-    }} batch={activeBsfBatch} onFeedLogged={handleBsfFeedLogged} />
-      <RecordMaggotHarvestDrawer open={maggotHarvestDrawerOpen} onClose={() => {
-      setMaggotHarvestDrawerOpen(false);
-      setActiveBsfBatch(null);
-    }} batch={activeBsfBatch} onHarvestLogged={handleMaggotHarvestLogged} />
-      <RecordCompostTurnDrawer open={compostTurnDrawerOpen} onClose={() => {
-      setCompostTurnDrawerOpen(false);
-      setActiveCompostBatch(null);
-    }} batch={activeCompostBatch} onTurnLogged={handleCompostTurnLogged} />
-
-      {/* INVENTORY LEDGER FEATURE DRAWERS */}
-      <RecordStockMovementDrawer open={stockMovementDrawerOpen} onClose={() => {
-      setStockMovementDrawerOpen(false);
-      setActiveInventoryItem(null);
-    }} item={activeInventoryItem || inventory.items[0]} items={inventory.items} onMovementLogged={handleStockMovementLogged} />
-      <InventoryLedgerHistoryDrawer open={ledgerHistoryDrawerOpen} onClose={() => {
-      setLedgerHistoryDrawerOpen(false);
-      setActiveInventoryItem(null);
-    }} item={activeInventoryItem} />
-
-      {/* MICROGRID FEATURE DRAWERS */}
-      <ConfigureDispatchPolicyDrawer open={dispatchDrawerOpen} onClose={() => setDispatchDrawerOpen(false)} onPolicyUpdated={pol => setToastMsg(`Dispatch policy updated: ${pol.solarDumpMode}`)} />
-      <ManualTelemetryIngestDrawer open={manualIngestDrawerOpen} onClose={() => setManualIngestDrawerOpen(false)} onTelemetryIngested={snap => setToastMsg(`Probe telemetry ingested: ${snap.solarGenerationKw} kW solar, ${snap.batterySoC}% SoC`)} />
+      {/* DOMAIN FEATURE DRAWERS */}
+      <OperationsDrawers
+        cultivationDrawerOpen={cultivationDrawerOpen}
+        closeCultivationDrawer={() => setCultivationDrawerOpen(false)}
+        onBatchCreated={handleCultivationBatchCreated}
+        harvestDrawerOpen={harvestDrawerOpen}
+        closeHarvestDrawer={() => {
+          setHarvestDrawerOpen(false);
+          setHarvestBatch(null);
+        }}
+        harvestBatch={harvestBatch}
+        onHarvestLogged={handleHarvestLogged}
+        eggHarvestDrawerOpen={eggHarvestDrawerOpen}
+        closeEggHarvestDrawer={() => {
+          setEggHarvestDrawerOpen(false);
+          setActiveLivestockBatch(null);
+        }}
+        activeLivestockBatch={activeLivestockBatch}
+        onEggHarvestLogged={handleEggHarvestLogged}
+        livestockFeedDrawerOpen={livestockFeedDrawerOpen}
+        closeLivestockFeedDrawer={() => {
+          setLivestockFeedDrawerOpen(false);
+          setActiveLivestockBatch(null);
+        }}
+        onLivestockFeedLogged={handleLivestockFeedLogged}
+        waterTestDrawerOpen={waterTestDrawerOpen}
+        closeWaterTestDrawer={() => {
+          setWaterTestDrawerOpen(false);
+          setActiveAquaPond(null);
+        }}
+        activeAquaPond={activeAquaPond}
+        onWaterTestLogged={handleWaterTestLogged}
+        fishFeedDrawerOpen={fishFeedDrawerOpen}
+        closeFishFeedDrawer={() => {
+          setFishFeedDrawerOpen(false);
+          setActiveAquaPond(null);
+        }}
+        onFishFeedLogged={handleFishFeedLogged}
+        bsfFeedDrawerOpen={bsfFeedDrawerOpen}
+        closeBsfFeedDrawer={() => {
+          setBsfFeedDrawerOpen(false);
+          setActiveBsfBatch(null);
+        }}
+        activeBsfBatch={activeBsfBatch}
+        onBsfFeedLogged={handleBsfFeedLogged}
+        maggotHarvestDrawerOpen={maggotHarvestDrawerOpen}
+        closeMaggotHarvestDrawer={() => {
+          setMaggotHarvestDrawerOpen(false);
+          setActiveBsfBatch(null);
+        }}
+        onMaggotHarvestLogged={handleMaggotHarvestLogged}
+        compostTurnDrawerOpen={compostTurnDrawerOpen}
+        closeCompostTurnDrawer={() => {
+          setCompostTurnDrawerOpen(false);
+          setActiveCompostBatch(null);
+        }}
+        activeCompostBatch={activeCompostBatch}
+        onCompostTurnLogged={handleCompostTurnLogged}
+        stockMovementDrawerOpen={stockMovementDrawerOpen}
+        closeStockMovementDrawer={() => {
+          setStockMovementDrawerOpen(false);
+          setActiveInventoryItem(null);
+        }}
+        activeInventoryItem={activeInventoryItem}
+        inventoryItems={inventory.items}
+        onStockMovementLogged={handleStockMovementLogged}
+        ledgerHistoryDrawerOpen={ledgerHistoryDrawerOpen}
+        closeLedgerHistoryDrawer={() => {
+          setLedgerHistoryDrawerOpen(false);
+          setActiveInventoryItem(null);
+        }}
+        dispatchDrawerOpen={dispatchDrawerOpen}
+        closeDispatchDrawer={() => setDispatchDrawerOpen(false)}
+        onPolicyUpdated={(pol) => setToastMsg(`Dispatch policy updated: ${pol.solarDumpMode}`)}
+        manualIngestDrawerOpen={manualIngestDrawerOpen}
+        closeManualIngestDrawer={() => setManualIngestDrawerOpen(false)}
+        onTelemetryIngested={(snap) =>
+          setToastMsg(`Probe telemetry ingested: ${snap.solarGenerationKw} kW solar, ${snap.batterySoC}% SoC`)
+        }
+      />
     </>;
 }

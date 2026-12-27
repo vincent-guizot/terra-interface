@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import aquacultureController from './aquaculture.controller.js';
+
 const router = Router();
 router.get('/summary', aquacultureController.getSummary);
 router.get('/ponds', aquacultureController.getPonds);
@@ -9,9 +10,5 @@ router.post('/feeding', aquacultureController.recordFeeding);
 router.get('/feeding-logs', aquacultureController.getFeedingLogs);
 router.get('/aeration-schedule', aquacultureController.getAerationSchedule);
 router.get('/', aquacultureController.getSummary);
-"use strict";
-import * as aquaculture_service_1 from './aquaculture.service.js';
-import * as tilapia_telemetry_service_1 from './tilapia-telemetry.service.js';
-const telemetryService = new tilapia_telemetry_service_1.TilapiaTelemetryService();
-const service = aquaculture_service_1.default;
+
 export default router;

@@ -43,7 +43,9 @@ export const uiSlice = createSlice({
       state.isMobileNavOpen = action.payload !== undefined ? action.payload : !state.isMobileNavOpen;
     },
     markAllNotificationsRead: (state) => {
-      state.notifications.forEach(n => { n.read = true; });
+      state.notifications.forEach((n) => {
+        n.read = true;
+      });
     },
   },
 });

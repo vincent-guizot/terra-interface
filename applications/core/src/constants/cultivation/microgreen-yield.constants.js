@@ -1,5 +1,3 @@
-"use strict";
-
 export const standardMicrogreenCalibration = [{
   cropName: 'Sunflower (Black Oil)',
   seedingDensityGramsPerTray: 120,

@@ -50,8 +50,10 @@ export const deficiencyRemedies = {
     urgency: 'Immediate'
   }
 };
-export function diagnoseVisualDeficiency(leafZone, chlorosisType) {
-  const key = `${leafZone.toLowerCase().includes('lower') ? 'lower' : leafZone.toLowerCase().includes('upper') ? 'upper' : 'entire'}_${chlorosisType.toLowerCase().includes('interveinal') ? 'interveinal' : chlorosisType.toLowerCase().includes('marginal') ? 'marginal' : 'uniform'}`;
+export function diagnoseVisualDeficiency(leafZone = 'lower', chlorosisType = 'uniform') {
+  const zone = String(leafZone || 'lower').toLowerCase();
+  const chlorosis = String(chlorosisType || 'uniform').toLowerCase();
+  const key = `${zone.includes('lower') ? 'lower' : zone.includes('upper') ? 'upper' : 'entire'}_${chlorosis.includes('interveinal') ? 'interveinal' : chlorosis.includes('marginal') ? 'marginal' : 'uniform'}`;
   return deficiencyRemedies[key] || deficiencyRemedies.lower_uniform;
 }
 export default {
