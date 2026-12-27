@@ -1,45 +1,25 @@
 import catalogService from './catalog.service.js';
 import { sendSuccess, sendCreated } from '../../utils/response.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
 
-export async function getMeasurementUnits(_req, res, next) {
-  try {
-    const data = await catalogService.getMeasurementUnits();
-    return sendSuccess(res, data, 'Measurement units retrieved successfully');
-  } catch (err) {
-    return next(err);
-  }
-}
+export const getMeasurementUnits = asyncHandler(async (_req, res) => {
+  const data = await catalogService.getMeasurementUnits();
+  return sendSuccess(res, data, 'Measurement units retrieved successfully');
+});
 
-export async function getProducts(_req, res, next) {
-  try {
-    const data = await catalogService.getProducts();
-    return sendSuccess(res, data, 'Products retrieved successfully');
-  } catch (err) {
-    return next(err);
-  }
-}
+export const getProducts = asyncHandler(async (_req, res) => {
+  const data = await catalogService.getProducts();
+  return sendSuccess(res, data, 'Products retrieved successfully');
+});
 
-export async function createProduct(req, res, next) {
-  try {
-    const product = await catalogService.createProduct(req.body);
-    return sendCreated(res, product);
-  } catch (err) {
-    return next(err);
-  }
-}
+export const createProduct = asyncHandler(async (req, res) => {
+  const product = await catalogService.createProduct(req.body);
+  return sendCreated(res, product);
+});
 
-export async function convertUnit(req, res, next) {
-  try {
-    const result = await catalogService.convertUnit(req.body);
-    return sendSuccess(res, result);
-  } catch (err) {
-    return next(err);
-  }
-}
+export const convertUnit = asyncHandler(async (req, res) => {
+  const result = await catalogService.convertUnit(req.body);
+  return sendSuccess(res, result);
+});
 
-export default {
-  getMeasurementUnits,
-  getProducts,
-  createProduct,
-  convertUnit,
-};
+export default { getMeasurementUnits, getProducts, createProduct, convertUnit };

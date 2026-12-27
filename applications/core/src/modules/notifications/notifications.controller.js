@@ -1,37 +1,22 @@
 import * as notificationsService from './notifications.service.js';
 import { sendSuccess } from '../../utils/response.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
 
-export async function listNotifications(req, res, next) {
-  try {
-    const data = await notificationsService.listNotifications({
-      unreadOnly: req.query.unread === 'true',
-    });
-    return sendSuccess(res, data, 'Notifications retrieved');
-  } catch (err) {
-    return next(err);
-  }
-}
+export const listNotifications = asyncHandler(async (req, res) => {
+  const data = await notificationsService.listNotifications({
+    unreadOnly: req.query.unread === 'true',
+  });
+  return sendSuccess(res, data, 'Notifications retrieved');
+});
 
-export async function markAllRead(_req, res, next) {
-  try {
-    const data = await notificationsService.markAllRead();
-    return sendSuccess(res, data, 'All notifications marked as read');
-  } catch (err) {
-    return next(err);
-  }
-}
+export const markAllRead = asyncHandler(async (_req, res) => {
+  const data = await notificationsService.markAllRead();
+  return sendSuccess(res, data, 'All notifications marked as read');
+});
 
-export async function markRead(req, res, next) {
-  try {
-    const data = await notificationsService.markRead(req.params.id);
-    return sendSuccess(res, data, 'Notification marked as read');
-  } catch (err) {
-    return next(err);
-  }
-}
+export const markRead = asyncHandler(async (req, res) => {
+  const data = await notificationsService.markRead(req.params.id);
+  return sendSuccess(res, data, 'Notification marked as read');
+});
 
-export default {
-  listNotifications,
-  markAllRead,
-  markRead,
-};
+export default { listNotifications, markAllRead, markRead };

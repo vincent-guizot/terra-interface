@@ -1,97 +1,57 @@
 import { UniversalBatchService } from './universal-batch.service.js';
 import { prisma } from '../../prisma/prisma.service.js';
 import { sendSuccess, sendCreated } from '../../utils/response.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
 import { validateBatchTransitionPayload } from './universal-batch.validator.js';
 
 const universalBatchService = new UniversalBatchService(prisma);
 
-export async function findAll(req, res, next) {
-  try {
-    const { domain, status } = req.query;
-    const batches = await universalBatchService.findAll(domain, status);
-    return sendSuccess(res, batches);
-  } catch (err) {
-    return next(err);
-  }
-}
+export const findAll = asyncHandler(async (req, res) => {
+  const { domain, status } = req.query;
+  return sendSuccess(res, await universalBatchService.findAll(domain, status));
+});
 
-export async function getFormOptions(_req, res, next) {
-  try {
-    const [zones, items] = await Promise.all([
-      prisma.zone.findMany({
-        select: { id: true, name: true, homesteadId: true },
-        orderBy: { name: 'asc' },
-      }),
-      prisma.inventoryItem.findMany({
-        select: {
-          id: true,
-          name: true,
-          sku: true,
-          unit: true,
-          homesteadId: true,
-          location: { select: { name: true } },
-        },
-        orderBy: { name: 'asc' },
-      }),
-    ]);
-    return sendSuccess(res, { zones, items });
-  } catch (err) {
-    return next(err);
-  }
-}
+export const getFormOptions = asyncHandler(async (_req, res) => {
+  const [zones, items] = await Promise.all([
+    prisma.zone.findMany({
+      select: { id: true, name: true, homesteadId: true },
+      orderBy: { name: 'asc' },
+    }),
+    prisma.inventoryItem.findMany({
+      select: {
+        id: true,
+        name: true,
+        sku: true,
+        unit: true,
+        homesteadId: true,
+        location: { select: { name: true } },
+      },
+      orderBy: { name: 'asc' },
+    }),
+  ]);
+  return sendSuccess(res, { zones, items });
+});
 
-export async function findOne(req, res, next) {
-  try {
-    const batch = await universalBatchService.findOne(req.params.id);
-    return sendSuccess(res, batch);
-  } catch (err) {
-    return next(err);
-  }
-}
+export const findOne = asyncHandler(async (req, res) =>
+  sendSuccess(res, await universalBatchService.findOne(req.params.id)),
+);
 
-export async function create(req, res, next) {
-  try {
-    const created = await universalBatchService.create(req.body);
-    return sendCreated(res, created);
-  } catch (err) {
-    return next(err);
-  }
-}
+export const create = asyncHandler(async (req, res) =>
+  sendCreated(res, await universalBatchService.create(req.body)),
+);
 
-export async function transitionStatus(req, res, next) {
-  try {
-    const { newStatus, reason } = validateBatchTransitionPayload(req.body);
-    const updated = await universalBatchService.transitionStatus(req.params.id, newStatus, reason);
-    return sendSuccess(res, updated);
-  } catch (err) {
-    return next(err);
-  }
-}
+export const transitionStatus = asyncHandler(async (req, res) => {
+  const { newStatus, reason } = validateBatchTransitionPayload(req.body);
+  const updated = await universalBatchService.transitionStatus(req.params.id, newStatus, reason);
+  return sendSuccess(res, updated);
+});
 
-export async function recordEvent(req, res, next) {
-  try {
-    const event = await universalBatchService.recordEvent(req.params.id, req.body);
-    return sendCreated(res, event);
-  } catch (err) {
-    return next(err);
-  }
-}
+export const recordEvent = asyncHandler(async (req, res) =>
+  sendCreated(res, await universalBatchService.recordEvent(req.params.id, req.body)),
+);
 
-export async function addOutput(req, res, next) {
-  try {
-    const output = await universalBatchService.addOutput(req.params.id, req.body);
-    return sendCreated(res, output);
-  } catch (err) {
-    return next(err);
-  }
-}
+export const addOutput = asyncHandler(async (req, res) =>
+  sendCreated(res, await universalBatchService.addOutput(req.params.id, req.body)),
+);
 
-export default {
-  findAll,
-  getFormOptions,
-  findOne,
-  create,
-  transitionStatus,
-  recordEvent,
-  addOutput,
-};
+export default { findAll, getFormOptions, findOne, create, transitionStatus, recordEvent, addOutput };
