@@ -4,7 +4,6 @@ export const fetchHomesteadStatus = createAsyncThunk(
   'homestead/fetchStatus',
   async (_, { rejectWithValue }) => {
     try {
-      // In production connects to apiClient.get('/homestead/status')
       return {
         autonomyRate: 94.2,
         foodSelfSufficiency: 86.4,
