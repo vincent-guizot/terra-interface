@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "node scripts/check-imports.cjs",
-    "test": "node --test tests/ui.test.cjs tests/api-client.test.cjs"
+    "test": "node --test tests/ui.test.cjs tests/api-client.test.cjs tests/store.test.cjs"
   },
   "dependencies": {
     "@emotion/react": "^11.10.5",
