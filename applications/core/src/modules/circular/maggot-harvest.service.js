@@ -1,5 +1,3 @@
-"use strict";
-
 let MaggotHarvestService = class MaggotHarvestService {
   logDailyHarvest(trayId, yieldKg, frassKg) {
     const poultryShare = Math.round(yieldKg * 0.65 * 100) / 100;
