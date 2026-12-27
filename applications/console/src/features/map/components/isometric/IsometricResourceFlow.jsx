@@ -1,21 +1,38 @@
 import { getFlowTypeColor } from "@/lib/presentation.js";
-import { ecologicalLoops } from "../../../../data/isometric/ecological-loops.data.js";
+import { ecologicalLoops } from "@/data/isometric/ecological-loops.data.js";
 import React, { useState } from 'react';
 import { Box, Typography, Paper, Chip, Grid, Table, TableHead, TableBody, TableRow, TableCell, ButtonGroup, Button, TablePagination } from '@mui/material';
 import { Sync, Bolt, Opacity, Grass, Loop, CheckCircle, ArrowForward, SwapHoriz, FilterList, Egg, Pets, Yard, Park, Warehouse } from '@mui/icons-material';
-import { masterPlanResourceFlows } from '../../../../data/homestead/master-plan.js';
-import DataSourceBadge from '../../../../components/ui/DataSourceBadge.jsx';
+import DataSourceBadge from '@/components/ui/DataSourceBadge.jsx';
+import { useAppDispatch, useAppSelector } from '@/app/store/hooks.js';
+import {
+  selectResourceFlows,
+  selectFlowClassification,
+  selectActiveLoopId,
+  selectFilteredResourceFlows,
+} from '@/app/store/selectors/resourceFlowSelectors.js';
+import {
+  setFlowClassification,
+  setActiveLoopId,
+} from '@/app/store/slices/resourceFlowSlice.js';
 export default function IsometricResourceFlow() {
-  const [activeCycle, setActiveCycle] = useState('all');
-  const [flowTypeFilter, setFlowTypeFilter] = useState('all'); // 'all' | 'ACTUAL' | 'PLANNED' | 'ESTIMATED'
+  const dispatch = useAppDispatch();
+  const masterPlanResourceFlows = useAppSelector(selectResourceFlows);
+  const activeCycle = useAppSelector(selectActiveLoopId);
+  const flowTypeFilter = useAppSelector(selectFlowClassification);
+  const filteredFlows = useAppSelector(selectFilteredResourceFlows);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(8);
 
-  const filteredFlows = masterPlanResourceFlows.filter(flow => {
-    const matchesType = flowTypeFilter === 'all' || flow.flowType === flowTypeFilter;
-    const matchesCycle = activeCycle === 'all' || activeCycle === 'bsf-protein' && (flow.id.includes('chk') || flow.id.includes('bsf') || flow.id.includes('scraps')) || activeCycle === 'compost-soil' && (flow.id.includes('frass') || flow.id.includes('compost') || flow.id.includes('manure')) || activeCycle === 'water-consumers' && flow.id.includes('water') || activeCycle === 'aqua-hydro' && flow.id.includes('aqua');
-    return matchesType && matchesCycle;
-  });
+  const setActiveCycle = (cycleId) => {
+    dispatch(setActiveLoopId(cycleId));
+    setPage(0);
+  };
+
+  const setFlowTypeFilter = (classification) => {
+    dispatch(setFlowClassification(classification));
+    setPage(0);
+  };
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
