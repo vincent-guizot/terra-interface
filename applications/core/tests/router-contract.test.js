@@ -116,3 +116,29 @@ test('batch transition accepts valid input and rejects invalid requests before w
     await prisma.$disconnect();
   }
 });
+
+test('diagnose GET endpoint and DB-backed domain endpoints return valid responses with graceful fallback', async () => {
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  const url = `http://127.0.0.1:${server.address().port}/api/v1`;
+  try {
+    const diag = await fetch(`${url}/intelligence/diagnose?leafZone=lower&chlorosisType=interveinal&cropType=tomato`);
+    assert.equal(diag.status, 200);
+    const diagBody = await diag.json();
+    assert.equal(diagBody.success, true);
+    assert.match(diagBody.data.probableDeficiency, /Magnesium/i);
+    assert.match(diagBody.data.recommendedTargetZone, /Zone 4/);
+
+    for (const endpoint of ['/buildings', '/products', '/production', '/resources', '/resource-flows', '/circular/bsf/trays', '/circular/compost/batches']) {
+      const res = await fetch(`${url}${endpoint}`);
+      assert.equal(res.status, 200, `${endpoint} should return 200`);
+      const body = await res.json();
+      assert.equal(body.success, true, `${endpoint} should emit success envelope`);
+      assert.ok(body.data !== null && body.data !== undefined, `${endpoint} should include data`);
+    }
+  } finally {
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+    await prisma.$disconnect();
+  }
+});
