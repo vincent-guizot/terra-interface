@@ -41,7 +41,17 @@ import { activitiesData } from '../../data/homestead/index.js';
 
 export default function ActivitiesPage() {
   const queryClient = useQueryClient();
-  const list = useQuery({ queryKey: ['work-orders'], queryFn: () => ApiClient.get('/activities/tasks') });
+  const list = useQuery({
+    queryKey: ['work-orders'],
+    queryFn: async () => {
+      try {
+        return await ApiClient.get('/activities/tasks');
+      } catch (err) {
+        if (ApiClient.isDemoMode()) return activitiesData.todayTasks ?? [];
+        throw err;
+      }
+    },
+  });
   const tasks = list.data ?? [];
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
