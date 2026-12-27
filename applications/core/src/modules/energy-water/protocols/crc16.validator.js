@@ -1,5 +1,3 @@
-"use strict";
-
 /**
  * CRC-16 Modbus Polynomial (0xA001, Initial 0xFFFF)
  * Used to verify frame integrity over RS-485 serial communication bus.

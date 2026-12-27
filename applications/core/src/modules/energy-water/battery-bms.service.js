@@ -1,5 +1,3 @@
-"use strict";
-
 let BatteryBmsService = class BatteryBmsService {
   evaluatePackHealth(telemetry) {
     const isImbalanced = telemetry.maxCellDeltaV > 0.030;

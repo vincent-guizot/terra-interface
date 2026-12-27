@@ -1,15 +1,16 @@
-"use strict";
-
+import { Subject } from 'rxjs';
 import { AppError } from '../../middlewares/errorHandler.js';
-import * as rxjs_1 from "rxjs";
-import * as battery_bms_service_1 from "./battery-bms.service.js";
-import * as autonomy_forecast_service_1 from "./autonomy-forecast.service.js";
-import * as cistern_levels_model_1 from "../../constants/energy-water/cistern-levels.constants.js";
-import * as prisma_service_1 from "../../prisma/prisma.service.js";
-var EnergyWaterService_1;
-var _a, _b, _c;
-let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
-  constructor(prisma, bmsService, autonomyService) {
+import { BatteryBmsService } from './battery-bms.service.js';
+import { AutonomyForecastService } from './autonomy-forecast.service.js';
+import { homesteadCisternConfig } from '../../constants/energy-water/cistern-levels.constants.js';
+import { prisma as defaultPrisma } from '../../prisma/prisma.service.js';
+
+export class EnergyWaterService {
+  constructor(
+    prisma = defaultPrisma,
+    bmsService = new BatteryBmsService(),
+    autonomyService = new AutonomyForecastService(),
+  ) {
     this.prisma = prisma;
     this.bmsService = bmsService;
     this.autonomyService = autonomyService;
@@ -18,25 +19,30 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
       solarDumpMode: 'EVAPORATIVE_MISTING',
       rainwaterPriority: 'AQUAPONICS_FIRST',
       batteryFloorReservePercent: 20.0,
-      stewardName: 'Vincent'
+      stewardName: 'Vincent',
     };
-    this.telemetrySubject = new rxjs_1.Subject();
+    this.telemetrySubject = new Subject();
     this.historicalBuffer = [];
     this.currentSnapshot = this.generateDiurnalReading(new Date());
     this.buildHistoricalBuffer();
   }
+
   onModuleInit() {
     this.logger.log('Microgrid & Energy-Water Telemetry Service initialized');
   }
+
   getLiveSnapshot() {
     return this.currentSnapshot;
   }
+
   getTelemetryStream() {
     return this.telemetrySubject.asObservable();
   }
+
   getDispatchPolicy() {
     return this.currentPolicy;
   }
+
   async loadDispatchPolicy() {
     const saved = await this.prisma.dispatchPolicy.findUnique({ where: { id: 'default' } });
     if (saved) {
@@ -44,47 +50,57 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
       this.updateDispatchPolicy(policy);
     }
   }
+
   async saveDispatchPolicy(dto = {}) {
-    const changes = Object.fromEntries(Object.keys(this.currentPolicy)
-      .filter(key => Object.hasOwn(dto, key)).map(key => [key, dto[key]]));
+    const changes = Object.fromEntries(
+      Object.keys(this.currentPolicy)
+        .filter((key) => Object.hasOwn(dto, key))
+        .map((key) => [key, dto[key]]),
+    );
     const { solarDumpMode, rainwaterPriority, batteryFloorReservePercent, stewardName } = {
-      ...this.currentPolicy, ...changes
+      ...this.currentPolicy,
+      ...changes,
     };
-    if (!['EVAPORATIVE_MISTING', 'POND_CASCADE_AERATOR', 'WATER_HEATER', 'BATTERY_STORAGE_ONLY'].includes(solarDumpMode) ||
-        !['AQUAPONICS_FIRST', 'LIVING_SOIL_FIRST', 'DOMESTIC_FIRST', 'BALANCED'].includes(rainwaterPriority) ||
-        !Number.isFinite(batteryFloorReservePercent) || batteryFloorReservePercent < 15 || batteryFloorReservePercent > 40 ||
-        typeof stewardName !== 'string' || !stewardName.trim()) {
+    if (
+      !['EVAPORATIVE_MISTING', 'POND_CASCADE_AERATOR', 'WATER_HEATER', 'BATTERY_STORAGE_ONLY'].includes(solarDumpMode) ||
+      !['AQUAPONICS_FIRST', 'LIVING_SOIL_FIRST', 'DOMESTIC_FIRST', 'BALANCED'].includes(rainwaterPriority) ||
+      !Number.isFinite(batteryFloorReservePercent) ||
+      batteryFloorReservePercent < 15 ||
+      batteryFloorReservePercent > 40 ||
+      typeof stewardName !== 'string' ||
+      !stewardName.trim()
+    ) {
       throw new AppError('Invalid dispatch policy', 400, 'VALIDATION_ERROR');
     }
     const { id, ...saved } = await this.prisma.dispatchPolicy.upsert({
       where: { id: 'default' },
       create: { id: 'default', ...this.currentPolicy, ...changes },
-      update: changes
+      update: changes,
     });
     return this.updateDispatchPolicy(saved);
   }
+
   updateDispatchPolicy(dto) {
-    this.currentPolicy = {
-      ...this.currentPolicy,
-      ...dto
-    };
+    this.currentPolicy = { ...this.currentPolicy, ...dto };
     this.logger.log(`Dispatch policy updated: mode=${dto.solarDumpMode}, floor=${dto.batteryFloorReservePercent}%`);
     this.evaluateRulesAndAlerts(this.currentSnapshot);
-    this.telemetrySubject.next({
-      data: this.currentSnapshot
-    });
+    this.telemetrySubject.next({ data: this.currentSnapshot });
     return this.currentPolicy;
   }
+
   getHistoricalTelemetry(hours = 24) {
     return this.historicalBuffer.slice(-Math.min(hours, 24));
   }
+
   getDumpLoadStatus() {
     return this.currentSnapshot.dumpLoad;
   }
+
   async ingestTelemetry(dto) {
     const timestamp = dto.timestamp || new Date().toISOString();
     const batteryVoltage = dto.batteryVoltage || 51.2 + (dto.batterySoC - 50) * 0.04;
     const batteryCurrent = dto.batteryCurrentAmps ?? (dto.solarGenerationKw * 1000 - dto.inverterLoadWatts) / 51.2;
+
     const bmsEvaluation = this.bmsService.evaluatePackHealth({
       packVoltageV: batteryVoltage,
       packCurrentA: batteryCurrent,
@@ -92,36 +108,45 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
       cellVoltagesV: new Array(16).fill(batteryVoltage / 16),
       maxCellDeltaV: 0.012,
       temperatureC: 28.5,
-      cycleCount: 214
+      cycleCount: 214,
     });
-    const autonomyHrs = this.autonomyService.calculatePowerAutonomyHours(15.3, dto.batterySoC, Math.max(0.4, dto.inverterLoadWatts / 1000));
-    const waterDays = this.autonomyService.calculateWaterAutonomyDays(dto.cisternLevelLiters, 450,
-    // 450 L/day homestead consumption
-    0);
+
+    const autonomyHrs = this.autonomyService.calculatePowerAutonomyHours(
+      15.3,
+      dto.batterySoC,
+      Math.max(0.4, dto.inverterLoadWatts / 1000),
+    );
+    const waterDays = this.autonomyService.calculateWaterAutonomyDays(dto.cisternLevelLiters, 450, 0);
     const totalCisternCapacity = 12000;
-    const cisternPercent = Math.min(100, Math.round(dto.cisternLevelLiters / totalCisternCapacity * 1000) / 10);
-    const tanks = [{
-      tankId: 'tnk-1',
-      tankName: 'Cistern #1 (Clean Potable & Nursery)',
-      capacityLiters: 4000,
-      currentLiters: Math.round(dto.cisternLevelLiters * 0.38),
-      percentFull: Math.round(dto.cisternLevelLiters * 0.38 / 4000 * 1000) / 10,
-      tdsPpm: 36
-    }, {
-      tankId: 'tnk-2',
-      tankName: 'Cistern #2 (Biochar Slow Sand Clarifier)',
-      capacityLiters: 4000,
-      currentLiters: Math.round(dto.cisternLevelLiters * 0.34),
-      percentFull: Math.round(dto.cisternLevelLiters * 0.34 / 4000 * 1000) / 10,
-      tdsPpm: 44
-    }, {
-      tankId: 'tnk-3',
-      tankName: 'Cistern #3 (Gravity Header Supply)',
-      capacityLiters: 4000,
-      currentLiters: Math.round(dto.cisternLevelLiters * 0.28),
-      percentFull: Math.round(dto.cisternLevelLiters * 0.28 / 4000 * 1000) / 10,
-      tdsPpm: 40
-    }];
+    const cisternPercent = Math.min(100, Math.round((dto.cisternLevelLiters / totalCisternCapacity) * 1000) / 10);
+
+    const tanks = [
+      {
+        tankId: 'tnk-1',
+        tankName: 'Cistern #1 (Clean Potable & Nursery)',
+        capacityLiters: 4000,
+        currentLiters: Math.round(dto.cisternLevelLiters * 0.38),
+        percentFull: Math.round(((dto.cisternLevelLiters * 0.38) / 4000) * 1000) / 10,
+        tdsPpm: 36,
+      },
+      {
+        tankId: 'tnk-2',
+        tankName: 'Cistern #2 (Biochar Slow Sand Clarifier)',
+        capacityLiters: 4000,
+        currentLiters: Math.round(dto.cisternLevelLiters * 0.34),
+        percentFull: Math.round(((dto.cisternLevelLiters * 0.34) / 4000) * 1000) / 10,
+        tdsPpm: 44,
+      },
+      {
+        tankId: 'tnk-3',
+        tankName: 'Cistern #3 (Gravity Header Supply)',
+        capacityLiters: 4000,
+        currentLiters: Math.round(dto.cisternLevelLiters * 0.28),
+        percentFull: Math.round(((dto.cisternLevelLiters * 0.28) / 4000) * 1000) / 10,
+        tdsPpm: 40,
+      },
+    ];
+
     const snapshot = {
       timestamp,
       solarGenerationKw: dto.solarGenerationKw,
@@ -140,28 +165,24 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
       dissolvedOxygenMgL: dto.dissolvedOxygenMgL ?? this.currentSnapshot.dissolvedOxygenMgL,
       pH: dto.pH ?? this.currentSnapshot.pH,
       waterTemperatureC: dto.waterTemperatureC ?? this.currentSnapshot.waterTemperatureC,
-      ambientIrradianceWPerM2: dto.ambientIrradianceWPerM2 ?? Math.round(dto.solarGenerationKw / 5.2 * 1000),
+      ambientIrradianceWPerM2: dto.ambientIrradianceWPerM2 ?? Math.round((dto.solarGenerationKw / 5.2) * 1000),
       loadSheddingActive: false,
       dumpLoad: {
         isActive: false,
         targetAppliance: this.currentPolicy.solarDumpMode,
         excessSolarKw: 0,
         runtimeMinutes: 0,
-        reason: 'Normal operation'
+        reason: 'Normal operation',
       },
-      alerts: []
+      alerts: [],
     };
-    // Evaluate protection rules & automated control
+
     this.evaluateRulesAndAlerts(snapshot);
     this.currentSnapshot = snapshot;
     this.telemetrySubject.next({ data: snapshot });
-    // Persist to Prisma TelemetryReading if DB is connected
+
     try {
-      const zone5 = await this.prisma.zone.findFirst({
-        where: {
-          code: 'Z-05'
-        }
-      });
+      const zone5 = await this.prisma.zone.findFirst({ where: { code: 'Z-05' } });
       if (zone5) {
         await this.prisma.telemetryReading.create({
           data: {
@@ -169,18 +190,18 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
             metric: 'SOLAR_KW',
             value: dto.solarGenerationKw,
             unit: 'kW',
-            timestamp: new Date(timestamp)
-          }
+            timestamp: new Date(timestamp),
+          },
         });
       }
-    } catch (err) {
+    } catch {
       // Graceful fallback for demo/offline
     }
     return snapshot;
   }
+
   evaluateRulesAndAlerts(snapshot) {
     const alerts = [];
-    // Rule 1: Battery Protection & Load Shedding
     if (snapshot.batterySoC < this.currentPolicy.batteryFloorReservePercent) {
       snapshot.loadSheddingActive = true;
       alerts.push({
@@ -191,12 +212,12 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
         message: `Battery level is at ${snapshot.batterySoC}%, below safe reserve floor (${this.currentPolicy.batteryFloorReservePercent}%). Non-essential homestead circuits shed.`,
         parameterValue: `${snapshot.batterySoC}% SoC`,
         timestamp: new Date().toISOString(),
-        actionRequired: true
+        actionRequired: true,
       });
     } else {
       snapshot.loadSheddingActive = false;
     }
-    // Rule 2: Dump Load Trigger (Excess Solar & Full Battery)
+
     const excessSolar = Math.max(0, snapshot.solarGenerationKw - snapshot.inverterLoadWatts / 1000);
     if (snapshot.batterySoC >= 95.0 && excessSolar >= 2.0) {
       snapshot.dumpLoad = {
@@ -204,7 +225,7 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
         targetAppliance: this.currentPolicy.solarDumpMode,
         excessSolarKw: Math.round(excessSolar * 10) / 10,
         runtimeMinutes: 25,
-        reason: `Excess solar generation (${Math.round(excessSolar * 10) / 10} kW) with full battery (95%+)`
+        reason: `Excess solar generation (${Math.round(excessSolar * 10) / 10} kW) with full battery (95%+)`,
       };
       alerts.push({
         id: `alert-dump-active-${Date.now()}`,
@@ -214,7 +235,7 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
         message: `Directing ${snapshot.dumpLoad.excessSolarKw} kW surplus power to ${snapshot.dumpLoad.targetAppliance}.`,
         parameterValue: `${snapshot.dumpLoad.excessSolarKw} kW Surplus`,
         timestamp: new Date().toISOString(),
-        actionRequired: false
+        actionRequired: false,
       });
     } else {
       snapshot.dumpLoad = {
@@ -222,10 +243,10 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
         targetAppliance: this.currentPolicy.solarDumpMode,
         excessSolarKw: Math.round(excessSolar * 10) / 10,
         runtimeMinutes: 0,
-        reason: 'Normal balance'
+        reason: 'Normal balance',
       };
     }
-    // Rule 3: Low Rainwater Cistern Buffer
+
     if (snapshot.cisternTotalLiters < 2000) {
       alerts.push({
         id: `alert-water-low-${Date.now()}`,
@@ -235,10 +256,10 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
         message: `Rainwater reserve at ${snapshot.cisternTotalLiters} L (< 16.7% capacity). Switch living soil beds to deep mulching conservation mode.`,
         parameterValue: `${snapshot.cisternTotalLiters} L`,
         timestamp: new Date().toISOString(),
-        actionRequired: true
+        actionRequired: true,
       });
     }
-    // Rule 4: Critical Dissolved Oxygen in Aquaponics Bio-Ponds
+
     if (snapshot.dissolvedOxygenMgL < 5.0) {
       alerts.push({
         id: `alert-do-critical-${Date.now()}`,
@@ -248,42 +269,36 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
         message: `Zone 2 Bio-Pond DO dropped to ${snapshot.dissolvedOxygenMgL} mg/L. Venturi air injection pump triggered automatically.`,
         parameterValue: `${snapshot.dissolvedOxygenMgL} mg/L`,
         timestamp: new Date().toISOString(),
-        actionRequired: true
+        actionRequired: true,
       });
     }
     snapshot.alerts = alerts;
   }
+
   generateDiurnalReading(now = new Date()) {
     const hour = now.getHours() + now.getMinutes() / 60;
-    // Diurnal solar curve (Sunrise ~06:00, Peak ~12:00 at ~4.8 kW, Sunset ~18:00)
     let solarKw = 0;
     if (hour >= 6.0 && hour <= 18.0) {
-      const sunAngle = (hour - 6.0) / 12.0 * Math.PI;
+      const sunAngle = ((hour - 6.0) / 12.0) * Math.PI;
       solarKw = Math.round(Math.sin(sunAngle) * 4.9 * 100) / 100;
     }
-    // Base homestead load: 450W base nighttime, 850W daytime, 1200W evening dinner
+
     let loadW = 550;
-    if (hour >= 7.0 && hour <= 16.0) {
-      loadW = 850;
-    } else if (hour > 16.0 && hour <= 21.0) {
-      loadW = 1150;
-    }
-    // Battery SoC cycle: charges daytime up to 98%, discharges nighttime to ~65%
+    if (hour >= 7.0 && hour <= 16.0) loadW = 850;
+    else if (hour > 16.0 && hour <= 21.0) loadW = 1150;
+
     let batterySoC = 88.0;
-    if (hour < 6.0) {
-      batterySoC = Math.max(62.0, 75.0 - hour * 2.2);
-    } else if (hour <= 13.0) {
-      batterySoC = Math.min(98.0, 62.0 + (hour - 6.0) * 5.1);
-    } else if (hour <= 17.0) {
-      batterySoC = 96.0;
-    } else {
-      batterySoC = Math.max(72.0, 96.0 - (hour - 17.0) * 4.0);
-    }
+    if (hour < 6.0) batterySoC = Math.max(62.0, 75.0 - hour * 2.2);
+    else if (hour <= 13.0) batterySoC = Math.min(98.0, 62.0 + (hour - 6.0) * 5.1);
+    else if (hour <= 17.0) batterySoC = 96.0;
+    else batterySoC = Math.max(72.0, 96.0 - (hour - 17.0) * 4.0);
+
     batterySoC = Math.round(batterySoC * 10) / 10;
     const batteryVoltage = Math.round((51.2 + (batterySoC - 50) * 0.04) * 10) / 10;
     const netPowerWatts = solarKw * 1000 - loadW;
-    const batteryCurrent = Math.round(netPowerWatts / batteryVoltage * 10) / 10;
+    const batteryCurrent = Math.round((netPowerWatts / batteryVoltage) * 10) / 10;
     const cisternLiters = 10400;
+
     const snapshot = {
       timestamp: now.toISOString(),
       solarGenerationKw: solarKw,
@@ -293,29 +308,30 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
       batteryVoltage,
       batteryCurrentAmps: batteryCurrent,
       batteryHealthStatus: 'OPTIMAL',
-      autonomyHours: Math.round(batterySoC / 100 * 15.3 / (loadW / 1000) * 10) / 10,
+      autonomyHours: Math.round(((batterySoC / 100) * 15.3) / (loadW / 1000) * 10) / 10,
       cisternTotalLiters: cisternLiters,
       cisternCapacityLiters: 12000,
       cisternPercentFull: 86.7,
       waterAutonomyDays: 23.1,
-      cisternTanks: cistern_levels_model_1.homesteadCisternConfig,
+      cisternTanks: homesteadCisternConfig,
       dissolvedOxygenMgL: 6.8,
       pH: 7.2,
       waterTemperatureC: 26.5,
-      ambientIrradianceWPerM2: Math.round(solarKw / 5.2 * 1000),
+      ambientIrradianceWPerM2: Math.round((solarKw / 5.2) * 1000),
       loadSheddingActive: false,
       dumpLoad: {
         isActive: false,
         targetAppliance: this.currentPolicy.solarDumpMode,
         excessSolarKw: 0,
         runtimeMinutes: 0,
-        reason: 'Normal balance'
+        reason: 'Normal balance',
       },
-      alerts: []
+      alerts: [],
     };
     this.evaluateRulesAndAlerts(snapshot);
     return snapshot;
   }
+
   buildHistoricalBuffer() {
     this.historicalBuffer = [];
     const now = new Date();
@@ -324,7 +340,7 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
       const hourVal = pastTime.getHours();
       let pastSolar = 0;
       if (hourVal >= 6 && hourVal <= 18) {
-        pastSolar = Math.round(Math.sin((hourVal - 6) / 12 * Math.PI) * 4.6 * 10) / 10;
+        pastSolar = Math.round(Math.sin(((hourVal - 6) / 12) * Math.PI) * 4.6 * 10) / 10;
       }
       const pastLoad = hourVal >= 17 && hourVal <= 21 ? 1.15 : hourVal >= 8 && hourVal <= 16 ? 0.85 : 0.52;
       const pastSoc = hourVal >= 12 && hourVal <= 16 ? 96 : hourVal < 6 ? 65 : 82;
@@ -333,11 +349,15 @@ let EnergyWaterService = EnergyWaterService_1 = class EnergyWaterService {
         solarKw: pastSolar,
         loadKw: pastLoad,
         batterySoC: pastSoc,
-        cisternLiters: 10400 - i * 15
+        cisternLiters: 10400 - i * 15,
       });
     }
   }
-};
-export { EnergyWaterService };
-export const energyWaterService = new EnergyWaterService(prisma_service_1.prisma, new battery_bms_service_1.BatteryBmsService(), new autonomy_forecast_service_1.AutonomyForecastService());
+}
+
+export const energyWaterService = new EnergyWaterService(
+  defaultPrisma,
+  new BatteryBmsService(),
+  new AutonomyForecastService(),
+);
 export default energyWaterService;

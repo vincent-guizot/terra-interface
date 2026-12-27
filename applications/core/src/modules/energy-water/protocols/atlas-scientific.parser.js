@@ -1,5 +1,3 @@
-"use strict";
-
 /**
  * Atlas Scientific EZO UART/I2C ASCII Telemetry Parser
  * Supports EZO-DO (Dissolved Oxygen), EZO-pH, EZO-RTD (Temperature), and EZO-EC (Conductivity)

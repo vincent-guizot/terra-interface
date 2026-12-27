@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import livestockController from './livestock.controller.js';
+
 const router = Router();
 router.get('/summary', livestockController.getSummary);
 router.get('/animals', livestockController.getAnimals);
@@ -8,7 +9,5 @@ router.get('/egg-harvest/history', livestockController.getEggHarvestHistory);
 router.post('/feeding', livestockController.recordFeeding);
 router.post('/mortality', livestockController.recordMortality);
 router.get('/', livestockController.getSummary);
-"use strict";
-import * as livestock_service_1 from './livestock.service.js';
-const service = livestock_service_1.default;
+
 export default router;
