@@ -1,5 +1,3 @@
-"use strict";
-
 function estimateRainCatchmentVolume(rainfallMm, roofAreaSqm = 140, runoffCoefficient = 0.85) {
   return Math.round(rainfallMm * roofAreaSqm * runoffCoefficient);
 }
