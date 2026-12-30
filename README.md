@@ -43,7 +43,7 @@ terra-interface/
       scripts/          # db-create.js, init-db.js, test-db.js, check-source.js
       tests/
   docs/                 # Architecture, API contracts, ERD & static OpenAPI (docs/openapi.json)
-  docker-compose.yml    # PostgreSQL 17 (host port 1000) & Redis 7
+  docker-compose.yml    # API (4000) & Redis 7, PostgreSQL lokal di port 1000
   package.json
 ```
 
@@ -74,7 +74,7 @@ npm run dev:core
 npm run dev:console
 ```
 
-- **Console**: `http://localhost:3000` (or Vite default `5173`)
+- **Console**: `http://localhost:5045`
 - **Core API**: `http://localhost:4000/api/v1`
 - **Swagger UI**: `http://localhost:4000/api/docs`
 - **OpenAPI JSON**: `http://localhost:4000/api/docs.json` (static export: [docs/openapi.json](docs/openapi.json))

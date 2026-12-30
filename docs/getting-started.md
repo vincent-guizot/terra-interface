@@ -19,11 +19,7 @@ Copy `applications/console/.env.example` to `applications/console/.env` and `app
 
 Core prioritizes valid `NEON_DIRECT_URL` / `NEON_DATABASE_URL` when configured, and automatically falls back to local PostgreSQL 17 on **`localhost:1000`** (`terra_interface`) when cloud URLs are empty.
 
-To start PostgreSQL 17 via Docker Compose (exposed on host port `1000`):
-
-```sh
-docker compose up -d postgres
-```
+Start local PostgreSQL on port `1000`. For Docker Compose, set `DATABASE_URL` in `applications/core/.env.docker.local` to use `db:1000/terra_interface` and set `DB_SSL=false`. Run `docker compose up -d --build` for the API and Redis.
 
 Initialize the database, push/apply schema, and seed canonical homestead + 5 default user accounts:
 
@@ -52,7 +48,7 @@ npm run dev:console
 
 - **Core API**: `http://localhost:4000/api/v1`
 - **Swagger UI**: `http://localhost:4000/api/docs` (OpenAPI JSON: `/api/docs.json`)
-- **Console UI**: `http://localhost:3000`
+- **Console UI**: `http://localhost:5045`
 
 The server verifies database connectivity before listening. `GET /api/health` returns HTTP `200` (healthy) or `503` (degraded) inside the standardized 6-key response envelope.
 

@@ -13,11 +13,11 @@ Run commands from the repository root unless a section says otherwise. Copy the 
 | `NEON_DIRECT_URL` / `NEON_DATABASE_URL` | Empty | Preferred Neon PostgreSQL URL (auto-enables SSL & skips local `db:create`) |
 | `DIRECT_URL` / `DATABASE_URL` | Empty | Secondary PostgreSQL URL |
 | `PGHOST` | `localhost` | Local PostgreSQL 17 fallback host |
-| `PGPORT` | `1000` | Local PostgreSQL 17 fallback port (matches `docker-compose.yml` host port `1000`) |
+| `PGPORT` | `1000` | Local PostgreSQL 17 port (Docker connects to the host via `db:1000`) |
 | `PGDATABASE` | `terra_interface` | Local fallback database name |
 | `PGUSER` | `postgres` | Local fallback username |
 | `PGPASSWORD` | `admin` | Local fallback password |
-| `CORS_ORIGIN` | `http://localhost:5173,http://localhost:3000` | Comma-separated allowed browser origins |
+| `CORS_ORIGIN` | `http://localhost:5045` | Comma-separated allowed browser origins |
 | `JWT_SECRET` / `JWT_REFRESH_SECRET` | Local dev default | Signing secrets for access and refresh JWTs |
 | `SWAGGER_ENABLED` | `true` | Enables `/api/docs` and `/api/docs.json` |
 | `AI_ENABLED` / `AI_PROVIDER` / `AI_MODEL` / `*_API_KEY` / `OLLAMA_*` | `false` / Empty | Optional LLM provider configuration for Tia Assistant |

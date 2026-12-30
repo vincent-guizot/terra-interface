@@ -168,7 +168,7 @@ export const env = {
   PGDATABASE: resolvedDb.database,
   PGUSER: resolvedDb.user,
   PGPASSWORD: resolvedDb.password,
-  CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5173,http://localhost:3000',
+  CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5045',
   JWT_SECRET: jwtSecret,
   JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || `${jwtSecret}_refresh`,
   JWT_ACCESS_EXPIRES_IN: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
