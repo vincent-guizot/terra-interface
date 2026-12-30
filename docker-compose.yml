@@ -1,21 +1,23 @@
+name: app-web-terra-interface
+
+# PostgreSQL lokal harus sudah aktif di port 1000.
+# Alias db mengarah ke host. Isi .env.docker.local milik API dengan kredensial lokal.
+# DATABASE_URL=postgresql://USER:PASSWORD@db:1000/terra_interface
 services:
-  postgres:
-    image: postgres:17-alpine
-    container_name: terra-postgres
-    restart: unless-stopped
-    ports:
-      - '1000:5432'
+  api:
+    build:
+      context: .
+      dockerfile: applications/core/Dockerfile
+    extra_hosts:
+      - "db:host-gateway"
+    env_file:
+      - ./applications/core/.env.docker.local
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${PGPASSWORD:-admin}
-      POSTGRES_DB: ${PGDATABASE:-terra_interface}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d ${PGDATABASE:-terra_interface}']
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      NODE_ENV: development
+      PORT: 4000
+    ports:
+      - "4000:4000"
+    restart: unless-stopped
 
   redis:
     image: redis:7-alpine
@@ -32,7 +34,5 @@ services:
       retries: 5
 
 volumes:
-  postgres_data:
-    driver: local
   redis_data:
     driver: local

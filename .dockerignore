@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!applications/
+!applications/console/
+!applications/console/package.json
+!applications/core/
+!applications/core/package.json
+!applications/core/Dockerfile
+!applications/core/prisma/
+!applications/core/prisma/**
+!applications/core/src/
+!applications/core/src/**
+**/.env
+**/.env.*
+**/node_modules
