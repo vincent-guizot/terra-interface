@@ -5,8 +5,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
+    "dev": "nodemon --exec \"node --import ./src/resolve-database.mjs\" src/server.js",
+    "start": "node --import ./src/resolve-database.mjs src/server.js",
     "lint": "node scripts/check-source.js",
     "test": "npm run test:invariants && npm run test:seeders && npm run test:http",
     "db:create": "node scripts/db-create.js",
@@ -22,7 +22,7 @@
     "db:setup": "node scripts/init-db.js",
     "test:http": "node tests/runner.js && node --test tests/router-contract.test.js tests/api-response.test.js tests/dashboard.test.js tests/auth-observability-swagger.test.js",
     "build": "node scripts/check-source.js",
-    "start:dev": "node --watch src/server.js",
+    "start:dev": "node --import ./src/resolve-database.mjs --watch src/server.js",
     "prisma:seed:check": "node prisma/seeders/seed.js --check",
     "test:seeders": "node --test tests/seeders.test.js"
   },
